@@ -1,0 +1,96 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fieldline-operator"
+dynamic = ["version"]
+description = "A policy-checked, multi-agent operator that finds, qualifies and serves customers for registered products."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "tedy21" }]
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Private :: Do Not Upload",
+    "Typing :: Typed",
+]
+# Runtime dependencies are added only when a component needs them.
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/tedy21/fieldline-operator"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[tool.hatch.version]
+path = "src/fieldline_operator/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fieldline_operator"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+]
+markers = [
+    "integration: needs a local external process (for example a running VDH front door)",
+    "recovery: crash and restart behaviour",
+    "security: policy, isolation and injection-resistance checks",
+    "e2e: full simulated runs",
+    "slow: takes more than a few seconds",
+]
+filterwarnings = ["error"]
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+source = ["fieldline_operator"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "SIM",      # simplify
+    "S",        # bandit (security)
+    "PT",       # pytest style
+    "RUF",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is how pytest works
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["fieldline_operator"]
+warn_unreachable = true

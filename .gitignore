@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Test, lint and type-check caches / reports
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+.pyre/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.hypothesis/
+.tox/
+.nox/
+
+# ---------------------------------------------------------------- Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# ---------------------------------------------------------------- IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---------------------------------------------------------------- Secrets
+# Real configuration never enters git. Only .env.example is tracked.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+*.secret
+.claude/settings.local.json
+
+# ---------------------------------------------------------------- Local runtime data
+# FIELDLINE_HOME defaults to ./var: SQLite databases, the KILL file, local traces,
+# prompt blobs and scratch exports. Evidence meant for the repository is exported
+# on purpose to tracked folders (for example evals/results/), never committed from var/.
+var/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+KILL
+*.log
+logs/
+tmp/
