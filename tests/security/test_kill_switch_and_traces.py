@@ -6,7 +6,9 @@ from typing import Any
 
 import pytest
 
+from fieldline_operator.adapters.cli import main
 from fieldline_operator.adapters.sandbox.mail import SandboxMail
+from fieldline_operator.messaging.outbox import Outbox, OutboxError
 from fieldline_operator.observability.redaction import redact
 from fieldline_operator.observability.tracing import JsonFormatter, export_jsonl
 from fieldline_operator.persistence import repositories as repo
@@ -143,13 +145,45 @@ def test_sent_and_blocked_actions_leave_a_complete_trace(h) -> None:
         ("policy.evaluated", "ALLOW_AND_NOTIFY"),
         ("action.queued", "approved"),
         ("policy.evaluated", "ALLOW_AND_NOTIFY"),
-        ("action.sending", "sending"),
+        ("action.executing", "executing"),
         ("action.sent", "sent"),
     ]
     assert story(bad.decision.trace_id) == [
         ("policy.evaluated", "DENY"),
         ("action.blocked", "blocked"),
     ]
+
+
+def test_one_trace_tells_the_story_from_event_to_action(h, monkeypatch, capsys) -> None:
+    receipt = h.deliver("evt-1", text="Tell me more")
+    contact = h.contact()
+    request = OutboundRequest(
+        ActionKind.SEND_MESSAGE, contact.contact_id, "reply:evt-1", (Part.claim("dh-c1"),)
+    )
+    answer = h.op.submit("run-1", request, event_id="evt-1")
+    h.op.outbox.dispatch_pending()
+    assert answer.decision.trace_id == receipt.trace_id
+    with pytest.raises(OutboxError, match="unknown event"):
+        h.op.submit("run-1", request, event_id="evt-404")
+
+    monkeypatch.setenv("FIELDLINE_HOME", str(h.settings.home))
+    monkeypatch.setenv("FIELDLINE_REGISTRY", str(h.settings.registry_dir))
+    monkeypatch.setenv("FIELDLINE_LOG_LEVEL", "ERROR")
+    assert main(["explain", answer.outbox_id]) == 0
+    story = capsys.readouterr().out
+    steps = ["event.received", "event.processed", "ALLOW_AND_NOTIFY [R10]", "action.sent"]
+    assert [story.index(step) for step in steps] == sorted(story.index(step) for step in steps)
+
+
+def test_recovery_is_traced_even_when_it_fails(h, monkeypatch) -> None:
+    assert [t.action for t in h.traces() if t.action.startswith("recovery")] == [
+        "recovery.started",
+        "recovery.completed",
+    ]
+    monkeypatch.setattr(Outbox, "recover", lambda self: 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        h.restart()
+    assert h.traces("recovery.failed")[0].reason == "ZeroDivisionError"
 
 
 def test_approvals_and_events_are_traced(h) -> None:

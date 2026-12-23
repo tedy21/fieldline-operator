@@ -1,8 +1,7 @@
-"""A crash is simulated with a BaseException (nothing may catch it), and once for real."""
+"""Crashes inside one process, simulated with a BaseException that nothing may catch.
 
-import subprocess
-import sys
-from pathlib import Path
+test_process_kill.py ends real processes."""
+
 from typing import Any
 
 import pytest
@@ -52,7 +51,7 @@ def test_a_crash_while_sending_never_sends_twice(crashing, crash: str, state: st
     h.mail.crash = crash
     with pytest.raises(Crash):
         h.op.outbox.dispatch(item)
-    assert h.outbox_state(item) == "sending"
+    assert h.outbox_state(item) == "executing"
     h.mail.crash = ""
     h.restart()
     assert h.outbox_state(item) == state
@@ -66,7 +65,7 @@ def test_a_send_without_an_answer_is_looked_up_not_repeated(crashing) -> None:
     h = crashing
     item = queue(h)
     h.mail.crash = "slow"
-    assert h.op.outbox.dispatch(item) == "ambiguous"
+    assert h.op.outbox.dispatch(item) == "uncertain"
     h.mail.crash = ""
     h.op.outbox.dispatch_pending()
     assert len(h.mail.sent()) == 1
@@ -85,7 +84,7 @@ def test_an_unknown_outcome_stays_unknown_when_the_service_cannot_tell(
         raise ConnectionError
 
     monkeypatch.setattr(h.mail, "find_sent", unavailable)
-    assert h.op.outbox.recover() == {item: "ambiguous"}
+    assert h.op.outbox.recover() == {item: "uncertain"}
     h.op.outbox.dispatch_pending()
     assert len(h.mail.sent()) == 1
 
@@ -134,38 +133,3 @@ def test_an_event_that_always_crashes_does_not_block_every_start(h, monkeypatch)
     assert h.recovered["events"] == {"evt-1": "failed"}
     with h.op.db.read() as conn:
         assert repo.list_notifications(conn)[-1][1] == "evt-1"
-
-
-KILLED_MID_SEND = """
-import os, sys
-from pathlib import Path
-from fieldline_operator.adapters.sandbox.mail import SandboxMail
-from fieldline_operator.config import Settings
-from fieldline_operator.policy.model import ActionKind, OutboundRequest, Part
-from fieldline_operator.runtime import Operator
-
-class DyingMail(SandboxMail):
-    def send(self, message):
-        super().send(message)
-        os._exit(9)
-
-home, registry = map(Path, sys.argv[1:])
-op = Operator(Settings(home=home, registry_dir=registry), DyingMail(home / "sandbox-mail.jsonl"))
-op.start()
-op.start_session("run-1", {})
-with op.db.transaction() as conn:
-    contact = op.contacts.ensure(conn, "ana@acme.sim.test")
-op.submit("run-1", OutboundRequest(
-    ActionKind.SEND_MESSAGE, contact.contact_id, "reply:1", (Part.claim("dh-c1"),)))
-op.outbox.dispatch_pending()
-"""
-
-
-def test_a_killed_process_leaves_one_message(make_harness, settings, registry_dir: Path) -> None:
-    command = [sys.executable, "-c", KILLED_MID_SEND, str(settings.home), str(registry_dir)]
-    assert subprocess.run(command, check=False, timeout=60).returncode == 9  # noqa: S603
-    h = make_harness()
-    assert list(h.recovered["outbox"].values()) == ["sent"]
-    queue(h)
-    h.op.outbox.dispatch_pending()
-    assert len(h.mail.sent()) == 1

@@ -4,6 +4,8 @@
 
 Enforced by code before every action, never by a model. When several rules apply, the strictest wins. When none applies, the action is refused.
 
+Policy version: `1-5d433d523d0f`
+
 ## Decisions
 
 | Decision | Meaning |
@@ -31,6 +33,7 @@ Enforced by code before every action, never by a model. When several rules apply
 | R20 | Unapproved prices | `DENY` | product: all | owner-dev |
 | R21 | Registry changes | `REQUIRE_APPROVAL` | business | owner-dev |
 | R22 | No rule means no | `DENY` | business | owner-dev |
+| R23 | Unclear wishes | `DENY` | business | owner-dev |
 
 ## Claims and evidence
 
@@ -45,6 +48,7 @@ Enforced by code before every action, never by a model. When several rules apply
 
 - **R03 Opted-out contacts.** Nobody who opted out is ever contacted again. This is checked when a message is written and again when it is sent, and it beats every sales or follow-up instruction.
 - **R19 Processing an opt-out.** An opt-out takes effect at once and is permanent. Waiting messages to that person are cancelled, and no acknowledgement is sent.
+- **R23 Unclear wishes.** When a message may mean that a person wants no more contact, or is in a language the code cannot read, nothing is sent to them until the owner has read it. Waiting messages are cancelled. The owner then records an opt-out or allows contact.
 
 ## Outbound messages
 

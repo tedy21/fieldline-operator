@@ -18,10 +18,18 @@ mistaken callers. Some points were left open by the plan.
 3. **Policy runs twice**, when an action is recorded and when it is sent. SQLite triggers repeat
    the stop, opt-out and approval checks.
 4. **Unknown outcomes are looked up, never re-sent.** A mail service that cannot look up a
-   message by key leaves it `ambiguous` for a person.
+   message by key leaves it `uncertain` for the owner to
+   settle.
 5. **`stop` is global and survives a restart.** Only the owner resumes.
 6. **A model call reserves its highest cost first.** Timeouts and crashes keep the reservation.
-7. **The MCP SDK stays below version 2**, the line the Week 2 harness used.
+7. **Silence about consent is not consent.** A message that is uneasy, or that the code cannot
+   read as English, puts the contact on hold. Later messages do not lift the hold; the owner
+   does. This will hold some harmless replies, which costs time but breaks no promise.
+8. **Approvals do not expire.** They are bound to exact content and re-checked against the
+   rules when the message is sent.
+9. **A restored backup starts stopped.** It cannot know about sends and opt-outs made after it.
+   Ready actions are looked up before sending, and waiting approvals are cancelled.
+10. **The MCP SDK stays below version 2**, the line the Week 2 harness used.
 
 ## Consequences
 

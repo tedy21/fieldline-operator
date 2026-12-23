@@ -3,7 +3,15 @@ id: copperline-router-setup
 name: Copperline Router setup
 description: Setup and review of policy-based model routing for a team that uses the Pi coding agent,
   with a written routing policy and a receipt for routing decisions.
+intended_customer: Teams that already use the Pi coding agent and want to see and control which model
+  each call uses.
+deliverables:
+- A working router setup in the team's Pi installation
+- A written routing policy
+- A review session with the owner
 approval_status: pending
+approved_by: null
+approved_on: null
 channel: owner_manual
 capabilities:
 - text: Explains routing decisions with a receipt

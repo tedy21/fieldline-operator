@@ -77,6 +77,20 @@ class Database:
         finally:
             conn.close()
 
+    def backup(self, target: Path) -> None:
+        """A consistent copy, safe while the operator is running."""
+        if target.exists():
+            raise FileExistsError(target)
+        source = self._connect()
+        try:
+            copy = sqlite3.connect(target)
+            try:
+                source.backup(copy)
+            finally:
+                copy.close()
+        finally:
+            source.close()
+
     def migrate(self, migrations: list[Migration] | None = None) -> list[int]:
         """Apply missing migrations in order and return the versions applied now."""
         wanted = packaged_migrations() if migrations is None else migrations

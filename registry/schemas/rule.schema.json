@@ -31,6 +31,7 @@
         "kill_switch",
         "opt_out_block",
         "opt_out_process",
+        "contact_on_hold",
         "sandbox_only",
         "price_quote",
         "unapproved_price",

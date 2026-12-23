@@ -1,10 +1,12 @@
 import copy
+import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from fieldline_operator.adapters.cli import main
+from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.registry.catalog import (
     Catalog,
     Check,
@@ -15,6 +17,12 @@ from fieldline_operator.registry.catalog import (
 )
 from fieldline_operator.registry.evidence import check_evidence
 from fieldline_operator.registry.render import GENERATED
+
+APPROVED = {
+    "approval_status": "approved",
+    "approved_by": "owner-dev",
+    "approved_on": "2026-12-01",
+}
 
 
 @pytest.fixture
@@ -40,7 +48,8 @@ def test_every_policy_check_has_a_rule(repo_root: Path) -> None:
     ("kind", "entry_id", "change"),
     [
         ("price", "dh-pilot", {"amount": "100.00"}),  # an amount without an approval status
-        ("price", "dh-pilot", {"approval_status": "approved"}),  # approved but unknown
+        ("price", "dh-pilot", APPROVED),  # approved but unknown
+        ("claim", "dh-c1", {"approval_status": "approved"}),  # by nobody
         ("claim", "dh-c1", {"evidence": []}),  # verified without evidence
         ("claim", "dh-c1", {"evidence_status": "probably"}),
         ("product", "delivery-harness", {"limitations": []}),
@@ -63,6 +72,7 @@ def test_invalid_entries_are_refused(
         ("rule", "R00", {"decision": "ALLOW"}, "looser"),
         ("rule", "R06", {"decision": "ALLOW_AND_NOTIFY"}, "looser"),
         ("rule", "R19", {"decision": "REQUIRE_APPROVAL"}, "never have to wait"),
+        ("claim", "dh-c1", {**APPROVED, "approved_by": "someone"}, "not approved by the owner"),
         ("rule", "R00", {"owner": "someone"}, "unknown owner"),
     ],
 )
@@ -125,6 +135,12 @@ def test_a_registry_change_waits_for_the_owner(h) -> None:
     assert h.op.propose_registry_change("price", entry) is None
     h.op.decide(approval.approval_id, grant=True, by="owner-dev")
     assert _price(h) == "120.00"
+    with h.op.db.read() as conn:
+        history = repo.entry_history(conn, "price", "dh-pilot")
+    assert [(e.version, json.loads(e.content_json)["amount"]) for e in history] == [
+        (1, "100.00"),
+        (2, "120.00"),
+    ]
 
 
 def test_a_denied_registry_change_never_applies(h) -> None:

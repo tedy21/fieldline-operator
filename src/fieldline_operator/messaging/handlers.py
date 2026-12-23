@@ -14,7 +14,7 @@ from fieldline_operator.messaging.inbox import EventRejected, Handler, Payload
 from fieldline_operator.observability.tracing import TraceContext
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.records import Contact
-from fieldline_operator.policy.content import is_opt_out
+from fieldline_operator.policy.content import ContactWish, contact_wish
 
 MESSAGE_RECEIVED = "message.received"
 CONTACT_OPT_OUT = "contact.opt_out"
@@ -50,7 +50,8 @@ class EventHandlers:
         if not texts:
             raise EventRejected("missing_text")
         contact = self._contact(conn, ctx, payload)
-        if any(is_opt_out(text) for text in texts):
+        wishes = {contact_wish(text) for text in texts if text.strip()}
+        if ContactWish.OPT_OUT in wishes:
             self._opt_outs.process(conn, ctx, contact, "asked in a message")
             return "opt-out"
         self._memory.write(
@@ -61,6 +62,9 @@ class EventHandlers:
             source_ref=ctx.event_id or ctx.trace_id,
             content="\n\n".join(texts),
         )
+        if wishes != {ContactWish.NO_OBJECTION}:
+            self._opt_outs.hold(conn, ctx, contact, "it is unclear if this person wants contact")
+            return "held for review"
         return "message stored"
 
     def contact_opt_out(self, conn: sqlite3.Connection, ctx: TraceContext, payload: Payload) -> str:

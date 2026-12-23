@@ -20,6 +20,7 @@ from fieldline_operator.runtime import Operator
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SESSION = "run-1"
 OWNER = "owner-dev"
+APPROVED = {"approval_status": "approved", "approved_by": OWNER, "approved_on": "2026-12-01"}
 
 
 @pytest.fixture(scope="session")
@@ -49,10 +50,10 @@ def registry_dir(tmp_path: Path) -> Path:
     stay unapproved: only the owner may change that."""
     entries = copy.deepcopy(load_entries(REPO_ROOT / "registry"))
     for claim_id in ("dh-c1", "dh-c4"):
-        entries["claim"][claim_id]["approval_status"] = "approved"
-    entries["template"]["reply-acknowledgement"]["approval_status"] = "approved"
+        entries["claim"][claim_id].update(APPROVED)
+    entries["template"]["reply-acknowledgement"].update(APPROVED)
     entries["price"]["dh-pilot"].update(
-        amount="100.00", currency="EUR", effective_date="2026-12-01", approval_status="approved"
+        APPROVED, amount="100.00", currency="EUR", effective_date="2026-12-01"
     )
     target = tmp_path / "registry"
     for kind, folder in KINDS.items():

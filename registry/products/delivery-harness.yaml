@@ -4,7 +4,14 @@ name: Verified Delivery Harness pilot
 description: A pilot in which well-specified changes to a small service are delivered through a harness
   that checks each change before release and records which version served each request. The developer
   operates the harness.
+intended_customer: Small teams with a backlog of well-specified changes to a small backend service,
+  such as request, approval or payment handling.
+deliverables:
+- The agreed changes to one small service, each released only after its checks pass
+- A record that links each release to its order, commit and checks
 approval_status: pending
+approved_by: null
+approved_on: null
 channel: factory_contract_v1
 capabilities:
 - text: Blocks a release when its checks refuse it

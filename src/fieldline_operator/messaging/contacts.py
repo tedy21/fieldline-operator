@@ -81,13 +81,11 @@ class OptOuts:
         """
         self._policy.decide_internal(conn, ctx, ActionKind.PROCESS_OPT_OUT)
         now = iso(self._clock.now())
+        repo.close_hold(conn, contact.address_hash, state="opted_out", by="system", at=now)
         is_new = repo.insert_opt_out(
             conn, address_hash=contact.address_hash, event_id=ctx.event_id, reason=reason, at=now
         )
-        cancelled = repo.open_outbox_for(conn, contact.address_hash)
-        for item in cancelled:
-            repo.set_outbox_state(conn, item.outbox_id, "cancelled", at=now, reason="opted out")
-            self._approvals.cancel_for(conn, "outbox", item.outbox_id)
+        cancelled = self._cancel_waiting(conn, contact, "opted out")
         self._tracer.record(
             conn,
             ctx,
@@ -96,6 +94,69 @@ class OptOuts:
             "recorded" if is_new else "already_recorded",
             reason,
             contact_id=contact.contact_id,
-            cancelled=[item.outbox_id for item in cancelled],
+            cancelled=cancelled,
         )
         return is_new
+
+    def hold(
+        self, conn: sqlite3.Connection, ctx: TraceContext, contact: Contact, reason: str
+    ) -> None:
+        """Send nothing more to this person until the owner has read their message."""
+        if repo.is_opted_out(conn, contact.address_hash):
+            return
+        now = iso(self._clock.now())
+        is_new = repo.insert_hold(
+            conn, contact, session_id=ctx.session_id, event_id=ctx.event_id, reason=reason, at=now
+        )
+        cancelled = self._cancel_waiting(conn, contact, "contact on hold")
+        self._tracer.record(
+            conn,
+            ctx,
+            "opt_outs",
+            "contact.held",
+            "held" if is_new else "already_held",
+            reason,
+            contact_id=contact.contact_id,
+            cancelled=cancelled,
+        )
+        if is_new:
+            repo.insert_notification(
+                conn, kind="contact.held", subject_id=contact.contact_id, message=reason, at=now
+            )
+
+    def review(
+        self,
+        conn: sqlite3.Connection,
+        ctx: TraceContext,
+        contact: Contact,
+        *,
+        opt_out: bool,
+        by: str,
+    ) -> bool:
+        """The owner's answer to a hold. Returns False if there was no open hold."""
+        if not repo.is_on_hold(conn, contact.address_hash):
+            return False
+        now = iso(self._clock.now())
+        state = "opted_out" if opt_out else "cleared"
+        repo.close_hold(conn, contact.address_hash, state=state, by=by, at=now)
+        self._tracer.record(
+            conn,
+            ctx,
+            "opt_outs",
+            "contact.reviewed",
+            state,
+            "the owner read the message",
+            contact_id=contact.contact_id,
+        )
+        if opt_out:
+            self.process(conn, ctx, contact, "the owner read it as an opt-out")
+        return True
+
+    def _cancel_waiting(self, conn: sqlite3.Connection, contact: Contact, reason: str) -> list[str]:
+        waiting = repo.open_outbox_for(conn, contact.address_hash)
+        for item in waiting:
+            repo.set_outbox_state(
+                conn, item.outbox_id, "cancelled", at=iso(self._clock.now()), reason=reason
+            )
+            self._approvals.cancel_for(conn, "outbox", item.outbox_id)
+        return [item.outbox_id for item in waiting]

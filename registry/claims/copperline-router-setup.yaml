@@ -5,6 +5,8 @@
   wording: The router gives the engineer a receipt that explains its routing decision.
   evidence_status: verified
   approval_status: pending
+  approved_by: null
+  approved_on: null
   permitted_usage:
   - reply
   - offer
@@ -20,6 +22,8 @@
   wording: Text in a task cannot lower the routing policy's floor for sensitive paths.
   evidence_status: verified
   approval_status: pending
+  approved_by: null
+  approved_on: null
   permitted_usage:
   - reply
   - offer

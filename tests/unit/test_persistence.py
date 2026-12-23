@@ -20,7 +20,8 @@ def test_migrations_create_every_table_once(tmp_path: Path) -> None:
         assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     assert {
         "sessions", "inbox", "contacts", "registry_entries", "registry_changes", "approvals",
-        "opt_outs", "outbox", "traces", "model_calls", "memory_entries", "system_state",
+        "opt_outs", "outbox", "traces", "model_calls", "contact_holds",
+        "memory_entries", "system_state",
     } <= names  # fmt: skip
 
 
@@ -69,9 +70,9 @@ def test_state_survives_a_restart(h) -> None:
     waiting = h.op.submit("run-1", order)
     h.deliver("evt-1", text="Hello, tell me more")
     h.deliver("evt-2", "contact.opt_out", from_address="bo@beta.sim.test")
-    before = len(h.traces())
+    before = h.traces()
     h.restart()
-    assert len(h.traces()) == before
+    assert h.traces()[: len(before)] == before
     assert h.outbox_state(waiting.outbox_id) == "pending"
     assert h.deliver("evt-1", text="Hello, tell me more").duplicate
     bo = h.contact("bo@beta.sim.test")
@@ -122,6 +123,12 @@ def test_the_database_itself_refuses_unsafe_sends(h) -> None:
         force(ready, "UPDATE system_state SET stopped = 1")
     with pytest.raises(sqlite3.IntegrityError, match="opted out"):
         force(ready, "INSERT INTO opt_outs SELECT address_hash, 'e', 'r', 'now' FROM contacts")
+    with pytest.raises(sqlite3.IntegrityError, match="on hold"):
+        force(
+            ready,
+            "INSERT INTO contact_holds (address_hash, contact_id, session_id, reason, created_at) "
+            "SELECT address_hash, contact_id, 'run-1', 'r', 'now' FROM contacts",
+        )
     force(ready)
 
 

@@ -49,7 +49,9 @@ def _product_lines(catalog: Catalog, product: Entry) -> list[str]:
     lines = [f"## {product['name']} (`{product['id']}`)", ""]
     if product["approval_status"] != "approved":
         lines += ["> **Draft: the owner has not approved this description yet.**", ""]
-    lines += [product["description"], "", "### Verified capabilities", ""]
+    lines += [product["description"], "", f"**For:** {product['intended_customer']}"]
+    lines += ["", "### Deliverables", "", *_bullets(product["deliverables"])]
+    lines += ["", "### Verified capabilities", ""]
     lines += _bullets(
         f"{c['text']} ({', '.join(f'`{i}`' for i in c['claim_ids'])})"
         for c in product["capabilities"]
@@ -100,6 +102,8 @@ def render_rules(catalog: Catalog) -> str:
         "",
         "Enforced by code before every action, never by a model. When several rules apply, the "
         "strictest wins. When none applies, the action is refused.",
+        "",
+        f"Policy version: `{catalog.policy_version}`",
         "",
         "## Decisions",
         "",

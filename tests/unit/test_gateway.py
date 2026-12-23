@@ -101,6 +101,33 @@ def test_the_budget_is_checked_before_the_call_and_survives_a_restart(gateway_wi
     assert len(h.provider.requests) == 1
 
 
+def test_simultaneous_calls_cannot_overspend(gateway_with) -> None:
+    """Room for three calls, eight callers at once, all inside the provider together."""
+    inside = threading.Semaphore(0)
+
+    def slow(request: ModelRequest) -> ModelResponse:
+        inside.acquire(timeout=5)
+        return ModelResponse("ok", 10, request.max_output_tokens)
+
+    h = gateway_with(slow, budget_usd=Decimal("0.0035"))
+    results: list[str] = []
+
+    def caller() -> None:
+        try:
+            results.append(ask(h, 1000).text)
+        except BudgetExceededError:
+            results.append("refused")
+            inside.release(8)  # only now may the accepted calls finish
+
+    threads = [threading.Thread(target=caller) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(results) == ["ok"] * 3 + ["refused"] * 5
+    assert committed(h) <= Decimal("0.0035")
+
+
 def test_a_zero_budget_allows_nothing(gateway_with) -> None:
     h = gateway_with(answer, budget_usd=Decimal(0))
     with pytest.raises(BudgetExceededError):

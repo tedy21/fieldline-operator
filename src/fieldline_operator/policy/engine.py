@@ -67,7 +67,13 @@ class PolicyEngine:
         elif kind == ActionKind.MODEL_CALL and budget_rule:
             reason = "running; the gateway checks the budget next"
             allowed = PolicyDecision(
-                Decision.ALLOW, reason, budget_rule.id, (budget_rule.id,), None, ctx.trace_id
+                Decision.ALLOW,
+                reason,
+                budget_rule.id,
+                (budget_rule.id,),
+                None,
+                ctx.trace_id,
+                catalog.policy_version,
             )
             return self._trace(conn, ctx, kind, allowed)
         return self._conclude(conn, ctx, kind, catalog, findings)
@@ -80,6 +86,8 @@ class PolicyEngine:
         findings: list[Finding] = []
         if repo.is_opted_out(conn, contact.address_hash):
             findings.append((Check.OPT_OUT_BLOCK, "this contact opted out"))
+        if repo.is_on_hold(conn, contact.address_hash):
+            findings.append((Check.CONTACT_ON_HOLD, "an unclear message waits for the owner"))
         suffixes = catalog.recipient_suffixes()
         if not suffixes or not contact.address.endswith(suffixes):
             findings.append((Check.SANDBOX_ONLY, "the recipient is outside the sandbox"))
@@ -160,7 +168,9 @@ class PolicyEngine:
             conn,
             ctx,
             kind,
-            PolicyDecision(decision, reason, rule_id, matched, required, ctx.trace_id),
+            PolicyDecision(
+                decision, reason, rule_id, matched, required, ctx.trace_id, catalog.policy_version
+            ),
         )
 
     def _trace(
@@ -175,6 +185,7 @@ class PolicyEngine:
             decision.reason,
             rule_id=decision.rule_id,
             action_kind=str(kind),
+            policy_version=decision.policy_version,
             matched_rules=list(decision.matched_rules),
         )
         return decision

@@ -30,6 +30,16 @@ class Contact(Record):
 
 
 @dataclass(frozen=True)
+class ContactHold(Record):
+    hold_id: int
+    address_hash: str
+    contact_id: str
+    session_id: str
+    source_event_id: str | None
+    reason: str
+
+
+@dataclass(frozen=True)
 class InboxEvent(Record):
     session_id: str
     event_id: str
@@ -69,6 +79,8 @@ class Approval(Record):
     subject_kind: str
     subject_id: str
     rule_id: str
+    policy_version: str
+    requested_by: str
     reason: str
     content_sha256: str
     state: str

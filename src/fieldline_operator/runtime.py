@@ -13,7 +13,7 @@ from fieldline_operator.memory.service import Memory, Scope, Source
 from fieldline_operator.messaging.contacts import Contacts, OptOuts
 from fieldline_operator.messaging.handlers import EventHandlers
 from fieldline_operator.messaging.inbox import Inbox, IncomingEvent, Receipt
-from fieldline_operator.messaging.outbox import Outbox, Submission
+from fieldline_operator.messaging.outbox import Outbox, OutboxError, Submission
 from fieldline_operator.observability.tracing import SYSTEM_SESSION, TraceContext, Tracer
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.db import Database
@@ -83,10 +83,46 @@ class Operator:
         try:
             self.prepare()
             self._propose_seed_changes()
-            return {"events": self.inbox.recover(), "outbox": self.outbox.recover()}
+            return self._recover()
         except BaseException:
             self.close()
             raise
+
+    def _recover(self) -> dict[str, dict[str, str]]:
+        ctx = TraceContext(new_id("trc"), SYSTEM_SESSION)
+        self._trace(ctx, "recovery.started", "started", "the operator is starting")
+        try:
+            done = {"events": self.inbox.recover(), "outbox": self.outbox.recover()}
+        except Exception as exc:
+            self._trace(ctx, "recovery.failed", "failed", type(exc).__name__)
+            raise
+        counts = f"{len(done['events'])} events and {len(done['outbox'])} actions were open"
+        self._trace(ctx, "recovery.completed", "completed", counts)
+        return done
+
+    def _trace(self, ctx: TraceContext, action: str, result: str, reason: str) -> None:
+        with self.db.transaction() as conn:
+            self.tracer.record(conn, ctx, "runtime", action, result, reason)
+
+    def after_restore(self) -> None:
+        """Make a restored backup safe to start.
+
+        The backup does not know what was sent, or who opted out, after it was made. So the
+        operator stays stopped until the owner resumes. Actions that were ready to go become
+        uncertain, so the next start looks them up instead of sending them. Actions that
+        waited for an approval are cancelled: they may have been approved and sent since.
+        """
+        self.stop(by="restore", reason="restored from a backup")
+        with self.db.transaction() as conn:
+            for item in repo.outbox_in_state(conn, "approved"):
+                repo.set_outbox_state(
+                    conn, item.outbox_id, "uncertain", at=self._now(), reason="restored"
+                )
+            for item in repo.outbox_in_state(conn, "pending"):
+                repo.set_outbox_state(
+                    conn, item.outbox_id, "cancelled", at=self._now(), reason="restored"
+                )
+                self.approvals.cancel_for(conn, "outbox", item.outbox_id)
 
     def close(self) -> None:
         if self._lock:
@@ -131,11 +167,23 @@ class Operator:
     # ------------------------------------------------------------ actions and approvals
 
     def submit(
-        self, session_id: str, request: OutboundRequest, event_id: str | None = None
+        self,
+        session_id: str,
+        request: OutboundRequest,
+        *,
+        event_id: str | None = None,
+        requested_by: str = "operator",
     ) -> Submission:
+        """`event_id` names the event this answers. Both then share one trace id."""
         with self.db.transaction() as conn:
-            ctx = TraceContext(new_id("trc"), session_id, event_id)
-            return self.outbox.submit(conn, ctx, request)
+            trace_id = new_id("trc")
+            if event_id is not None:
+                event = repo.get_event(conn, session_id, event_id)
+                if event is None:
+                    raise OutboxError(f"unknown event {event_id}")
+                trace_id = event.trace_id
+            ctx = TraceContext(trace_id, session_id, event_id)
+            return self.outbox.submit(conn, ctx, request, requested_by)
 
     def propose_registry_change(self, kind: str, entry: Entry) -> Approval | None:
         """None means this exact change was already proposed."""
@@ -156,13 +204,22 @@ class Operator:
             ctx,
             subject_kind="registry_change",
             subject_id=change.change_id,
-            rule_id=decision.rule_id,
+            decision=decision,
+            requested_by="registry",
             reason=f"change {kind} {change.entry_id}",
             content_sha256=change.sha256,
         )
 
     def decide(self, approval_id: str, *, grant: bool, by: str) -> Approval:
         """Record the owner's decision and carry it out, in one transaction."""
+        try:
+            return self._decide(approval_id, grant=grant, by=by)
+        except ApprovalError as exc:
+            ctx = TraceContext(new_id("trc"), SYSTEM_SESSION)
+            self._trace(ctx, "approval.refused", "refused", str(exc))
+            raise
+
+    def _decide(self, approval_id: str, *, grant: bool, by: str) -> Approval:
         with self.db.transaction() as conn:
             approval, is_new = self.approvals.decide(conn, approval_id, grant=grant, by=by)
             if is_new and approval.subject_kind == "outbox":
@@ -172,6 +229,25 @@ class Operator:
             elif is_new:
                 repo.set_change_state(conn, approval.subject_id, "denied")
         return approval
+
+    def _require_owner(self, conn: sqlite3.Connection, by: str) -> None:
+        if by != self.registry.catalog(conn).owner_id:
+            raise ApprovalError("only the owner can do this")
+
+    def review_hold(self, contact_id: str, *, opt_out: bool, by: str) -> bool:
+        """The owner read an unclear message. False means there was nothing to review."""
+        with self.db.transaction() as conn:
+            self._require_owner(conn, by)
+            contact = repo.get_contact(conn, contact_id)
+            ctx = TraceContext(new_id("trc"), SYSTEM_SESSION)
+            return contact is not None and self.opt_outs.review(
+                conn, ctx, contact, opt_out=opt_out, by=by
+            )
+
+    def resolve_uncertain(self, outbox_id: str, *, was_sent: bool, by: str) -> str:
+        with self.db.transaction() as conn:
+            self._require_owner(conn, by)
+            return self.outbox.resolve(conn, outbox_id, was_sent=was_sent, by=by)
 
     # ------------------------------------------------------------ stop and status
 
@@ -192,8 +268,7 @@ class Operator:
 
     def resume(self, *, by: str, reason: str) -> None:
         with self.db.transaction() as conn:
-            if by != self.registry.catalog(conn).owner_id:
-                raise ApprovalError("only the owner can resume")
+            self._require_owner(conn, by)
             self.kill.resume(conn, by=by, reason=reason)
             self.tracer.record(
                 conn,

@@ -39,6 +39,16 @@
   owner: owner-dev
   text: An opt-out takes effect at once and is permanent. Waiting messages to that person are cancelled,
     and no acknowledgement is sent.
+- id: R23
+  title: Unclear wishes
+  topic: Opt-outs
+  check: contact_on_hold
+  decision: DENY
+  scope: business
+  owner: owner-dev
+  text: When a message may mean that a person wants no more contact, or is in a language the code
+    cannot read, nothing is sent to them until the owner has read it. Waiting messages are cancelled.
+    The owner then records an opt-out or allows contact.
 - id: R06
   title: Quoting a price
   topic: Prices, orders and approvals

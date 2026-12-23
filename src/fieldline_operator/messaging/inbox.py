@@ -88,6 +88,18 @@ class Inbox:
             outcome[event.event_id] = self._process(event)
         return outcome
 
+    def retry(self, session_id: str, event_id: str) -> str:
+        """Give a failed event a fresh set of attempts. Failed events never retry themselves."""
+        with self._one_at_a_time:
+            with self._db.transaction() as conn:
+                event = repo.get_event(conn, session_id, event_id)
+                if event is None or not repo.reopen_failed_event(conn, session_id, event_id):
+                    raise EventRejected("not_a_failed_event")
+                self._tracer.record(
+                    conn, self._ctx(event), "inbox", "event.retry", "reopened", "asked by the owner"
+                )
+            return self._process(event)
+
     def _store(self, event: IncomingEvent) -> tuple[InboxEvent, bool]:
         ctx = TraceContext(new_id("trc"), event.session_id, event.event_id)
         try:

@@ -1,12 +1,12 @@
 """The outbox: the only way anything leaves the operator.
 
-    pending --owner approves--> approved --claim--> sending --> sent
+    pending --owner approves--> approved --claim--> executing --> sent
        |                           |                   |-> approved (certainly not sent: retry)
        +--> cancelled <------------+                   |-> failed   (retries used up)
-                                                       +-> ambiguous (unknown: look it up)
+                                                       +-> uncertain (look it up)
 
 A row is claimed in one transaction, sent outside any transaction, and closed in another.
-A crash between them leaves `sending`, which recovery resolves by asking the service.
+A crash between them leaves `executing`, which recovery resolves by asking the service.
 """
 
 import json
@@ -66,7 +66,11 @@ class Outbox:
     # ------------------------------------------------------------ submitting
 
     def submit(
-        self, conn: sqlite3.Connection, ctx: TraceContext, request: OutboundRequest
+        self,
+        conn: sqlite3.Connection,
+        ctx: TraceContext,
+        request: OutboundRequest,
+        requested_by: str,
     ) -> Submission:
         """Record a proposed action and what policy says about it. Never sends."""
         contact = repo.get_contact(conn, request.contact_id)
@@ -127,7 +131,8 @@ class Outbox:
                 ctx,
                 subject_kind="outbox",
                 subject_id=item.outbox_id,
-                rule_id=decision.rule_id,
+                decision=decision,
+                requested_by=requested_by,
                 reason=decision.reason,
                 content_sha256=item.content_sha256,
             ).approval_id
@@ -173,7 +178,7 @@ class Outbox:
         except NotSentError as exc:
             return self._not_sent(outbox_id, type(exc).__name__)
         except Exception as exc:  # any other failure: the message may have left
-            return self._close(outbox_id, "ambiguous", f"unknown outcome: {type(exc).__name__}")
+            return self._close(outbox_id, "uncertain", f"unknown outcome: {type(exc).__name__}")
         return self._close(outbox_id, "sent", "accepted by the mail service", reference)
 
     def _claim(self, conn: sqlite3.Connection, item: OutboxItem) -> OutgoingMessage | None:
@@ -199,7 +204,9 @@ class Outbox:
             self._block(conn, item, "this now needs an approval", decision.rule_id)
             return None
         repo.claim_outbox(conn, item.outbox_id, iso(self._clock.now()))
-        self._trace(conn, ctx, item, "action.sending", "sending", decision.reason, decision.rule_id)
+        self._trace(
+            conn, ctx, item, "action.executing", "executing", decision.reason, decision.rule_id
+        )
         return OutgoingMessage(item.idem_key, contact.address, self._render(conn, contact, request))
 
     def _not_sent(self, outbox_id: str, error: str) -> str:
@@ -213,7 +220,7 @@ class Outbox:
     def _close(self, outbox_id: str, state: str, reason: str, reference: str | None = None) -> str:
         with self._db.transaction() as conn:
             item = repo.get_outbox(conn, outbox_id)
-            if item is None or item.state not in ("sending", "ambiguous"):
+            if item is None or item.state not in ("executing", "uncertain"):
                 raise OutboxError(f"outbox item {outbox_id} is not in flight")
             self._set(conn, item, state, reason, reference)
         return state
@@ -226,15 +233,15 @@ class Outbox:
         Must run only when no other sender is active; the runtime's lock ensures that.
         """
         with self._db.read() as conn:
-            unknown = repo.outbox_in_state(conn, "sending") + repo.outbox_in_state(
-                conn, "ambiguous"
+            unknown = repo.outbox_in_state(conn, "executing") + repo.outbox_in_state(
+                conn, "uncertain"
             )
         outcome = {}
         for item in unknown:
             try:
                 reference = self._mail.find_sent(item.idem_key)
             except Exception as exc:  # the service cannot tell: keep it for a person
-                state, reason = "ambiguous", f"lookup failed: {type(exc).__name__}"
+                state, reason = "uncertain", f"lookup failed: {type(exc).__name__}"
                 reference = None
             else:
                 state, reason = (
@@ -246,6 +253,15 @@ class Outbox:
             with self._db.transaction() as conn:
                 self._trace(conn, self._ctx(item), item, "recovery.outbox", state, reason)
         return outcome
+
+    def resolve(self, conn: sqlite3.Connection, outbox_id: str, *, was_sent: bool, by: str) -> str:
+        """A person found out what the service could not tell us."""
+        item = repo.get_outbox(conn, outbox_id)
+        if item is None or item.state != "uncertain":
+            raise OutboxError(f"outbox item {outbox_id} is not uncertain")
+        state = "sent" if was_sent else "approved"
+        self._set(conn, item, state, f"settled by {by}")
+        return state
 
     # ------------------------------------------------------------ helpers
 
@@ -286,7 +302,7 @@ class Outbox:
             conn, item.outbox_id, state, at=now, reason=reason, external_ref=reference
         )
         self._trace(conn, self._ctx(item), item, f"action.{state}", state, reason)
-        if state in ("sent", "failed", "ambiguous"):
+        if state in ("sent", "failed", "uncertain"):
             repo.insert_notification(
                 conn, kind=f"action.{state}", subject_id=item.outbox_id, message=reason, at=now
             )

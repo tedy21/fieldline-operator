@@ -85,6 +85,7 @@ class PolicyDecision:
     matched_rules: tuple[str, ...]
     required_approval: str | None
     trace_id: str
+    policy_version: str
 
     @property
     def denied(self) -> bool:

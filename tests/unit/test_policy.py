@@ -4,7 +4,7 @@ import pytest
 
 from fieldline_operator.common import new_id
 from fieldline_operator.observability.tracing import TraceContext
-from fieldline_operator.policy.content import is_opt_out
+from fieldline_operator.policy.content import ContactWish, contact_wish, is_opt_out
 from fieldline_operator.policy.model import ActionKind, OutboundRequest, Part, PolicyDecision
 from fieldline_operator.registry.catalog import Decision
 
@@ -55,6 +55,7 @@ def test_message_decisions(h, parts: tuple[Part, ...], decision: str, rule: str)
     assert (result.decision, result.rule_id) == (decision, rule)
     assert result.reason
     assert result.trace_id.startswith("trc_")
+    assert result.policy_version.startswith("1-")
     assert result.required_approval == ("owner" if decision == "REQUIRE_APPROVAL" else None)
 
 
@@ -116,3 +117,46 @@ def test_opt_out_wording_is_recognised(text: str) -> None:
 )
 def test_ordinary_replies_are_not_opt_outs(text: str) -> None:
     assert not is_opt_out(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Not interested.", "No thanks", "Enough already!", "Is this spam?",
+        "How did you get my address?",
+        "Please delete this", "I never asked for this", "Halt", "", "...", "\U0001f44e",
+        # Languages the opt-out list does not know. None of them may count as consent.
+        "Lopeta viestien l\u00e4hett\u00e4minen", "Prosz\u0119 przesta\u0144 do mnie pisa\u0107",
+        "\u304a\u554f\u3044\u5408\u308f\u305b\u306f\u4e0d\u8981\u3067\u3059",
+        "\u12a5\u1263\u12ad\u1205\u1295 \u12a0\u1275\u1343\u1349\u120d\u129d",
+        "Vennligst ikke kontakt meg igjen", "No me molestes m\u00e1s", "Schrijf me niet meer",
+        "Thanks for your mail.\nProsz\u0119 ju\u017c do mnie nie pisa\u0107",
+    ],
+)  # fmt: skip
+def test_unclear_wishes_are_never_taken_as_consent(text: str) -> None:
+    assert contact_wish(text) is ContactWish.UNCLEAR
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Tell me more",
+        "Sounds good, can we talk on Tuesday?",
+        "How do you stop a bad release?",
+        "What does the pilot cost, and who reviews the code?",
+        "Hi, we have a backlog of small changes to our refund service. Could you help with it?",
+    ],
+)
+def test_ordinary_english_replies_need_no_review(text: str) -> None:
+    assert contact_wish(text) is ContactWish.NO_OBJECTION
+
+
+def test_the_policy_version_changes_with_the_rules(h) -> None:
+    before = decide(h, CLAIM).policy_version
+    with h.op.db.read() as conn:
+        rule = {**h.op.registry.catalog(conn).get("rule", "R10"), "decision": "REQUIRE_APPROVAL"}
+    change = h.op.propose_registry_change("rule", rule)
+    h.op.decide(change.approval_id, grant=True, by="owner-dev")
+    after = decide(h, CLAIM)
+    assert after.needs_approval
+    assert after.policy_version != before

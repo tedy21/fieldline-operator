@@ -5,6 +5,7 @@ import sqlite3
 from fieldline_operator.persistence.records import (
     Approval,
     Contact,
+    ContactHold,
     InboxEvent,
     MemoryRow,
     OutboxItem,
@@ -89,6 +90,39 @@ def is_opted_out(conn: Conn, address_hash: str) -> bool:
     return row is not None
 
 
+def insert_hold(
+    conn: Conn, contact: Contact, *, session_id: str, event_id: str | None, reason: str, at: str
+) -> bool:
+    cur = conn.execute(
+        "INSERT INTO contact_holds "
+        "(address_hash, contact_id, session_id, source_event_id, reason, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+        (contact.address_hash, contact.contact_id, session_id, event_id, reason, at),
+    )
+    return cur.rowcount == 1
+
+
+def open_holds(conn: Conn) -> list[ContactHold]:
+    rows = conn.execute("SELECT * FROM contact_holds WHERE state = 'open' ORDER BY hold_id")
+    return [ContactHold.from_row(r) for r in rows]
+
+
+def is_on_hold(conn: Conn, address_hash: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM contact_holds WHERE address_hash = ? AND state = 'open'", (address_hash,)
+    ).fetchone()
+    return row is not None
+
+
+def close_hold(conn: Conn, address_hash: str, *, state: str, by: str, at: str) -> bool:
+    cur = conn.execute(
+        "UPDATE contact_holds SET state = ?, decided_by = ?, decided_at = ? "
+        "WHERE address_hash = ? AND state = 'open'",
+        (state, by, at, address_hash),
+    )
+    return cur.rowcount == 1
+
+
 # ---------------------------------------------------------------- inbox
 
 
@@ -142,6 +176,15 @@ def finish_event(
     )
 
 
+def reopen_failed_event(conn: Conn, session_id: str, event_id: str) -> bool:
+    cur = conn.execute(
+        "UPDATE inbox SET status = 'received', attempts = 0, finished_at = NULL "
+        "WHERE session_id = ? AND event_id = ? AND status = 'failed'",
+        (session_id, event_id),
+    )
+    return cur.rowcount == 1
+
+
 def link_event_contact(conn: Conn, session_id: str, event_id: str, contact_id: str) -> None:
     conn.execute(
         "UPDATE inbox SET contact_id = ? WHERE session_id = ? AND event_id = ?",
@@ -166,6 +209,14 @@ def current_entries(conn: Conn) -> list[RegistryEntry]:
         "  SELECT kind, entry_id, MAX(version) AS version FROM registry_entries "
         "  GROUP BY kind, entry_id"
         ") latest USING (kind, entry_id, version) ORDER BY e.kind, e.entry_id"
+    )
+    return [RegistryEntry.from_row(r) for r in rows]
+
+
+def entry_history(conn: Conn, kind: str, entry_id: str) -> list[RegistryEntry]:
+    rows = conn.execute(
+        "SELECT * FROM registry_entries WHERE kind = ? AND entry_id = ? ORDER BY version",
+        (kind, entry_id),
     )
     return [RegistryEntry.from_row(r) for r in rows]
 
@@ -214,14 +265,16 @@ def set_change_state(conn: Conn, change_id: str, state: str) -> None:
 
 def insert_approval(conn: Conn, approval: Approval, at: str) -> None:
     conn.execute(
-        "INSERT INTO approvals (approval_id, subject_kind, subject_id, rule_id, reason, "
-        "content_sha256, state, trace_id, session_id, requested_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO approvals (approval_id, subject_kind, subject_id, rule_id, "
+        "policy_version, requested_by, reason, content_sha256, state, trace_id, session_id, "
+        "requested_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             approval.approval_id,
             approval.subject_kind,
             approval.subject_id,
             approval.rule_id,
+            approval.policy_version,
+            approval.requested_by,
             approval.reason,
             approval.content_sha256,
             approval.state,
@@ -312,7 +365,7 @@ def open_outbox_for(conn: Conn, recipient_hash: str) -> list[OutboxItem]:
 
 def claim_outbox(conn: Conn, outbox_id: str, at: str) -> None:
     conn.execute(
-        "UPDATE outbox SET state = 'sending', attempts = attempts + 1, updated_at = ? "
+        "UPDATE outbox SET state = 'executing', attempts = attempts + 1, updated_at = ? "
         "WHERE outbox_id = ?",
         (at, outbox_id),
     )
@@ -505,6 +558,7 @@ def count_by_state(conn: Conn) -> dict[str, dict[str, int]]:
     queries = {
         "inbox": "SELECT status AS s, COUNT(*) AS n FROM inbox GROUP BY status",
         "outbox": "SELECT state AS s, COUNT(*) AS n FROM outbox GROUP BY state",
+        "holds": "SELECT state AS s, COUNT(*) AS n FROM contact_holds GROUP BY state",
         "approvals": "SELECT state AS s, COUNT(*) AS n FROM approvals GROUP BY state",
     }
     return {name: {r["s"]: r["n"] for r in conn.execute(sql)} for name, sql in queries.items()}

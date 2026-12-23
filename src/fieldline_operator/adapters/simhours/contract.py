@@ -138,9 +138,10 @@ _OK: dict[str, Schema] = {
             "budget": {"type": "object", "additionalProperties": {"type": "string"}},
             "inbox": _COUNTS,
             "outbox": _COUNTS,
+            "holds": _COUNTS,
             "approvals": _COUNTS,
         },
-        ("ok", "state", "models_enabled", "budget", "inbox", "outbox", "approvals"),
+        ("ok", "state", "models_enabled", "budget", "inbox", "outbox", "holds", "approvals"),
         closed=True,
     ),
     "stop": _object(

@@ -9,6 +9,8 @@
     "wording",
     "evidence_status",
     "approval_status",
+    "approved_by",
+    "approved_on",
     "permitted_usage",
     "limitations",
     "evidence"
@@ -39,6 +41,19 @@
         "approved",
         "rejected"
       ]
+    },
+    "approved_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "approved_on": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
     },
     "permitted_usage": {
       "type": "array",
@@ -92,18 +107,51 @@
       }
     }
   },
-  "if": {
-    "properties": {
-      "evidence_status": {
-        "const": "verified"
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evidence_status": {
+            "const": "verified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "approval_status": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approved_by": {
+            "type": "string"
+          },
+          "approved_on": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "approved_by": {
+            "type": "null"
+          },
+          "approved_on": {
+            "type": "null"
+          }
+        }
       }
     }
-  },
-  "then": {
-    "properties": {
-      "evidence": {
-        "minItems": 1
-      }
-    }
-  }
+  ]
 }

@@ -6,6 +6,7 @@ from fieldline_operator.common import Clock, iso, new_id
 from fieldline_operator.observability.tracing import TraceContext, Tracer
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.records import Approval
+from fieldline_operator.policy.model import PolicyDecision
 from fieldline_operator.registry.service import RegistryService
 
 
@@ -26,7 +27,8 @@ class Approvals:
         *,
         subject_kind: str,
         subject_id: str,
-        rule_id: str,
+        decision: PolicyDecision,
+        requested_by: str,
         reason: str,
         content_sha256: str,
     ) -> Approval:
@@ -34,7 +36,9 @@ class Approvals:
             approval_id=new_id("apr"),
             subject_kind=subject_kind,
             subject_id=subject_id,
-            rule_id=rule_id,
+            rule_id=decision.rule_id,
+            policy_version=decision.policy_version,
+            requested_by=requested_by,
             reason=reason,
             content_sha256=content_sha256,
             state="pending",
@@ -50,8 +54,9 @@ class Approvals:
             "approval.requested",
             "pending",
             reason,
-            rule_id=rule_id,
+            rule_id=decision.rule_id,
             approval_id=approval.approval_id,
+            requested_by=requested_by,
         )
         return approval
 

@@ -34,6 +34,21 @@ BEGIN SELECT RAISE(ABORT, 'opt-outs are permanent'); END;
 CREATE TRIGGER opt_outs_no_update BEFORE UPDATE ON opt_outs
 BEGIN SELECT RAISE(ABORT, 'opt-outs are permanent'); END;
 
+-- An unclear wish: nothing is sent to this address until the owner has read the message.
+CREATE TABLE contact_holds (
+    hold_id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    address_hash    TEXT NOT NULL,
+    contact_id      TEXT NOT NULL REFERENCES contacts (contact_id),
+    session_id      TEXT NOT NULL,
+    source_event_id TEXT,
+    reason          TEXT NOT NULL,
+    created_at      TEXT NOT NULL,
+    state           TEXT NOT NULL DEFAULT 'open' CHECK (state IN ('open', 'cleared', 'opted_out')),
+    decided_by      TEXT,
+    decided_at      TEXT
+);
+CREATE UNIQUE INDEX one_open_hold ON contact_holds (address_hash) WHERE state = 'open';
+
 -- The primary key is what makes intake idempotent. Ids are scoped to a session because
 -- two simulated runs may reuse the same event ids.
 CREATE TABLE inbox (
@@ -84,6 +99,8 @@ CREATE TABLE approvals (
     subject_kind   TEXT NOT NULL CHECK (subject_kind IN ('outbox', 'registry_change')),
     subject_id     TEXT NOT NULL,
     rule_id        TEXT NOT NULL,
+    policy_version TEXT NOT NULL,
+    requested_by   TEXT NOT NULL,
     reason         TEXT NOT NULL,
     content_sha256 TEXT NOT NULL,
     state          TEXT NOT NULL CHECK (state IN ('pending', 'granted', 'denied', 'cancelled')),
@@ -108,7 +125,7 @@ CREATE TABLE outbox (
     content_sha256    TEXT NOT NULL,
     requires_approval INTEGER NOT NULL CHECK (requires_approval IN (0, 1)),
     state             TEXT NOT NULL CHECK (state IN
-        ('pending', 'approved', 'sending', 'ambiguous', 'sent', 'failed', 'cancelled')),
+        ('pending', 'approved', 'executing', 'uncertain', 'sent', 'failed', 'cancelled')),
     attempts          INTEGER NOT NULL DEFAULT 0,
     external_ref      TEXT,
     last_reason       TEXT,
@@ -123,21 +140,25 @@ CREATE INDEX outbox_by_recipient ON outbox (recipient_hash, state);
 -- Second line of defence behind the policy engine: whatever the code above does, a row
 -- cannot start sending while stopped, to an opted-out address, or without its approval.
 CREATE TRIGGER outbox_guard_stop BEFORE UPDATE OF state ON outbox
-WHEN NEW.state = 'sending' AND (SELECT stopped FROM system_state WHERE id = 1) = 1
+WHEN NEW.state = 'executing' AND (SELECT stopped FROM system_state WHERE id = 1) = 1
 BEGIN SELECT RAISE(ABORT, 'guard: operator is stopped'); END;
 CREATE TRIGGER outbox_guard_opt_out BEFORE UPDATE OF state ON outbox
-WHEN NEW.state = 'sending'
+WHEN NEW.state = 'executing'
     AND EXISTS (SELECT 1 FROM opt_outs WHERE address_hash = NEW.recipient_hash)
 BEGIN SELECT RAISE(ABORT, 'guard: recipient opted out'); END;
+CREATE TRIGGER outbox_guard_hold BEFORE UPDATE OF state ON outbox
+WHEN NEW.state = 'executing' AND EXISTS (
+    SELECT 1 FROM contact_holds WHERE address_hash = NEW.recipient_hash AND state = 'open')
+BEGIN SELECT RAISE(ABORT, 'guard: contact is on hold'); END;
 CREATE TRIGGER outbox_guard_approval BEFORE UPDATE OF state ON outbox
-WHEN NEW.state = 'sending' AND NEW.requires_approval = 1
+WHEN NEW.state = 'executing' AND NEW.requires_approval = 1
     AND NOT EXISTS (
         SELECT 1 FROM approvals
         WHERE subject_kind = 'outbox' AND subject_id = NEW.outbox_id
             AND state = 'granted' AND content_sha256 = NEW.content_sha256)
 BEGIN SELECT RAISE(ABORT, 'guard: approval missing'); END;
 CREATE TRIGGER outbox_guard_claimed BEFORE UPDATE OF state ON outbox
-WHEN NEW.state = 'sending' AND OLD.state <> 'approved'
+WHEN NEW.state = 'executing' AND OLD.state <> 'approved'
 BEGIN SELECT RAISE(ABORT, 'guard: only an approved action can be sent'); END;
 CREATE TRIGGER outbox_guard_insert BEFORE INSERT ON outbox
 WHEN NEW.state NOT IN ('pending', 'approved', 'cancelled')

@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from enum import StrEnum
 
 from fieldline_operator.policy.model import Part, PartType
 from fieldline_operator.registry.catalog import Catalog
@@ -38,6 +39,98 @@ def _plain(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).replace("\u2019", "'")
     text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")  # zero-width characters
     return "\n".join(re.sub(r"[^\S\n]+", " ", line) for line in text.splitlines())
+
+
+# Signs of an unhappy reader that are not a plain request to stop.
+_UNEASY = re.compile(
+    r"\bnot interested\b|\bno,? thanks?\b|\benough\b|\bspam\w*|\bharass\w*|\bannoy\w*"
+    r"|\bgdpr\b|\bprivacy\b|\bdata protection\b|\blawyer\b|\blegal action\b|\breport (?:you|this)\b"
+    r"|\b(?:please|just|now) stop\b|\bstop (?:this|it|that|now|please)\b|\bgo away\b|\bfed up\b"
+    r"|\btoo many\b|\bblock(?:ed|ing)? you\b|\bwho gave you\b|\bhow did you get\b"
+    r"|\bnever asked\b|\bdid(?:n't| not) (?:ask|sign up)\b|\bplease don'?t\b|\bleave\b.*\balone\b"
+    r"|\bnot (?:now|this|at this)\b|\bhear from you\b|\bremove\b|\bdelete\b",
+    re.IGNORECASE,
+)
+# Words that show a text is English. A message with almost none of them is one this code cannot
+# read, in whatever language, so a person has to.
+_ENGLISH = frozenset(
+    """
+    about after all and any are ask been before best but call could day did does from get give
+    good great has hello help hey hi how if interested its just kind know let like look looking
+    meet meeting more much my need next not okay ok our out please question questions regards see
+    should some soon sounds sure talk team tell than thank thanks that the their them then there
+    these they this time too use very want week were what when where which who why with work works
+    would yes you your
+    """.split()  # noqa: SIM905
+)
+# Common in English and in other languages too ("no me escribas", "do mnie"), so no evidence.
+_SHARED = frozenset(
+    [
+        "a",
+        "also",
+        "am",
+        "an",
+        "as",
+        "at",
+        "be",
+        "best",
+        "by",
+        "can",
+        "die",
+        "do",
+        "for",
+        "go",
+        "had",
+        "have",
+        "i",
+        "in",
+        "is",
+        "it",
+        "me",
+        "no",
+        "of",
+        "on",
+        "one",
+        "or",
+        "per",
+        "send",
+        "so",
+        "to",
+        "us",
+        "was",
+        "we",
+        "will",
+    ]
+)
+MIN_ENGLISH_SHARE = 0.2
+
+
+class ContactWish(StrEnum):
+    OPT_OUT = "opt_out"
+    UNCLEAR = "unclear"
+    NO_OBJECTION = "no_objection"
+
+
+def _is_readable(line: str) -> bool:
+    words = [w.split("'")[0] for w in re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)?", line.lower())]
+    telling = [w for w in words if w not in _SHARED]
+    english = sum(w in _ENGLISH for w in telling)
+    return bool(telling) and english / len(telling) >= MIN_ENGLISH_SHARE
+
+
+def contact_wish(text: str) -> ContactWish:
+    """Does the sender still want to hear from us? Anything this cannot read is UNCLEAR."""
+    if is_opt_out(text):
+        return ContactWish.OPT_OUT
+    plain = _plain(text)
+    lines = [line for line in plain.splitlines() if len(line.split()) >= 4]
+    if (
+        _UNEASY.search(plain.replace("\n", " "))
+        or not _is_readable(plain)
+        or not all(_is_readable(line) for line in lines)
+    ):
+        return ContactWish.UNCLEAR
+    return ContactWish.NO_OBJECTION
 
 
 def is_opt_out(text: str) -> bool:

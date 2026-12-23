@@ -101,6 +101,12 @@ uv run mypy                  # type check (strict)
 uv run fieldline status              # counts and flags, no personal data
 uv run fieldline approvals           # what waits for you, with the exact text
 uv run fieldline approve <id>        # or: deny <id>
+uv run fieldline holds               # unclear messages; contact is suspended until you answer
+uv run fieldline review <contact> contact-ok   # or: opt-out
+uv run fieldline resolve <outbox id> was-sent  # or: not-sent, for an uncertain outcome
+uv run fieldline retry-event <session> <event> # a failed event never retries by itself
+uv run fieldline explain <outbox id>  # why an action happened
+uv run fieldline backup <file>       # safe while running; `restore <file>` starts stopped
 uv run fieldline stop                # kill switch; creating $FIELDLINE_HOME/KILL also works
 uv run fieldline resume
 uv run fieldline render-docs         # regenerate OFFER.md and RULES.md (--check to compare only)

@@ -5,6 +5,8 @@
   wording: In a scored simulation, 312 of 312 cases were handled exactly once.
   evidence_status: verified
   approval_status: pending
+  approved_by: null
+  approved_on: null
   permitted_usage:
   - reply
   - offer
@@ -22,6 +24,8 @@
   wording: A reference run scored 98 out of 100 in a scored simulation of a returns desk.
   evidence_status: verified
   approval_status: pending
+  approved_by: null
+  approved_on: null
   permitted_usage:
   - reply
   - offer
@@ -44,6 +48,8 @@
     it.
   evidence_status: verified
   approval_status: pending
+  approved_by: null
+  approved_on: null
   permitted_usage:
   - reply
   - offer
@@ -63,6 +69,8 @@
   wording: When the release gate refuses a change, nothing is released.
   evidence_status: verified
   approval_status: pending
+  approved_by: null
+  approved_on: null
   permitted_usage:
   - reply
   - offer
@@ -83,6 +91,8 @@
   wording: A change order went from order to release in under 3 minutes in scored simulations.
   evidence_status: partial
   approval_status: pending
+  approved_by: null
+  approved_on: null
   permitted_usage: []
   limitations:
   - 'Misleading alone: in two of the three runs the app was prepared before the order arrived, and
@@ -98,6 +108,8 @@
   wording: In our tests, an approval that arrives twice leads to one payment.
   evidence_status: verified
   approval_status: pending
+  approved_by: null
+  approved_on: null
   permitted_usage:
   - reply
   - offer

@@ -10,6 +10,14 @@ Evidence levels: **L0** unit test, **L1** test against our own mocks, **L4** sco
 
 Setup and review of policy-based model routing for a team that uses the Pi coding agent, with a written routing policy and a receipt for routing decisions.
 
+**For:** Teams that already use the Pi coding agent and want to see and control which model each call uses.
+
+### Deliverables
+
+- A working router setup in the team's Pi installation
+- A written routing policy
+- A review session with the owner
+
 ### Verified capabilities
 
 - Explains routing decisions with a receipt (`cr-c1`)
@@ -51,6 +59,13 @@ Setup and review of policy-based model routing for a team that uses the Pi codin
 > **Draft: the owner has not approved this description yet.**
 
 A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.
+
+**For:** Small teams with a backlog of well-specified changes to a small backend service, such as request, approval or payment handling.
+
+### Deliverables
+
+- The agreed changes to one small service, each released only after its checks pass
+- A record that links each release to its order, commit and checks
 
 ### Verified capabilities
 

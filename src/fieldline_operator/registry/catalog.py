@@ -11,7 +11,10 @@ from typing import Any
 import yaml
 from jsonschema import Draft202012Validator
 
-from fieldline_operator.common import canonical_json, sha256_text
+from fieldline_operator.common import canonical_json, sha256_json, sha256_text
+
+# Raise this when the meaning of a check in policy/ changes.
+ENGINE_VERSION = 1
 
 
 class RegistryError(ValueError):
@@ -35,6 +38,7 @@ class Check(StrEnum):
     KILL_SWITCH = "kill_switch"
     OPT_OUT_BLOCK = "opt_out_block"
     OPT_OUT_PROCESS = "opt_out_process"
+    CONTACT_ON_HOLD = "contact_on_hold"
     SANDBOX_ONLY = "sandbox_only"
     PRICE_QUOTE = "price_quote"
     UNAPPROVED_PRICE = "unapproved_price"
@@ -53,6 +57,7 @@ DECISION_FLOOR: Mapping[Check, Decision] = {
     Check.KILL_SWITCH: Decision.DENY,
     Check.OPT_OUT_BLOCK: Decision.DENY,
     Check.OPT_OUT_PROCESS: Decision.ALLOW,
+    Check.CONTACT_ON_HOLD: Decision.DENY,
     Check.SANDBOX_ONLY: Decision.DENY,
     Check.PRICE_QUOTE: Decision.REQUIRE_APPROVAL,
     Check.UNAPPROVED_PRICE: Decision.DENY,
@@ -115,6 +120,11 @@ class Catalog:
     def rules(self) -> list[Rule]:
         return list(self._rules.values())
 
+    @property
+    def policy_version(self) -> str:
+        """Changes whenever a rule or the engine changes."""
+        return f"{ENGINE_VERSION}-{sha256_json(self.all('rule'))[:12]}"
+
     def rule(self, check: Check) -> Rule | None:
         return self._rules.get(check)
 
@@ -171,6 +181,10 @@ class Catalog:
             for entry in self.all(kind):
                 if entry["product_id"] not in products:
                     raise RegistryError(f"{kind} {entry['id']}: unknown product")
+        for kind in ("claim", "price", "product", "template"):
+            for entry in self.all(kind):
+                if entry["approval_status"] == "approved" and entry["approved_by"] != owner:
+                    raise RegistryError(f"{kind} {entry['id']}: not approved by the owner")
         for rule in self.all("rule"):
             if rule["owner"] != owner:
                 raise RegistryError(f"rule {rule['id']}: unknown owner")

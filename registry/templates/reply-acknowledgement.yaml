@@ -6,3 +6,5 @@ body: 'Hello {contact_name},
 
   Thank you for your message.'
 approval_status: pending
+approved_by: null
+approved_on: null
