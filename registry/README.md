@@ -6,10 +6,17 @@ Adding a product, rule or agent should need no change in `src/`.
 | Folder | Holds |
 |---|---|
 | `schemas/` | JSON Schemas for each entry type |
-| `owners/` | The owner record: goals, limits, approval preferences |
-| `products/` | Product entries: claims with evidence paths, prices, channel, fit signals, limits |
-| `agents/` | Agent records: role, model, tools, tiers, context recipe, triggers |
-| `rules/` | Owner rules as parameterised instances of known rule *kinds* |
-| `templates/` | Message templates, each with an approval status |
+| `owners/` | The one owner, who approves changes |
+| `products/` | Description, capabilities (each citing claims), limits, delivery channel |
+| `claims/` | Exact wording, evidence files with hashes, evidence and approval status, limits |
+| `pricing/` | Prices. An unset price is `null` with status `unknown`, and cannot be quoted |
+| `rules/` | One decision per policy check. Data can tighten a rule but never loosen it past the floor in code |
+| `templates/` | Fixed message wording, each with an approval status |
+| `agents/` | Agent records (P2, empty) |
 
-Empty until the registry components are built. No unfinished interim content is copied in.
+**How a change takes effect.** On the first start these files become version 1 in the database.
+After that, an edited file is only a *proposal*: it appears in `fieldline approvals`, and the old
+version stays in force until the owner approves it. After an edit, run `fieldline render-docs`.
+
+**Approving wording or a price** is the owner's decision alone: set `approval_status: approved`
+in the file (and, for a price, the amount, currency and effective date).

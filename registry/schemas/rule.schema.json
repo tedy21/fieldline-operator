@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fieldline rule entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "topic",
+    "check",
+    "decision",
+    "scope",
+    "owner",
+    "text"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^R[0-9]{2}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1
+    },
+    "check": {
+      "enum": [
+        "kill_switch",
+        "opt_out_block",
+        "opt_out_process",
+        "sandbox_only",
+        "price_quote",
+        "unapproved_price",
+        "discount_offer",
+        "unsupported_claim",
+        "unapproved_wording",
+        "approved_reply",
+        "pilot_order",
+        "registry_change",
+        "model_budget",
+        "default_deny"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "ALLOW",
+        "ALLOW_AND_NOTIFY",
+        "REQUIRE_APPROVAL",
+        "DENY"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^(business|product|agent)(: .+)?$"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed_recipient_suffixes"
+      ],
+      "properties": {
+        "allowed_recipient_suffixes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "\\.test$"
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "check": {
+        "const": "sandbox_only"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "params"
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+# Evidence paths are relative to the named source repository. `fieldline check-evidence` confirms them.
+# Only the owner sets approval_status: approved. Until then a claim cannot be sent.
+- id: dh-c1
+  product_id: delivery-harness
+  wording: In a scored simulation, 312 of 312 cases were handled exactly once.
+  evidence_status: verified
+  approval_status: pending
+  permitted_usage:
+  - reply
+  - offer
+  limitations:
+  - Simulated run, not a real customer.
+  - In the same run 298 of 312 deliveries were answered in time and 38 of 42 graded cases were correct.
+  - The app was written by the developer with an AI coding assistant.
+  evidence:
+  - source: week2-vdh
+    path: evidence/larkspur-attempt6-grade.json
+    sha256: 910eb5d1a0cfc0bc661e846f91172022541d2969d64eac10e819a35c46005aba
+    level: L4
+- id: dh-c2
+  product_id: delivery-harness
+  wording: A reference run scored 98 out of 100 in a scored simulation of a returns desk.
+  evidence_status: verified
+  approval_status: pending
+  permitted_usage:
+  - reply
+  - offer
+  limitations:
+  - Simulated run, not a real customer.
+  - That app was hand-written, and no release gate ran for it.
+  - Other scored runs, on another simulated client, got 61 to 96.
+  evidence:
+  - source: week2-vdh
+    path: evidence/halden-run5-grade.json
+    sha256: 02b3e80b947545d20c170951ce94e12a3a85f897ee3fe6bf6c140353a36dfeac
+    level: L4
+  - source: week2-vdh
+    path: CLAIMS.md
+    sha256: 2d3575a6d3a5c7b3868a8ef68aeb6fadc01596782435342947b51267186145fc
+    level: L4
+- id: dh-c3
+  product_id: delivery-harness
+  wording: Every answered delivery in our scored simulations names the version and commit that served
+    it.
+  evidence_status: verified
+  approval_status: pending
+  permitted_usage:
+  - reply
+  - offer
+  limitations:
+  - Shown on two simulated clients only.
+  evidence:
+  - source: week2-vdh
+    path: CLAIMS.md
+    sha256: 2d3575a6d3a5c7b3868a8ef68aeb6fadc01596782435342947b51267186145fc
+    level: L4
+  - source: week2-vdh
+    path: tests/unit/test_trace_real_build.py
+    sha256: 95ab67d802aea417f640771c16f480d7f8d9cf3a9f67393a4d5526b0f9978419
+    level: L4
+- id: dh-c4
+  product_id: delivery-harness
+  wording: When the release gate refuses a change, nothing is released.
+  evidence_status: verified
+  approval_status: pending
+  permitted_usage:
+  - reply
+  - offer
+  limitations:
+  - Shown in tests against our own mocks.
+  - Six of the ten Larkspur releases ran before the full gate existed.
+  evidence:
+  - source: week2-vdh
+    path: src/vdh/release/gate.py
+    sha256: fae872f96718393c3b1f9ca9506974c0f55b115b7f5c5860c635ac3d59b802b4
+    level: L1
+  - source: week2-vdh
+    path: tests/integration/test_generic_unknown_client.py
+    sha256: 7fbef5c8e36a293378828b91365ead309982219e7227f13c6364f3040970a7d5
+    level: L1
+- id: dh-c5
+  product_id: delivery-harness
+  wording: A change order went from order to release in under 3 minutes in scored simulations.
+  evidence_status: partial
+  approval_status: pending
+  permitted_usage: []
+  limitations:
+  - 'Misleading alone: in two of the three runs the app was prepared before the order arrived, and
+    writing it is not in the time.'
+  - Not permitted for any use until it can be stated fairly.
+  evidence:
+  - source: week2-vdh
+    path: RESULTS.md
+    sha256: eeaa173c620af9b571459601d5dfebc55d754e059d662112b09d3d386f44faa1
+    level: L4
+- id: dh-c6
+  product_id: delivery-harness
+  wording: In our tests, an approval that arrives twice leads to one payment.
+  evidence_status: verified
+  approval_status: pending
+  permitted_usage:
+  - reply
+  - offer
+  limitations:
+  - Shown in tests against our own mocks.
+  evidence:
+  - source: week2-vdh
+    path: tests/integration/test_300_euro_rule.py
+    sha256: 2d14492d1dde1f8bf4fa96cfa31e2f35014332f15031374e246ad2b9fdee9fd1
+    level: L1

@@ -37,3 +37,24 @@ def test_week2_vdh_package_is_never_imported(repo_root: Path) -> None:
         if mod == "vdh" or mod.startswith("vdh.")
     ]
     assert offenders == [], "VDH is reached over the network via adapters.vdh_factory_v1 only"
+
+
+def test_only_the_persistence_package_issues_sql(repo_root: Path) -> None:
+    src = repo_root / "src" / PACKAGE
+    offenders = [
+        str(path.relative_to(src))
+        for path in sorted(src.rglob("*.py"))
+        if not path.is_relative_to(src / "persistence")
+        and any(call in path.read_text(encoding="utf-8") for call in (".execute(", ".executemany("))
+    ]
+    assert offenders == []
+
+
+def test_the_core_has_no_network_client(repo_root: Path) -> None:
+    banned = {"socket", "http", "urllib", "httpx", "requests", "smtplib", "aiohttp"}
+    offenders = [
+        (path.name, module)
+        for path, module in _imports(repo_root / "src" / PACKAGE)
+        if module.split(".")[0] in banned
+    ]
+    assert offenders == [], "P1 has no code that can reach a network"

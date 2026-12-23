@@ -1,0 +1,23 @@
+# approval_status is set by the owner only.
+id: copperline-router-setup
+name: Copperline Router setup
+description: Setup and review of policy-based model routing for a team that uses the Pi coding agent,
+  with a written routing policy and a receipt for routing decisions.
+approval_status: pending
+channel: owner_manual
+capabilities:
+- text: Explains routing decisions with a receipt
+  claim_ids:
+  - cr-c1
+- text: Keeps a policy floor for sensitive paths
+  claim_ids:
+  - cr-c2
+limitations:
+- Not shown to save money.
+- 'Not shown to keep or improve task success: it passed 1 of 5 held-out tasks.'
+- Only used with the Pi coding agent.
+approval_requirements:
+- Any price quote
+- Any discount
+- Any pilot order, or a change to one
+- Any change to this entry or its prices

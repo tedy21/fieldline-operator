@@ -1,0 +1,36 @@
+# Evidence paths are relative to the named source repository. `fieldline check-evidence` confirms them.
+# Only the owner sets approval_status: approved. Until then a claim cannot be sent.
+- id: cr-c1
+  product_id: copperline-router-setup
+  wording: The router gives the engineer a receipt that explains its routing decision.
+  evidence_status: verified
+  approval_status: pending
+  permitted_usage:
+  - reply
+  - offer
+  limitations:
+  - Tried in a container and in our own runs, not at a customer.
+  evidence:
+  - source: week1-copperline
+    path: docs/experiments/2026-12-11-t21-route-command.md
+    sha256: 9b265c7b3f1979675cc3d03638db15be950619e97fbae0a1f970fdbf4ae5cd7b
+    level: L1
+- id: cr-c2
+  product_id: copperline-router-setup
+  wording: Text in a task cannot lower the routing policy's floor for sensitive paths.
+  evidence_status: verified
+  approval_status: pending
+  permitted_usage:
+  - reply
+  - offer
+  limitations:
+  - Shown in tests. No floor fired in a held-out run.
+  evidence:
+  - source: week1-copperline
+    path: src/policy/decide.ts
+    sha256: 95c700bc3a04844df5375389b75b75586bf48ecc23ecbf919501918a5c773dff
+    level: L0
+  - source: week1-copperline
+    path: test/rules-engine.test.ts
+    sha256: a75499ab8614a44fb2752d95bc1a9aadd83211a43c3fcdb8466e726003428e77
+    level: L0

@@ -1,0 +1,8 @@
+# Fixed wording. {contact_name} is the only slot.
+id: reply-acknowledgement
+purpose: Opens a reply to a prospect who wrote to us
+body: 'Hello {contact_name},
+
+
+  Thank you for your message.'
+approval_status: pending

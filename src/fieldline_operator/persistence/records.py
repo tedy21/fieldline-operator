@@ -1,0 +1,125 @@
+"""Typed rows returned by the repositories."""
+
+import sqlite3
+from dataclasses import dataclass, fields
+from typing import Any, Self
+
+
+@dataclass(frozen=True)
+class Record:
+    @classmethod
+    def from_row(cls, row: sqlite3.Row) -> Self:
+        values: dict[str, Any] = {f.name: row[f.name] for f in fields(cls)}
+        return cls(**values)
+
+
+@dataclass(frozen=True)
+class SystemState(Record):
+    stopped: int
+    changed_at: str | None
+    changed_by: str | None
+    reason: str | None
+
+
+@dataclass(frozen=True)
+class Contact(Record):
+    contact_id: str
+    address: str
+    address_hash: str
+    name: str | None
+
+
+@dataclass(frozen=True)
+class InboxEvent(Record):
+    session_id: str
+    event_id: str
+    type: str
+    payload_json: str | None
+    payload_sha256: str
+    status: str
+    attempts: int
+    trace_id: str
+    contact_id: str | None
+    last_error: str | None
+
+
+@dataclass(frozen=True)
+class RegistryEntry(Record):
+    kind: str
+    entry_id: str
+    version: int
+    content_json: str
+    sha256: str
+
+
+@dataclass(frozen=True)
+class RegistryChange(Record):
+    change_id: str
+    kind: str
+    entry_id: str
+    base_version: int
+    content_json: str
+    sha256: str
+    state: str
+
+
+@dataclass(frozen=True)
+class Approval(Record):
+    approval_id: str
+    subject_kind: str
+    subject_id: str
+    rule_id: str
+    reason: str
+    content_sha256: str
+    state: str
+    trace_id: str
+    session_id: str
+    decided_by: str | None
+
+
+@dataclass(frozen=True)
+class OutboxItem(Record):
+    seq: int
+    outbox_id: str
+    idem_key: str
+    session_id: str
+    kind: str
+    contact_id: str
+    recipient_hash: str
+    request_json: str
+    content_sha256: str
+    requires_approval: int
+    state: str
+    attempts: int
+    external_ref: str | None
+    last_reason: str | None
+    trace_id: str
+    event_id: str | None
+
+
+@dataclass(frozen=True)
+class MemoryRow(Record):
+    entry_id: str
+    scope: str
+    subject_id: str
+    source_kind: str
+    source_ref: str
+    trusted: int
+    content: str | None
+    created_at: str
+    expires_at: str | None
+
+
+@dataclass(frozen=True)
+class TraceRow(Record):
+    seq: int
+    trace_id: str
+    event_id: str | None
+    session_id: str
+    at: str
+    component: str
+    action: str
+    result: str
+    reason: str
+    rule_id: str | None
+    details_json: str

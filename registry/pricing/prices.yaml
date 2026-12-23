@@ -1,0 +1,23 @@
+# The owner has not set any price. Unknown stays null; an unknown price cannot be quoted.
+# To set one: amount "250.00", currency EUR, effective_date "2026-12-25", approval_status approved.
+- id: dh-per-change
+  product_id: delivery-harness
+  unit: accepted change
+  amount: null
+  currency: null
+  effective_date: null
+  approval_status: unknown
+- id: dh-pilot
+  product_id: delivery-harness
+  unit: pilot
+  amount: null
+  currency: null
+  effective_date: null
+  approval_status: unknown
+- id: cr-setup
+  product_id: copperline-router-setup
+  unit: setup
+  amount: null
+  currency: null
+  effective_date: null
+  approval_status: unknown

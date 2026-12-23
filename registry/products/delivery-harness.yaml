@@ -1,0 +1,32 @@
+# approval_status is set by the owner only.
+id: delivery-harness
+name: Verified Delivery Harness pilot
+description: A pilot in which well-specified changes to a small service are delivered through a harness
+  that checks each change before release and records which version served each request. The developer
+  operates the harness.
+approval_status: pending
+channel: factory_contract_v1
+capabilities:
+- text: Blocks a release when its checks refuse it
+  claim_ids:
+  - dh-c4
+- text: Records the version and commit behind each answered delivery
+  claim_ids:
+  - dh-c3
+- text: Handles repeated events and approvals once
+  claim_ids:
+  - dh-c1
+  - dh-c6
+limitations:
+- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously
+  by the harness.
+- Building for an unfamiliar client with a real model is not shown.
+- 'Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer
+  codebase.'
+- Other languages, stacks, user interfaces and frontend work are not shown.
+- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.
+approval_requirements:
+- Any price quote
+- Any discount
+- Any pilot order, or a change to one
+- Any change to this entry or its prices

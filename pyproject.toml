@@ -17,7 +17,14 @@ classifiers = [
     "Typing :: Typed",
 ]
 # Runtime dependencies are added only when a component needs them.
-dependencies = []
+dependencies = [
+    "jsonschema>=4.23",  # registry entries and the provisional endpoint contract
+    "mcp>=1.20,<2",      # endpoint transport only (adapters/simhours/mcp_server.py)
+    "pyyaml>=6.0",       # registry seeds
+]
+
+[project.scripts]
+fieldline = "fieldline_operator.adapters.cli:main"
 
 [project.urls]
 Repository = "https://github.com/tedy21/fieldline-operator"
@@ -28,6 +35,8 @@ dev = [
     "pytest-cov>=5.0",
     "ruff>=0.8",
     "mypy>=1.13",
+    "types-jsonschema>=4.23",
+    "types-pyyaml>=6.0",
 ]
 
 [tool.hatch.version]

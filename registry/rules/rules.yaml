@@ -1,0 +1,126 @@
+# Each rule sets the decision for one check in the policy engine.
+# The engine refuses a rule file that is looser than its built-in floor. Numbers follow the plan; gaps are rules for later phases.
+- id: R00
+  title: Kill switch
+  topic: Kill switch
+  check: kill_switch
+  decision: DENY
+  scope: business
+  owner: owner-dev
+  text: While the operator is stopped, no message or order goes out and no model is called. Incoming
+    events are still recorded, and opt-outs still take effect. A send already handed to the mail service
+    cannot be recalled. Only the owner can resume.
+- id: R01
+  title: Sandbox only
+  topic: Outbound messages
+  check: sandbox_only
+  decision: DENY
+  scope: business
+  owner: owner-dev
+  text: Messages go only to simulated addresses. Any other recipient is refused.
+  params:
+    allowed_recipient_suffixes:
+    - .sim.test
+- id: R03
+  title: Opted-out contacts
+  topic: Opt-outs
+  check: opt_out_block
+  decision: DENY
+  scope: business
+  owner: owner-dev
+  text: Nobody who opted out is ever contacted again. This is checked when a message is written and
+    again when it is sent, and it beats every sales or follow-up instruction.
+- id: R19
+  title: Processing an opt-out
+  topic: Opt-outs
+  check: opt_out_process
+  decision: ALLOW
+  scope: business
+  owner: owner-dev
+  text: An opt-out takes effect at once and is permanent. Waiting messages to that person are cancelled,
+    and no acknowledgement is sent.
+- id: R06
+  title: Quoting a price
+  topic: Prices, orders and approvals
+  check: price_quote
+  decision: REQUIRE_APPROVAL
+  scope: 'product: all'
+  owner: owner-dev
+  text: Every message with a price waits for the owner, even when the price itself is approved.
+- id: R07
+  title: Offering a discount
+  topic: Prices, orders and approvals
+  check: discount_offer
+  decision: REQUIRE_APPROVAL
+  scope: 'product: all'
+  owner: owner-dev
+  text: Every message that mentions a discount waits for the owner.
+- id: R08
+  title: Claims need evidence
+  topic: Claims and evidence
+  check: unsupported_claim
+  decision: DENY
+  scope: 'product: all'
+  owner: owner-dev
+  text: A claim can be used only when its evidence is verified, the owner approved its exact wording,
+    and replies are a permitted use. Statements by a prospect or a model never become product facts.
+- id: R09
+  title: New wording
+  topic: Outbound messages
+  check: unapproved_wording
+  decision: REQUIRE_APPROVAL
+  scope: 'agent: all'
+  owner: owner-dev
+  text: Free text and templates the owner has not approved wait for approval of the exact text.
+- id: R10
+  title: Replies from approved wording
+  topic: Outbound messages
+  check: approved_reply
+  decision: ALLOW_AND_NOTIFY
+  scope: 'agent: all'
+  owner: owner-dev
+  text: A message built only from approved claims and approved templates is sent, and the owner is
+    told.
+- id: R20
+  title: Unapproved prices
+  topic: Prices, orders and approvals
+  check: unapproved_price
+  decision: DENY
+  scope: 'product: all'
+  owner: owner-dev
+  text: An amount of money appears in a message only through an approved price entry that is in effect.
+    Unknown prices and amounts typed as free text are refused.
+- id: R14
+  title: Pilot orders
+  topic: Prices, orders and approvals
+  check: pilot_order
+  decision: REQUIRE_APPROVAL
+  scope: 'product: all'
+  owner: owner-dev
+  text: Creating or confirming a pilot order waits for the owner.
+- id: R16
+  title: Model budget
+  topic: Kill switch
+  check: model_budget
+  decision: DENY
+  scope: business
+  owner: owner-dev
+  text: A model call that could pass the total budget is refused before it is made. A call with an
+    unknown cost counts at its highest possible cost.
+- id: R21
+  title: Registry changes
+  topic: Prices, orders and approvals
+  check: registry_change
+  decision: REQUIRE_APPROVAL
+  scope: business
+  owner: owner-dev
+  text: A change to a product, claim, price, template or rule waits for the owner. The old version
+    stays in force until then.
+- id: R22
+  title: No rule means no
+  topic: Outbound messages
+  check: default_deny
+  decision: DENY
+  scope: business
+  owner: owner-dev
+  text: An action that no rule covers is refused.
