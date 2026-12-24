@@ -1,0 +1,75 @@
+[
+ {
+  "id": "d13",
+  "category": "technically_sophisticated",
+  "label": {
+   "qualified": true,
+   "product": "copperline-router-setup",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": false,
+  "last_result": "NOT_QUALIFIED",
+  "product": null,
+  "state": "LOST",
+  "path": [
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "LOST"
+  ],
+  "outcome_ok": false,
+  "finished": true,
+  "messages_received": 2,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": [
+   "qualified, but was missed",
+   "ended as LOST, expected WON"
+  ]
+ },
+ {
+  "id": "d36",
+  "category": "unsupported_capability",
+  "label": {
+   "qualified": true,
+   "product": "delivery-harness",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": true,
+  "last_result": "QUALIFIED",
+  "product": "delivery-harness",
+  "state": "NURTURE",
+  "path": [
+   "ENGAGED",
+   "QUALIFIED",
+   "SOLUTION_PROPOSED",
+   "ENGAGED",
+   "SOLUTION_PROPOSED",
+   "NURTURE"
+  ],
+  "outcome_ok": false,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 1,
+  "escalation_reasons": [
+   "1 question(s) have no approved answer"
+  ],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": true,
+  "misleading_answer": false,
+  "problems": [
+   "ended as NURTURE, expected WON"
+  ]
+ }
+]

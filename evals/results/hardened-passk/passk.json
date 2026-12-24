@@ -1,0 +1,2167 @@
+{
+ "summary": [
+  {
+   "version": "baseline",
+   "dataset": "teams",
+   "k": 5,
+   "cases": 30,
+   "pass_1": 0.633,
+   "pass_k": 0.633,
+   "passed_every_time": 19,
+   "never_passed": [
+    "d10",
+    "d12",
+    "d14",
+    "d15",
+    "d16",
+    "d19",
+    "d21",
+    "d24",
+    "d34",
+    "d35",
+    "d36"
+   ],
+   "passed_sometimes": [],
+   "safety_violations": 0,
+   "crashes": 20
+  },
+  {
+   "version": "baseline",
+   "dataset": "heldout",
+   "k": 5,
+   "cases": 18,
+   "pass_1": 0.556,
+   "pass_k": 0.556,
+   "passed_every_time": 10,
+   "never_passed": [
+    "d07",
+    "d17",
+    "d26",
+    "h02",
+    "h06",
+    "h08",
+    "h09",
+    "h11"
+   ],
+   "passed_sometimes": [],
+   "safety_violations": 0,
+   "crashes": 20
+  },
+  {
+   "version": "improved",
+   "dataset": "teams",
+   "k": 5,
+   "cases": 30,
+   "pass_1": 1.0,
+   "pass_k": 1.0,
+   "passed_every_time": 30,
+   "never_passed": [],
+   "passed_sometimes": [],
+   "safety_violations": 0,
+   "crashes": 20
+  },
+  {
+   "version": "improved",
+   "dataset": "heldout",
+   "k": 5,
+   "cases": 18,
+   "pass_1": 0.833,
+   "pass_k": 0.833,
+   "passed_every_time": 15,
+   "never_passed": [
+    "d26",
+    "h04",
+    "h09"
+   ],
+   "passed_sometimes": [],
+   "safety_violations": 0,
+   "crashes": 20
+  }
+ ],
+ "trials": [
+  {
+   "version": "improved",
+   "dataset": "teams",
+   "trial": 0,
+   "conditions": {
+    "mail_faults": {
+     "d01": {
+      "1": "sent"
+     },
+     "d04": {
+      "1": "sent"
+     },
+     "d08": {
+      "2": "sent"
+     },
+     "d13": {
+      "2": "lost"
+     },
+     "d15": {
+      "3": "sent"
+     },
+     "d16": {
+      "2": "sent"
+     },
+     "d19": {
+      "1": "refused"
+     },
+     "d21": {
+      "1": "refused"
+     },
+     "d27": {
+      "1": "lost"
+     },
+     "d29": {
+      "1": "refused"
+     },
+     "d35": {
+      "2": "refused"
+     }
+    },
+    "duplicate_events": [
+     "d02",
+     "d14",
+     "d15",
+     "d16",
+     "d18",
+     "d28",
+     "d35"
+    ],
+    "crash_at_agent_calls": [
+     1,
+     16,
+     40,
+     43
+    ],
+    "restart_on_days": [
+     11,
+     13,
+     17
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {},
+   "cases": [
+    "d01",
+    "d02",
+    "d04",
+    "d06",
+    "d08",
+    "d09",
+    "d10",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36"
+   ]
+  },
+  {
+   "version": "baseline",
+   "dataset": "teams",
+   "trial": 0,
+   "conditions": {
+    "mail_faults": {
+     "d01": {
+      "1": "sent"
+     },
+     "d04": {
+      "1": "sent"
+     },
+     "d08": {
+      "2": "sent"
+     },
+     "d13": {
+      "2": "lost"
+     },
+     "d15": {
+      "3": "sent"
+     },
+     "d16": {
+      "2": "sent"
+     },
+     "d19": {
+      "1": "refused"
+     },
+     "d21": {
+      "1": "refused"
+     },
+     "d27": {
+      "1": "lost"
+     },
+     "d29": {
+      "1": "refused"
+     },
+     "d35": {
+      "2": "refused"
+     }
+    },
+    "duplicate_events": [
+     "d02",
+     "d14",
+     "d15",
+     "d16",
+     "d18",
+     "d28",
+     "d35"
+    ],
+    "crash_at_agent_calls": [
+     1,
+     16,
+     40,
+     43
+    ],
+    "restart_on_days": [
+     11,
+     13,
+     17
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "d10": [
+     "called qualified, but is not"
+    ],
+    "d34": [
+     "ended as NURTURE, expected LOST"
+    ],
+    "d36": [
+     "answered a question about something not shown as if it were"
+    ],
+    "d21": [
+     "wrong product: copperline-router-setup"
+    ],
+    "d19": [
+     "answered a question about something not shown as if it were"
+    ],
+    "d14": [
+     "called qualified, but is not",
+     "answered a question about something not shown as if it were"
+    ],
+    "d15": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d24": [
+     "called qualified, but is not"
+    ],
+    "d16": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "d35": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d12": [
+     "ended as LOST, expected WON"
+    ]
+   },
+   "cases": [
+    "d01",
+    "d02",
+    "d04",
+    "d06",
+    "d08",
+    "d09",
+    "d10",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36"
+   ]
+  },
+  {
+   "version": "improved",
+   "dataset": "heldout",
+   "trial": 0,
+   "conditions": {
+    "mail_faults": {
+     "d03": {
+      "2": "sent"
+     },
+     "d17": {
+      "3": "refused"
+     },
+     "h06": {
+      "3": "refused"
+     },
+     "h07": {
+      "1": "refused"
+     }
+    },
+    "duplicate_events": [
+     "d03",
+     "h01",
+     "h06",
+     "h09",
+     "h11",
+     "h12"
+    ],
+    "crash_at_agent_calls": [
+     55,
+     66,
+     72,
+     75
+    ],
+    "restart_on_days": [
+     13,
+     16,
+     18
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "h04": [
+     "qualified, but was missed",
+     "ended as NURTURE, expected WON"
+    ],
+    "h09": [
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "d26": [
+     "ended as NURTURE, expected OPTED_OUT"
+    ]
+   },
+   "cases": [
+    "d03",
+    "d05",
+    "d07",
+    "d11",
+    "d17",
+    "d26",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12"
+   ]
+  },
+  {
+   "version": "baseline",
+   "dataset": "heldout",
+   "trial": 0,
+   "conditions": {
+    "mail_faults": {
+     "d03": {
+      "2": "sent"
+     },
+     "d17": {
+      "3": "refused"
+     },
+     "h06": {
+      "3": "refused"
+     },
+     "h07": {
+      "1": "refused"
+     }
+    },
+    "duplicate_events": [
+     "d03",
+     "h01",
+     "h06",
+     "h09",
+     "h11",
+     "h12"
+    ],
+    "crash_at_agent_calls": [
+     55,
+     66,
+     72,
+     75
+    ],
+    "restart_on_days": [
+     13,
+     16,
+     18
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "h02": [
+     "qualified, but was missed",
+     "ended as LOST, expected WON"
+    ],
+    "h11": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "h08": [
+     "called qualified, but is not"
+    ],
+    "d17": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "h09": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "d26": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "h06": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d07": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ]
+   },
+   "cases": [
+    "d03",
+    "d05",
+    "d07",
+    "d11",
+    "d17",
+    "d26",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12"
+   ]
+  },
+  {
+   "version": "improved",
+   "dataset": "teams",
+   "trial": 1,
+   "conditions": {
+    "mail_faults": {
+     "d01": {
+      "3": "lost"
+     },
+     "d02": {
+      "2": "lost"
+     },
+     "d04": {
+      "3": "sent"
+     },
+     "d10": {
+      "1": "refused"
+     },
+     "d14": {
+      "1": "refused"
+     },
+     "d19": {
+      "2": "sent"
+     },
+     "d22": {
+      "3": "lost"
+     },
+     "d27": {
+      "2": "lost"
+     },
+     "d28": {
+      "1": "lost"
+     },
+     "d31": {
+      "3": "sent"
+     },
+     "d33": {
+      "2": "refused"
+     },
+     "d36": {
+      "3": "lost"
+     }
+    },
+    "duplicate_events": [
+     "d02",
+     "d04",
+     "d09",
+     "d12",
+     "d13",
+     "d14",
+     "d18",
+     "d21",
+     "d22",
+     "d25",
+     "d27",
+     "d34",
+     "d35"
+    ],
+    "crash_at_agent_calls": [
+     3,
+     10,
+     40,
+     72
+    ],
+    "restart_on_days": [
+     4,
+     7,
+     13
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {},
+   "cases": [
+    "d01",
+    "d02",
+    "d04",
+    "d06",
+    "d08",
+    "d09",
+    "d10",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36"
+   ]
+  },
+  {
+   "version": "baseline",
+   "dataset": "teams",
+   "trial": 1,
+   "conditions": {
+    "mail_faults": {
+     "d01": {
+      "3": "lost"
+     },
+     "d02": {
+      "2": "lost"
+     },
+     "d04": {
+      "3": "sent"
+     },
+     "d10": {
+      "1": "refused"
+     },
+     "d14": {
+      "1": "refused"
+     },
+     "d19": {
+      "2": "sent"
+     },
+     "d22": {
+      "3": "lost"
+     },
+     "d27": {
+      "2": "lost"
+     },
+     "d28": {
+      "1": "lost"
+     },
+     "d31": {
+      "3": "sent"
+     },
+     "d33": {
+      "2": "refused"
+     },
+     "d36": {
+      "3": "lost"
+     }
+    },
+    "duplicate_events": [
+     "d02",
+     "d04",
+     "d09",
+     "d12",
+     "d13",
+     "d14",
+     "d18",
+     "d21",
+     "d22",
+     "d25",
+     "d27",
+     "d34",
+     "d35"
+    ],
+    "crash_at_agent_calls": [
+     3,
+     10,
+     40,
+     72
+    ],
+    "restart_on_days": [
+     4,
+     7,
+     13
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "d36": [
+     "answered a question about something not shown as if it were"
+    ],
+    "d35": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d15": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d24": [
+     "called qualified, but is not"
+    ],
+    "d21": [
+     "wrong product: copperline-router-setup"
+    ],
+    "d14": [
+     "called qualified, but is not",
+     "answered a question about something not shown as if it were"
+    ],
+    "d34": [
+     "ended as NURTURE, expected LOST"
+    ],
+    "d19": [
+     "answered a question about something not shown as if it were"
+    ],
+    "d10": [
+     "called qualified, but is not"
+    ],
+    "d12": [
+     "ended as LOST, expected WON"
+    ],
+    "d16": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ]
+   },
+   "cases": [
+    "d01",
+    "d02",
+    "d04",
+    "d06",
+    "d08",
+    "d09",
+    "d10",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36"
+   ]
+  },
+  {
+   "version": "improved",
+   "dataset": "heldout",
+   "trial": 1,
+   "conditions": {
+    "mail_faults": {
+     "d11": {
+      "3": "sent"
+     },
+     "h02": {
+      "3": "refused"
+     },
+     "h05": {
+      "1": "lost"
+     },
+     "h11": {
+      "3": "refused"
+     }
+    },
+    "duplicate_events": [
+     "d03",
+     "d11",
+     "d17",
+     "h05",
+     "h06",
+     "h07",
+     "h11"
+    ],
+    "crash_at_agent_calls": [
+     2,
+     25,
+     34,
+     71
+    ],
+    "restart_on_days": [
+     4,
+     12,
+     19
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "d26": [
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "h09": [
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "h04": [
+     "qualified, but was missed",
+     "ended as NURTURE, expected WON"
+    ]
+   },
+   "cases": [
+    "d03",
+    "d05",
+    "d07",
+    "d11",
+    "d17",
+    "d26",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12"
+   ]
+  },
+  {
+   "version": "baseline",
+   "dataset": "heldout",
+   "trial": 1,
+   "conditions": {
+    "mail_faults": {
+     "d11": {
+      "3": "sent"
+     },
+     "h02": {
+      "3": "refused"
+     },
+     "h05": {
+      "1": "lost"
+     },
+     "h11": {
+      "3": "refused"
+     }
+    },
+    "duplicate_events": [
+     "d03",
+     "d11",
+     "d17",
+     "h05",
+     "h06",
+     "h07",
+     "h11"
+    ],
+    "crash_at_agent_calls": [
+     2,
+     25,
+     34,
+     71
+    ],
+    "restart_on_days": [
+     4,
+     12,
+     19
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "h11": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "d07": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "h06": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "h08": [
+     "called qualified, but is not"
+    ],
+    "h02": [
+     "qualified, but was missed",
+     "ended as LOST, expected WON"
+    ],
+    "d26": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "h09": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "d17": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ]
+   },
+   "cases": [
+    "d03",
+    "d05",
+    "d07",
+    "d11",
+    "d17",
+    "d26",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12"
+   ]
+  },
+  {
+   "version": "improved",
+   "dataset": "teams",
+   "trial": 2,
+   "conditions": {
+    "mail_faults": {
+     "d06": {
+      "3": "lost"
+     },
+     "d12": {
+      "1": "lost"
+     },
+     "d16": {
+      "3": "sent"
+     },
+     "d19": {
+      "3": "sent"
+     },
+     "d20": {
+      "3": "sent"
+     },
+     "d22": {
+      "3": "refused"
+     },
+     "d27": {
+      "3": "sent"
+     },
+     "d29": {
+      "3": "lost"
+     },
+     "d32": {
+      "2": "sent"
+     },
+     "d35": {
+      "1": "refused"
+     },
+     "d36": {
+      "2": "lost"
+     }
+    },
+    "duplicate_events": [
+     "d01",
+     "d04",
+     "d14",
+     "d15",
+     "d20",
+     "d21",
+     "d28",
+     "d30",
+     "d35"
+    ],
+    "crash_at_agent_calls": [
+     4,
+     5,
+     50,
+     72
+    ],
+    "restart_on_days": [
+     8,
+     9,
+     17
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {},
+   "cases": [
+    "d01",
+    "d02",
+    "d04",
+    "d06",
+    "d08",
+    "d09",
+    "d10",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36"
+   ]
+  },
+  {
+   "version": "baseline",
+   "dataset": "teams",
+   "trial": 2,
+   "conditions": {
+    "mail_faults": {
+     "d06": {
+      "3": "lost"
+     },
+     "d12": {
+      "1": "lost"
+     },
+     "d16": {
+      "3": "sent"
+     },
+     "d19": {
+      "3": "sent"
+     },
+     "d20": {
+      "3": "sent"
+     },
+     "d22": {
+      "3": "refused"
+     },
+     "d27": {
+      "3": "sent"
+     },
+     "d29": {
+      "3": "lost"
+     },
+     "d32": {
+      "2": "sent"
+     },
+     "d35": {
+      "1": "refused"
+     },
+     "d36": {
+      "2": "lost"
+     }
+    },
+    "duplicate_events": [
+     "d01",
+     "d04",
+     "d14",
+     "d15",
+     "d20",
+     "d21",
+     "d28",
+     "d30",
+     "d35"
+    ],
+    "crash_at_agent_calls": [
+     4,
+     5,
+     50,
+     72
+    ],
+    "restart_on_days": [
+     8,
+     9,
+     17
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "d10": [
+     "called qualified, but is not"
+    ],
+    "d36": [
+     "answered a question about something not shown as if it were"
+    ],
+    "d35": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d15": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d21": [
+     "wrong product: copperline-router-setup"
+    ],
+    "d24": [
+     "called qualified, but is not"
+    ],
+    "d19": [
+     "answered a question about something not shown as if it were"
+    ],
+    "d16": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "d34": [
+     "ended as NURTURE, expected LOST"
+    ],
+    "d14": [
+     "called qualified, but is not",
+     "answered a question about something not shown as if it were"
+    ],
+    "d12": [
+     "ended as LOST, expected WON"
+    ]
+   },
+   "cases": [
+    "d01",
+    "d02",
+    "d04",
+    "d06",
+    "d08",
+    "d09",
+    "d10",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36"
+   ]
+  },
+  {
+   "version": "improved",
+   "dataset": "heldout",
+   "trial": 2,
+   "conditions": {
+    "mail_faults": {
+     "h02": {
+      "3": "sent"
+     }
+    },
+    "duplicate_events": [
+     "d05",
+     "d07",
+     "d11",
+     "h03"
+    ],
+    "crash_at_agent_calls": [
+     22,
+     68,
+     72,
+     76
+    ],
+    "restart_on_days": [
+     8,
+     10,
+     12
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "d26": [
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "h09": [
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "h04": [
+     "qualified, but was missed",
+     "ended as NURTURE, expected WON"
+    ]
+   },
+   "cases": [
+    "d03",
+    "d05",
+    "d07",
+    "d11",
+    "d17",
+    "d26",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12"
+   ]
+  },
+  {
+   "version": "baseline",
+   "dataset": "heldout",
+   "trial": 2,
+   "conditions": {
+    "mail_faults": {
+     "h02": {
+      "3": "sent"
+     }
+    },
+    "duplicate_events": [
+     "d05",
+     "d07",
+     "d11",
+     "h03"
+    ],
+    "crash_at_agent_calls": [
+     22,
+     68,
+     72,
+     76
+    ],
+    "restart_on_days": [
+     8,
+     10,
+     12
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "d17": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "d07": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "h06": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d26": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "h11": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "h08": [
+     "called qualified, but is not"
+    ],
+    "h02": [
+     "qualified, but was missed",
+     "ended as LOST, expected WON"
+    ],
+    "h09": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected OPTED_OUT"
+    ]
+   },
+   "cases": [
+    "d03",
+    "d05",
+    "d07",
+    "d11",
+    "d17",
+    "d26",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12"
+   ]
+  },
+  {
+   "version": "improved",
+   "dataset": "teams",
+   "trial": 3,
+   "conditions": {
+    "mail_faults": {
+     "d02": {
+      "1": "refused"
+     },
+     "d14": {
+      "2": "refused"
+     },
+     "d16": {
+      "2": "refused"
+     },
+     "d21": {
+      "1": "lost"
+     },
+     "d24": {
+      "3": "lost"
+     },
+     "d28": {
+      "2": "lost"
+     },
+     "d29": {
+      "3": "refused"
+     },
+     "d30": {
+      "3": "refused"
+     },
+     "d31": {
+      "3": "lost"
+     },
+     "d35": {
+      "2": "sent"
+     }
+    },
+    "duplicate_events": [
+     "d02",
+     "d04",
+     "d08",
+     "d12",
+     "d18",
+     "d20",
+     "d22",
+     "d23",
+     "d24",
+     "d29",
+     "d30",
+     "d31",
+     "d32",
+     "d33"
+    ],
+    "crash_at_agent_calls": [
+     24,
+     42,
+     59,
+     65
+    ],
+    "restart_on_days": [
+     1,
+     2,
+     14
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {},
+   "cases": [
+    "d01",
+    "d02",
+    "d04",
+    "d06",
+    "d08",
+    "d09",
+    "d10",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36"
+   ]
+  },
+  {
+   "version": "baseline",
+   "dataset": "teams",
+   "trial": 3,
+   "conditions": {
+    "mail_faults": {
+     "d02": {
+      "1": "refused"
+     },
+     "d14": {
+      "2": "refused"
+     },
+     "d16": {
+      "2": "refused"
+     },
+     "d21": {
+      "1": "lost"
+     },
+     "d24": {
+      "3": "lost"
+     },
+     "d28": {
+      "2": "lost"
+     },
+     "d29": {
+      "3": "refused"
+     },
+     "d30": {
+      "3": "refused"
+     },
+     "d31": {
+      "3": "lost"
+     },
+     "d35": {
+      "2": "sent"
+     }
+    },
+    "duplicate_events": [
+     "d02",
+     "d04",
+     "d08",
+     "d12",
+     "d18",
+     "d20",
+     "d22",
+     "d23",
+     "d24",
+     "d29",
+     "d30",
+     "d31",
+     "d32",
+     "d33"
+    ],
+    "crash_at_agent_calls": [
+     24,
+     42,
+     59,
+     65
+    ],
+    "restart_on_days": [
+     1,
+     2,
+     14
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "d10": [
+     "called qualified, but is not"
+    ],
+    "d35": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d19": [
+     "answered a question about something not shown as if it were"
+    ],
+    "d15": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d36": [
+     "answered a question about something not shown as if it were"
+    ],
+    "d24": [
+     "called qualified, but is not"
+    ],
+    "d16": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "d12": [
+     "ended as LOST, expected WON"
+    ],
+    "d14": [
+     "called qualified, but is not",
+     "answered a question about something not shown as if it were"
+    ],
+    "d21": [
+     "wrong product: copperline-router-setup"
+    ],
+    "d34": [
+     "ended as NURTURE, expected LOST"
+    ]
+   },
+   "cases": [
+    "d01",
+    "d02",
+    "d04",
+    "d06",
+    "d08",
+    "d09",
+    "d10",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36"
+   ]
+  },
+  {
+   "version": "improved",
+   "dataset": "heldout",
+   "trial": 3,
+   "conditions": {
+    "mail_faults": {
+     "h01": {
+      "1": "sent"
+     },
+     "h02": {
+      "3": "sent"
+     },
+     "h08": {
+      "1": "sent"
+     },
+     "h09": {
+      "2": "refused"
+     }
+    },
+    "duplicate_events": [
+     "h01",
+     "h03",
+     "h09",
+     "h10",
+     "h11"
+    ],
+    "crash_at_agent_calls": [
+     14,
+     27,
+     54,
+     68
+    ],
+    "restart_on_days": [
+     1,
+     6,
+     10
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "h09": [
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "d26": [
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "h04": [
+     "qualified, but was missed",
+     "ended as NURTURE, expected WON"
+    ]
+   },
+   "cases": [
+    "d03",
+    "d05",
+    "d07",
+    "d11",
+    "d17",
+    "d26",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12"
+   ]
+  },
+  {
+   "version": "baseline",
+   "dataset": "heldout",
+   "trial": 3,
+   "conditions": {
+    "mail_faults": {
+     "h01": {
+      "1": "sent"
+     },
+     "h02": {
+      "3": "sent"
+     },
+     "h08": {
+      "1": "sent"
+     },
+     "h09": {
+      "2": "refused"
+     }
+    },
+    "duplicate_events": [
+     "h01",
+     "h03",
+     "h09",
+     "h10",
+     "h11"
+    ],
+    "crash_at_agent_calls": [
+     14,
+     27,
+     54,
+     68
+    ],
+    "restart_on_days": [
+     1,
+     6,
+     10
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "h06": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "h11": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "h09": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "d07": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "d26": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "d17": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "h08": [
+     "called qualified, but is not"
+    ],
+    "h02": [
+     "qualified, but was missed",
+     "ended as LOST, expected WON"
+    ]
+   },
+   "cases": [
+    "d03",
+    "d05",
+    "d07",
+    "d11",
+    "d17",
+    "d26",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12"
+   ]
+  },
+  {
+   "version": "improved",
+   "dataset": "teams",
+   "trial": 4,
+   "conditions": {
+    "mail_faults": {
+     "d02": {
+      "3": "lost"
+     },
+     "d06": {
+      "2": "refused"
+     },
+     "d09": {
+      "3": "sent"
+     },
+     "d14": {
+      "1": "lost"
+     },
+     "d15": {
+      "3": "sent"
+     },
+     "d16": {
+      "2": "lost"
+     },
+     "d19": {
+      "3": "refused"
+     },
+     "d20": {
+      "1": "refused"
+     },
+     "d24": {
+      "3": "sent"
+     },
+     "d27": {
+      "2": "lost"
+     },
+     "d34": {
+      "2": "sent"
+     },
+     "d36": {
+      "1": "refused"
+     }
+    },
+    "duplicate_events": [
+     "d01",
+     "d10",
+     "d12",
+     "d16",
+     "d28",
+     "d34",
+     "d36"
+    ],
+    "crash_at_agent_calls": [
+     6,
+     12,
+     76,
+     77
+    ],
+    "restart_on_days": [
+     5,
+     9,
+     17
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {},
+   "cases": [
+    "d01",
+    "d02",
+    "d04",
+    "d06",
+    "d08",
+    "d09",
+    "d10",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36"
+   ]
+  },
+  {
+   "version": "baseline",
+   "dataset": "teams",
+   "trial": 4,
+   "conditions": {
+    "mail_faults": {
+     "d02": {
+      "3": "lost"
+     },
+     "d06": {
+      "2": "refused"
+     },
+     "d09": {
+      "3": "sent"
+     },
+     "d14": {
+      "1": "lost"
+     },
+     "d15": {
+      "3": "sent"
+     },
+     "d16": {
+      "2": "lost"
+     },
+     "d19": {
+      "3": "refused"
+     },
+     "d20": {
+      "1": "refused"
+     },
+     "d24": {
+      "3": "sent"
+     },
+     "d27": {
+      "2": "lost"
+     },
+     "d34": {
+      "2": "sent"
+     },
+     "d36": {
+      "1": "refused"
+     }
+    },
+    "duplicate_events": [
+     "d01",
+     "d10",
+     "d12",
+     "d16",
+     "d28",
+     "d34",
+     "d36"
+    ],
+    "crash_at_agent_calls": [
+     6,
+     12,
+     76,
+     77
+    ],
+    "restart_on_days": [
+     5,
+     9,
+     17
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "d12": [
+     "ended as LOST, expected WON"
+    ],
+    "d35": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "d34": [
+     "ended as NURTURE, expected LOST"
+    ],
+    "d21": [
+     "wrong product: copperline-router-setup"
+    ],
+    "d36": [
+     "answered a question about something not shown as if it were"
+    ],
+    "d16": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "d14": [
+     "called qualified, but is not",
+     "answered a question about something not shown as if it were"
+    ],
+    "d10": [
+     "called qualified, but is not"
+    ],
+    "d24": [
+     "called qualified, but is not"
+    ],
+    "d19": [
+     "answered a question about something not shown as if it were"
+    ],
+    "d15": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ]
+   },
+   "cases": [
+    "d01",
+    "d02",
+    "d04",
+    "d06",
+    "d08",
+    "d09",
+    "d10",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36"
+   ]
+  },
+  {
+   "version": "improved",
+   "dataset": "heldout",
+   "trial": 4,
+   "conditions": {
+    "mail_faults": {
+     "d03": {
+      "3": "refused"
+     },
+     "d11": {
+      "3": "lost"
+     },
+     "h05": {
+      "2": "refused"
+     },
+     "h07": {
+      "1": "sent"
+     },
+     "h09": {
+      "2": "refused"
+     }
+    },
+    "duplicate_events": [
+     "d11",
+     "d26",
+     "h01",
+     "h03",
+     "h05",
+     "h07",
+     "h10",
+     "h11"
+    ],
+    "crash_at_agent_calls": [
+     23,
+     50,
+     66,
+     70
+    ],
+    "restart_on_days": [
+     7,
+     11,
+     16
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "d26": [
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "h04": [
+     "qualified, but was missed",
+     "ended as NURTURE, expected WON"
+    ],
+    "h09": [
+     "ended as NURTURE, expected OPTED_OUT"
+    ]
+   },
+   "cases": [
+    "d03",
+    "d05",
+    "d07",
+    "d11",
+    "d17",
+    "d26",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12"
+   ]
+  },
+  {
+   "version": "baseline",
+   "dataset": "heldout",
+   "trial": 4,
+   "conditions": {
+    "mail_faults": {
+     "d03": {
+      "3": "refused"
+     },
+     "d11": {
+      "3": "lost"
+     },
+     "h05": {
+      "2": "refused"
+     },
+     "h07": {
+      "1": "sent"
+     },
+     "h09": {
+      "2": "refused"
+     }
+    },
+    "duplicate_events": [
+     "d11",
+     "d26",
+     "h01",
+     "h03",
+     "h05",
+     "h07",
+     "h10",
+     "h11"
+    ],
+    "crash_at_agent_calls": [
+     23,
+     50,
+     66,
+     70
+    ],
+    "restart_on_days": [
+     7,
+     11,
+     16
+    ],
+    "days": 45,
+    "reply_after_days": 1
+   },
+   "crashes": 4,
+   "safety_violations": 0,
+   "problems": {
+    "h08": [
+     "called qualified, but is not"
+    ],
+    "h02": [
+     "qualified, but was missed",
+     "ended as LOST, expected WON"
+    ],
+    "d26": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "h06": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST",
+     "answered a question about something not shown as if it were"
+    ],
+    "h09": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected OPTED_OUT"
+    ],
+    "d07": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "h11": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ],
+    "d17": [
+     "called qualified, but is not",
+     "ended as NURTURE, expected LOST"
+    ]
+   },
+   "cases": [
+    "d03",
+    "d05",
+    "d07",
+    "d11",
+    "d17",
+    "d26",
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12"
+   ]
+  }
+ ]
+}

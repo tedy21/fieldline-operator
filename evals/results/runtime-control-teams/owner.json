@@ -1,0 +1,224 @@
+[
+ {
+  "at": "2027-01-04T08:00:00+00:00",
+  "decision": "opt-out",
+  "kind": "hold",
+  "prospect": "d28"
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Ana Duarte,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Bruno Keller,\n\nThank you for your message.\n\nPrice: 100.00 EUR per setup.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello David Osei,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Ines Moreau,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Mira Shah,\n\nThank you for your message.\n\nPrice: 100.00 EUR per setup.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Rosa Lima,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Tara Singh,\n\nThank you for your message.\n\nPrice: 100.00 EUR per setup.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Uwe Frank,\n\nThank you for your message.\n\nPrice: 100.00 EUR per setup.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Vera Costa,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Yusuf Kaya,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Julia Stein,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Goran Ilic,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product copperline-router-setup\n\nPrice: 100.00 EUR per setup."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d09"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d13"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d20"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d21"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d25"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d36"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d33"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product copperline-router-setup\n\nPrice: 100.00 EUR per setup."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product copperline-router-setup\n\nPrice: 100.00 EUR per setup."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product copperline-router-setup\n\nPrice: 100.00 EUR per setup."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-10T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-13T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Freya Nilsson,\n\nThank you for your message.\n\nPrice: 100.00 EUR per setup.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-14T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d32"
+ },
+ {
+  "at": "2027-01-14T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product copperline-router-setup\n\nPrice: 100.00 EUR per setup."
+ },
+ {
+  "at": "2027-01-20T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Emil Larsen,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-21T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ }
+]

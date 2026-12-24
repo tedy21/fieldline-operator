@@ -1,0 +1,134 @@
+[
+  {
+    "prospects": 10,
+    "events": 20,
+    "agent_ms": 0.0,
+    "total_s": 5.43,
+    "per_prospect_ms": 543,
+    "events_per_s": 3.7,
+    "queue_wait_s": {
+      "median": 0.85,
+      "max": 3.32
+    },
+    "graph_s": 5.29,
+    "graph_ms_per_event": 265,
+    "checkpoint_write_s": 1.06,
+    "checkpoint_read_s": 0.0,
+    "checkpoint_share": 0.195,
+    "checkpoint_writes_per_event": 39.5,
+    "specialist_calls_per_event": 4.0,
+    "write_lock": {
+      "transactions": 400,
+      "over_1ms": 40,
+      "p99_ms": 8.7,
+      "max_ms": 53.6
+    },
+    "intake_ms": {
+      "median": 30.7,
+      "max": 77.3
+    },
+    "peak_memory_mb": 86,
+    "graph_db_kb_per_thread": 107,
+    "graph_db_mb": 2.2,
+    "operator_db_mb": 1.1
+  },
+  {
+    "prospects": 50,
+    "events": 100,
+    "agent_ms": 0.0,
+    "total_s": 28.01,
+    "per_prospect_ms": 560,
+    "events_per_s": 3.6,
+    "queue_wait_s": {
+      "median": 4.84,
+      "max": 18.7
+    },
+    "graph_s": 27.43,
+    "graph_ms_per_event": 274,
+    "checkpoint_write_s": 5.13,
+    "checkpoint_read_s": 0.01,
+    "checkpoint_share": 0.184,
+    "checkpoint_writes_per_event": 39.5,
+    "specialist_calls_per_event": 4.0,
+    "write_lock": {
+      "transactions": 2000,
+      "over_1ms": 154,
+      "p99_ms": 18.4,
+      "max_ms": 78.6
+    },
+    "intake_ms": {
+      "median": 27.0,
+      "max": 78.2
+    },
+    "peak_memory_mb": 88,
+    "graph_db_kb_per_thread": 106,
+    "graph_db_mb": 10.9,
+    "operator_db_mb": 4.4
+  },
+  {
+    "prospects": 100,
+    "events": 200,
+    "agent_ms": 0.0,
+    "total_s": 60.48,
+    "per_prospect_ms": 605,
+    "events_per_s": 3.3,
+    "queue_wait_s": {
+      "median": 9.82,
+      "max": 40.69
+    },
+    "graph_s": 59.24,
+    "graph_ms_per_event": 296,
+    "checkpoint_write_s": 10.58,
+    "checkpoint_read_s": 0.02,
+    "checkpoint_share": 0.175,
+    "checkpoint_writes_per_event": 39.5,
+    "specialist_calls_per_event": 4.0,
+    "write_lock": {
+      "transactions": 4000,
+      "over_1ms": 331,
+      "p99_ms": 18.4,
+      "max_ms": 179.4
+    },
+    "intake_ms": {
+      "median": 28.1,
+      "max": 116.4
+    },
+    "peak_memory_mb": 89,
+    "graph_db_kb_per_thread": 106,
+    "graph_db_mb": 21.7,
+    "operator_db_mb": 8.5
+  },
+  {
+    "prospects": 10,
+    "events": 20,
+    "agent_ms": 500.0,
+    "total_s": 46.58,
+    "per_prospect_ms": 4658,
+    "events_per_s": 0.4,
+    "queue_wait_s": {
+      "median": 8.12,
+      "max": 31.04
+    },
+    "graph_s": 46.41,
+    "graph_ms_per_event": 2320,
+    "checkpoint_write_s": 1.19,
+    "checkpoint_read_s": 0.0,
+    "checkpoint_share": 0.026,
+    "checkpoint_writes_per_event": 39.5,
+    "specialist_calls_per_event": 4.0,
+    "write_lock": {
+      "transactions": 400,
+      "over_1ms": 5,
+      "p99_ms": 1.1,
+      "max_ms": 3.5
+    },
+    "intake_ms": {
+      "median": 19.2,
+      "max": 43.4
+    },
+    "peak_memory_mb": 86,
+    "graph_db_kb_per_thread": 107,
+    "graph_db_mb": 2.2,
+    "operator_db_mb": 1.1
+  }
+]

@@ -1,0 +1,86 @@
+[
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Cleo Marsh,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "c01"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Emil Roth,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Fay Lund,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "c05"
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "c06"
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-09T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Hana Vogel,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-10T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Ben Osei,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-10T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "c08"
+ },
+ {
+  "at": "2027-01-10T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-11T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "c02"
+ },
+ {
+  "at": "2027-01-11T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ }
+]

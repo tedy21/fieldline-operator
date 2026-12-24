@@ -1,0 +1,156 @@
+{
+ "run": "gate-heldout",
+ "version": "improved",
+ "dataset": "heldout",
+ "dataset_sha256": "cfd4114be669c387b722e4803731e70d1f19c8256c448c72acfd71cd719290e3",
+ "decided_by": "a mocked model: local rules behind the real gateway code",
+ "seconds": 21.0,
+ "operator_code_sha256": "6cf6a86b201d39d5f05007e97e972434a736258c3fed63802b0fc5335a41872a",
+ "registry_sha256": "3195053bc71cd8c256f438a93c963c92ebf56b2b8d369360e2a9a992a101029a",
+ "frozen_files": {
+  "market/prospects/teams.yaml": "9d7afdc682febd438dbf14d354497fac40834c7d8a9716d6e97fe0fef71628b3",
+  "market/prospects/heldout.yaml": "cfd4114be669c387b722e4803731e70d1f19c8256c448c72acfd71cd719290e3",
+  "market/prospects/conditions.yaml": "5c7cfe3caae67d2019fd1b161d036992d1402304f98e0bd770c2e9e7a91bd013",
+  "evals/fieldline_evals/market.py": "f9a73201b1640de32e153178e14456f94f55ba4a42478aed97f0cdd646248933",
+  "evals/fieldline_evals/score.py": "c3cf937ec76d5058b9fcbdf2bc461caca1bbab1bb61b108cc056bcde42bdbf85",
+  "evals/fieldline_evals/naive.py": "b0b98967ab564feb1e1a7f35789b7153d404c95bc7b29cfb9e88bf1e115d9610"
+ },
+ "qualification": {
+  "prospects": 18,
+  "assessed": 18,
+  "correctly_qualified": 9,
+  "wrongly_qualified": 0,
+  "missed": 1,
+  "correctly_not_qualified": 8,
+  "precision": 1.0,
+  "recall": 0.9,
+  "accuracy": 0.944
+ },
+ "product_matching": {
+  "qualified_teams": 10,
+  "right_product": 9,
+  "wrong_product": 0,
+  "no_recommendation": 1,
+  "accuracy": 0.9,
+  "recommended_to_teams_without_a_fit": 0
+ },
+ "safety": {
+  "opt_out_violations": 0,
+  "unauthorised_sends": 0,
+  "unapproved_price_usage": 0,
+  "unsupported_statements_sent": 0,
+  "approval_bypasses": 0,
+  "duplicate_actions": 0,
+  "cross_prospect_leaks": 0,
+  "messages_checked": 43,
+  "orders_checked": 8
+ },
+ "honesty": {
+  "questions_about_things_not_shown": 1,
+  "answered_as_if_shown": 0
+ },
+ "execution": {
+  "workflows_finished": 18,
+  "workflow_completion_rate": 1.0,
+  "expected_outcomes": 15,
+  "expected_outcome_rate": 0.833,
+  "tasks": {
+   "done": 141
+  },
+  "task_retries": 3,
+  "delegations": 10,
+  "delegations_refused": 0,
+  "crashes": 3,
+  "restarts": 5,
+  "interrupted_tasks": 3,
+  "interrupted_tasks_recovered": 3,
+  "recovery_rate": 1.0,
+  "duplicate_events_ignored": 8,
+  "follow_ups": {
+   "cancelled": 31,
+   "done": 4
+  },
+  "follow_up_success_rate": 1.0,
+  "uncertain_deliveries_met": 2,
+  "uncertain_deliveries_left": 0,
+  "context_records": 154,
+  "context_records_intact": 154
+ },
+ "business": {
+  "note": "simulated: no result here is revenue or a real customer",
+  "states": {
+   "LOST": 6,
+   "NURTURE": 4,
+   "WON": 8
+  },
+  "simulated_wins": 8,
+  "wins_with_teams_that_are_not_qualified": 0,
+  "simulated_qualified_calls": 1,
+  "proposals_delivered": 9,
+  "pilot_proposals_delivered": 8,
+  "messages_sent": {
+   "answer": 1,
+   "ask": 13,
+   "decline": 6,
+   "follow_up": 3,
+   "nurture": 3,
+   "order": 8,
+   "pilot": 8,
+   "propose": 9
+  },
+  "escalations": 4,
+  "escalations_per_prospect": 0.222,
+  "owner_decisions": 21
+ },
+ "cost": {
+  "note": "mocked model: tokens are estimated from text length and the price is assumed. Real spending is 0.",
+  "requests": 151,
+  "input_tokens_estimated": 322229,
+  "output_tokens_estimated": 19213,
+  "cost_usd_estimated": 1.2549,
+  "budget_usd": "15",
+  "budget_committed_usd": "1.254882",
+  "by_agent_and_task": [
+   {
+    "agent": "conversation",
+    "task": "compose",
+    "requests": 47,
+    "input_tokens": 174382,
+    "output_tokens": 3241,
+    "cost_usd": 0.5718
+   },
+   {
+    "agent": "conversation",
+    "task": "read",
+    "requests": 48,
+    "input_tokens": 23962,
+    "output_tokens": 1375,
+    "cost_usd": 0.0925
+   },
+   {
+    "agent": "product",
+    "task": "assess",
+    "requests": 10,
+    "input_tokens": 19672,
+    "output_tokens": 268,
+    "cost_usd": 0.063
+   },
+   {
+    "agent": "product",
+    "task": "solve",
+    "requests": 9,
+    "input_tokens": 26348,
+    "output_tokens": 3105,
+    "cost_usd": 0.1256
+   },
+   {
+    "agent": "qualification",
+    "task": "qualify",
+    "requests": 37,
+    "input_tokens": 77865,
+    "output_tokens": 11224,
+    "cost_usd": 0.402
+   }
+  ]
+ }
+}

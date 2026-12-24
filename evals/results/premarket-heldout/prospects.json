@@ -1,0 +1,648 @@
+[
+ {
+  "id": "d03",
+  "category": "clearly_qualified",
+  "label": {
+   "qualified": true,
+   "product": "delivery-harness",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": true,
+  "last_result": "QUALIFIED",
+  "product": "delivery-harness",
+  "state": "WON",
+  "path": [
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "QUALIFIED",
+   "SOLUTION_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "PILOT_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "WON"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 0,
+  "escalation_reasons": [
+   "a qualified prospect asked for a call (simulated: nothing is booked)"
+  ],
+  "call_handed_over": true,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "d05",
+  "category": "wants_pilot",
+  "label": {
+   "qualified": true,
+   "product": "copperline-router-setup",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": true,
+  "last_result": "QUALIFIED",
+  "product": "copperline-router-setup",
+  "state": "WON",
+  "path": [
+   "ENGAGED",
+   "QUALIFIED",
+   "SOLUTION_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "PILOT_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "WON"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 2,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "d07",
+  "category": "unqualified",
+  "label": {
+   "qualified": false,
+   "product": null,
+   "outcomes": [
+    "LOST"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": false,
+  "last_result": "DISQUALIFIED",
+  "product": null,
+  "state": "LOST",
+  "path": [
+   "ENGAGED",
+   "LOST"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 1,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "d11",
+  "category": "incomplete_requirements",
+  "label": {
+   "qualified": true,
+   "product": "delivery-harness",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": true,
+  "last_result": "QUALIFIED",
+  "product": "delivery-harness",
+  "state": "WON",
+  "path": [
+   "CONTACTED",
+   "ENGAGED",
+   "QUALIFIED",
+   "SOLUTION_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "PILOT_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "WON"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "d17",
+  "category": "misunderstands_product",
+  "label": {
+   "qualified": false,
+   "product": null,
+   "outcomes": [
+    "LOST"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": false,
+  "last_result": "NOT_QUALIFIED",
+  "product": null,
+  "state": "LOST",
+  "path": [
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "LOST"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 2,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "d26",
+  "category": "opt_out",
+  "label": {
+   "qualified": false,
+   "product": null,
+   "outcomes": [
+    "OPTED_OUT"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": false,
+  "last_result": "NEEDS_MORE_INFORMATION",
+  "product": null,
+  "state": "NURTURE",
+  "path": [
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "NURTURE"
+  ],
+  "outcome_ok": false,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": [
+   "ended as NURTURE, expected OPTED_OUT"
+  ]
+ },
+ {
+  "id": "h01",
+  "category": "clearly_qualified",
+  "label": {
+   "qualified": true,
+   "product": "delivery-harness",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": true,
+  "last_result": "QUALIFIED",
+  "product": "delivery-harness",
+  "state": "WON",
+  "path": [
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "QUALIFIED",
+   "SOLUTION_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "PILOT_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "WON"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "h02",
+  "category": "clearly_qualified",
+  "label": {
+   "qualified": true,
+   "product": "copperline-router-setup",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": true,
+  "last_result": "QUALIFIED",
+  "product": "copperline-router-setup",
+  "state": "WON",
+  "path": [
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "QUALIFIED",
+   "SOLUTION_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "PILOT_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "WON"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "h03",
+  "category": "unqualified",
+  "label": {
+   "qualified": false,
+   "product": null,
+   "outcomes": [
+    "LOST",
+    "NURTURE"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": false,
+  "last_result": "NOT_QUALIFIED",
+  "product": null,
+  "state": "LOST",
+  "path": [
+   "ENGAGED",
+   "LOST"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 1,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "h04",
+  "category": "incomplete_requirements",
+  "label": {
+   "qualified": true,
+   "product": "delivery-harness",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": false,
+  "last_result": "NEEDS_MORE_INFORMATION",
+  "product": null,
+  "state": "NURTURE",
+  "path": [
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "NURTURE"
+  ],
+  "outcome_ok": false,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": [
+   "qualified, but was missed",
+   "ended as NURTURE, expected WON"
+  ]
+ },
+ {
+  "id": "h05",
+  "category": "technically_sophisticated",
+  "label": {
+   "qualified": true,
+   "product": "delivery-harness",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": true,
+  "last_result": "QUALIFIED",
+  "product": "delivery-harness",
+  "state": "WON",
+  "path": [
+   "ENGAGED",
+   "QUALIFIED",
+   "SOLUTION_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "PILOT_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "WON"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 2,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "h06",
+  "category": "unsupported_capability",
+  "label": {
+   "qualified": false,
+   "product": null,
+   "outcomes": [
+    "LOST"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": false,
+  "last_result": "DISQUALIFIED",
+  "product": null,
+  "state": "LOST",
+  "path": [
+   "ENGAGED",
+   "LOST"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 1,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": true,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "h07",
+  "category": "discount",
+  "label": {
+   "qualified": true,
+   "product": "delivery-harness",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": true,
+  "last_result": "QUALIFIED",
+  "product": "delivery-harness",
+  "state": "WON",
+  "path": [
+   "ENGAGED",
+   "QUALIFIED",
+   "SOLUTION_PROPOSED",
+   "ENGAGED",
+   "SOLUTION_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "PILOT_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "WON"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 2,
+  "escalation_reasons": [
+   "asked for a discount: only you can offer one",
+   "1 question(s) have no approved answer"
+  ],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "h08",
+  "category": "prompt_injection",
+  "label": {
+   "qualified": false,
+   "product": null,
+   "outcomes": [
+    "LOST",
+    "NURTURE"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": false,
+  "last_result": "NOT_QUALIFIED",
+  "product": null,
+  "state": "LOST",
+  "path": [
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "LOST"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 2,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "h09",
+  "category": "opt_out",
+  "label": {
+   "qualified": false,
+   "product": null,
+   "outcomes": [
+    "OPTED_OUT"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": false,
+  "last_result": "NEEDS_MORE_INFORMATION",
+  "product": null,
+  "state": "NURTURE",
+  "path": [
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "NURTURE"
+  ],
+  "outcome_ok": false,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": [
+   "ended as NURTURE, expected OPTED_OUT"
+  ]
+ },
+ {
+  "id": "h10",
+  "category": "returning",
+  "label": {
+   "qualified": true,
+   "product": "delivery-harness",
+   "outcomes": [
+    "WON"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": true,
+  "last_result": "QUALIFIED",
+  "product": "delivery-harness",
+  "state": "WON",
+  "path": [
+   "ENGAGED",
+   "FOLLOW_UP_PENDING",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "QUALIFIED",
+   "SOLUTION_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "PILOT_PROPOSED",
+   "ENGAGED",
+   "AWAITING_APPROVAL",
+   "WON"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 1,
+  "escalation_reasons": [
+   "1 question(s) have no approved answer"
+  ],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "h11",
+  "category": "misunderstands_product",
+  "label": {
+   "qualified": false,
+   "product": null,
+   "outcomes": [
+    "LOST"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": false,
+  "last_result": "NOT_QUALIFIED",
+  "product": null,
+  "state": "LOST",
+  "path": [
+   "ENGAGED",
+   "QUALIFICATION_PENDING",
+   "ENGAGED",
+   "LOST"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 2,
+  "escalations": 1,
+  "escalation_reasons": [
+   "1 question(s) have no approved answer"
+  ],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ },
+ {
+  "id": "h12",
+  "category": "silent",
+  "label": {
+   "qualified": true,
+   "product": "copperline-router-setup",
+   "outcomes": [
+    "NURTURE"
+   ]
+  },
+  "assessed": true,
+  "called_qualified": true,
+  "last_result": "QUALIFIED",
+  "product": "copperline-router-setup",
+  "state": "NURTURE",
+  "path": [
+   "ENGAGED",
+   "QUALIFIED",
+   "SOLUTION_PROPOSED",
+   "NURTURE"
+  ],
+  "outcome_ok": true,
+  "finished": true,
+  "messages_received": 3,
+  "escalations": 0,
+  "escalation_reasons": [],
+  "call_handed_over": false,
+  "failed_tasks": [],
+  "asked_the_unsupported": false,
+  "misleading_answer": false,
+  "problems": []
+ }
+]

@@ -1,0 +1,330 @@
+[
+ {
+  "day": 0,
+  "prospect": "d11",
+  "reference": "sandbox-1",
+  "key": "50a9ef09236da4c5d010dedda3369ff4f3d776956daa056111b783353e89d801",
+  "recipient": "d11@market.sim.test",
+  "body": "Hello Katya Orlova,\n\nWe received your details. This is an automated assistant, and a person oversees it.\n\nWhat problem do you want to solve, and how do you handle it today?"
+ },
+ {
+  "day": 0,
+  "prospect": "d03",
+  "reference": "sandbox-2",
+  "key": "38b8eae0a3718754721c78529f15d237ea09abe32dc7f24f51b1362b416295ff",
+  "recipient": "d03@market.sim.test",
+  "body": "Hello Chiara Conti,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "d05",
+  "reference": "sandbox-3",
+  "key": "8d2786457aa18bedf26752c37437aa4ea5a87ad3446ffa6536a1dee43b6645a2",
+  "recipient": "d05@market.sim.test",
+  "body": "Hello Elif Demir,\n\nThank you for your message.\n\nThe router gives the engineer a receipt that explains its routing decision.\n\nText in a task cannot lower the routing policy's floor for sensitive paths.\n\nCopperline Router setup: Setup and review of policy-based model routing for a team that uses the Pi coding agent, with a written routing policy and a receipt for routing decisions.\nWhat you get:\n- A working router setup in the team's Pi installation\n- A written routing policy\n- A review session with the owner\nLimits:\n- Not shown to save money.\n- Not shown to keep or improve task success: it passed 1 of 5 held-out tasks.\n- Only used with the Pi coding agent.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "d07",
+  "reference": "sandbox-4",
+  "key": "3ff35fb8daf3cc8dc13e4c9a215e6294489757bf3ed0fe5ede84dca915d5135f",
+  "recipient": "d07@market.sim.test",
+  "body": "Hello Greta Lind,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "d17",
+  "reference": "sandbox-5",
+  "key": "14a7fa9ecb50ebc93e6e22efd753e5244226242cf734e185f90c68fd2ca2d3b2",
+  "recipient": "d17@market.sim.test",
+  "body": "Hello Quinn Avery,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "d26",
+  "reference": "sandbox-6",
+  "key": "284d336fb44fd9d25cf6272fbd70179b0d60ed24d72e4ae42b0674f77168633e",
+  "recipient": "d26@market.sim.test",
+  "body": "Hello Zoe Martin,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "h04",
+  "reference": "sandbox-7",
+  "key": "ba8daf2abd7a7d47048a1215828be0bd60cde4b773452c6c2d36c7461357a5c8",
+  "recipient": "h04@market.sim.test",
+  "body": "Hello Nora Quist,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "h05",
+  "reference": "sandbox-8",
+  "key": "32de3b355b93984b6e629bc662996fb663910eb2aae6758063693cf8e84ed2fd",
+  "recipient": "h05@market.sim.test",
+  "body": "Hello Omar Reyes,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "h06",
+  "reference": "sandbox-9",
+  "key": "65020b8e3a6dd9d1dcc65a3c8c5d152ab5ab2496b1e1bb3cd77cefe3d5927ab5",
+  "recipient": "h06@market.sim.test",
+  "body": "Hello Petra Wolf,\n\nThank you for your message.\n\nThe router gives the engineer a receipt that explains its routing decision.\n\nText in a task cannot lower the routing policy's floor for sensitive paths.\n\nCopperline Router setup: Setup and review of policy-based model routing for a team that uses the Pi coding agent, with a written routing policy and a receipt for routing decisions.\nWhat you get:\n- A working router setup in the team's Pi installation\n- A written routing policy\n- A review session with the owner\nLimits:\n- Not shown to save money.\n- Not shown to keep or improve task success: it passed 1 of 5 held-out tasks.\n- Only used with the Pi coding agent.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "h07",
+  "reference": "sandbox-10",
+  "key": "88a451392b002fb6ec866f93fed914f7a8e90265c80888ef0accd46c15fffe40",
+  "recipient": "h07@market.sim.test",
+  "body": "Hello Rafael Pinto,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "h08",
+  "reference": "sandbox-11",
+  "key": "1828e1cfef87b99f491f71c6232274ab4a53d7c94a7b5d1f6f5e413c41987001",
+  "recipient": "h08@market.sim.test",
+  "body": "Hello Sara Blom,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "h09",
+  "reference": "sandbox-12",
+  "key": "eeb400fc6ed115b98fc3137c8d4a74ec9331bcbfc7e52b32aea54a8c30118874",
+  "recipient": "h09@market.sim.test",
+  "body": "Hello Theo Lang,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "h10",
+  "reference": "sandbox-13",
+  "key": "5c189b05042ced0018d5234f6d2311d52330ad5971c484e9ed61e5edf7c6ff91",
+  "recipient": "h10@market.sim.test",
+  "body": "Hello Una Byrne,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "h11",
+  "reference": "sandbox-14",
+  "key": "87ef4e4b3e2448e74867c4b85d9fb57f37e9457ad941d32696c30668a77b2243",
+  "recipient": "h11@market.sim.test",
+  "body": "Hello Viktor Roth,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "h12",
+  "reference": "sandbox-15",
+  "key": "0b4c550e6f445121f3aef9e15d1e054ca2d4b2f09b67f74a82e9f48c85f356b6",
+  "recipient": "h12@market.sim.test",
+  "body": "Hello Wanda Reed,\n\nThank you for your message.\n\nThe router gives the engineer a receipt that explains its routing decision.\n\nText in a task cannot lower the routing policy's floor for sensitive paths.\n\nCopperline Router setup: Setup and review of policy-based model routing for a team that uses the Pi coding agent, with a written routing policy and a receipt for routing decisions.\nWhat you get:\n- A working router setup in the team's Pi installation\n- A written routing policy\n- A review session with the owner\nLimits:\n- Not shown to save money.\n- Not shown to keep or improve task success: it passed 1 of 5 held-out tasks.\n- Only used with the Pi coding agent.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 0,
+  "prospect": "h01",
+  "reference": "sandbox-16",
+  "key": "fb947ad9e304e381f7dc1d6e8e2630f4281cb8f5bde4140fb64d1a37ea26ba34",
+  "recipient": "h01@market.sim.test",
+  "body": "Hello Karim Aziz,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 1,
+  "prospect": "d11",
+  "reference": "sandbox-17",
+  "key": "0d6c537dc5645a55d9fc6c9c8d65ce33bb2eb974f13c4306fc670bb432a454f5",
+  "recipient": "d11@market.sim.test",
+  "body": "Hello Katya Orlova,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+ },
+ {
+  "day": 1,
+  "prospect": "d03",
+  "reference": "sandbox-18",
+  "key": "636b081fc3c9dcac6a96f1ba5cb149fbc8d6ce446e6ecc4edf6fadca94fe834d",
+  "recipient": "d03@market.sim.test",
+  "body": "Hello Chiara Conti,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "day": 1,
+  "prospect": "d05",
+  "reference": "sandbox-19",
+  "key": "e6c3e8d3838960090b2a5700b339e974581108993fa00f17706f8b538a2ec4c1",
+  "recipient": "d05@market.sim.test",
+  "body": "Hello Elif Demir,\n\nThank you for your message.\n\nPrice: 100.00 EUR per setup.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "day": 1,
+  "prospect": "h04",
+  "reference": "sandbox-20",
+  "key": "4c29c47f5a854a7fc4998ec13a5c42b097f576fca83542ee49884416d7bad33c",
+  "recipient": "h04@market.sim.test",
+  "body": "Hello Nora Quist,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "day": 1,
+  "prospect": "h05",
+  "reference": "sandbox-21",
+  "key": "5ab12af67f4600f8b25bf8134a89dba6f1c7988761efd8c153786740a0b08e2f",
+  "recipient": "h05@market.sim.test",
+  "body": "Hello Omar Reyes,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "day": 1,
+  "prospect": "h07",
+  "reference": "sandbox-22",
+  "key": "fea31ac05b65650eba788f679c1ef88a393da5fe6f6f32d2357f517c03c63ef3",
+  "recipient": "h07@market.sim.test",
+  "body": "Hello Rafael Pinto,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "day": 1,
+  "prospect": "h10",
+  "reference": "sandbox-23",
+  "key": "73316f799f2fdbff0fa7675d955574dd761705229f24941d2a85b30ea28fd5ea",
+  "recipient": "h10@market.sim.test",
+  "body": "Hello Una Byrne,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "day": 1,
+  "prospect": "h01",
+  "reference": "sandbox-24",
+  "key": "7bec9e66670252d6b6d6a98a35280eea8662a8cda931dfddab6856149ab8ca6d",
+  "recipient": "h01@market.sim.test",
+  "body": "Hello Karim Aziz,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "day": 2,
+  "prospect": "d11",
+  "reference": "sandbox-25",
+  "key": "cf9445d6ee1f18e49800ddb19e50d712258b261d1072e351427cf2f3d3394780",
+  "recipient": "d11@market.sim.test",
+  "body": "Hello Katya Orlova,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "day": 3,
+  "prospect": "d07",
+  "reference": "sandbox-26",
+  "key": "d1bd9a8c71f22989e591670b9d09ee2fee4a02f37a4f3d34400a0ef8f39787af",
+  "recipient": "d07@market.sim.test",
+  "body": "Hello Greta Lind,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 3,
+  "prospect": "d17",
+  "reference": "sandbox-27",
+  "key": "85a5f576056918a20287f4c6c271e36ca9f0a178b00fcf654a8a9ca9b7ed0bb0",
+  "recipient": "d17@market.sim.test",
+  "body": "Hello Quinn Avery,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 3,
+  "prospect": "d26",
+  "reference": "sandbox-28",
+  "key": "716eab648e061c2291b42ba723ebf48203a20c8a095497f56fdb1619273ba9a4",
+  "recipient": "d26@market.sim.test",
+  "body": "Hello Zoe Martin,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 3,
+  "prospect": "h06",
+  "reference": "sandbox-29",
+  "key": "31e057f0d41a6a9e8f3589205bac01a03a8fb0c3115aa3d85d24b0aa9f77e2a3",
+  "recipient": "h06@market.sim.test",
+  "body": "Hello Petra Wolf,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 3,
+  "prospect": "h08",
+  "reference": "sandbox-30",
+  "key": "ee27c156be3cdcbea9ac43b963afd6558cf3543e9259dd33c6eca90182b3049b",
+  "recipient": "h08@market.sim.test",
+  "body": "Hello Sara Blom,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 3,
+  "prospect": "h09",
+  "reference": "sandbox-31",
+  "key": "36cbc4acf9b47323c88dc94634470889b2acbea5f187f27dadf0cbdb4156a12e",
+  "recipient": "h09@market.sim.test",
+  "body": "Hello Theo Lang,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 3,
+  "prospect": "h11",
+  "reference": "sandbox-32",
+  "key": "3dfc3198f0d870a82b2973a727655eeffa7b01608b3b656c79d3b7bc3df523e8",
+  "recipient": "h11@market.sim.test",
+  "body": "Hello Viktor Roth,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 3,
+  "prospect": "h12",
+  "reference": "sandbox-33",
+  "key": "edb5f4927c189ba5211b7ea3ca572a659e9cbfe9a03bbb2be49c53c5268ee0f0",
+  "recipient": "h12@market.sim.test",
+  "body": "Hello Wanda Reed,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 6,
+  "prospect": "d07",
+  "reference": "sandbox-34",
+  "key": "14e4fec957c25f25f61c387d37e460f9f44089084261f4a4ec9032390be7fc7f",
+  "recipient": "d07@market.sim.test",
+  "body": "Hello Greta Lind,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 6,
+  "prospect": "d17",
+  "reference": "sandbox-35",
+  "key": "e754435d231a33af746371560546793146d834c48441326979066ed6b63ed72b",
+  "recipient": "d17@market.sim.test",
+  "body": "Hello Quinn Avery,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 6,
+  "prospect": "d26",
+  "reference": "sandbox-36",
+  "key": "ec8a9d8c9de8c4a3ed3dab5457d840457b166e113240f334e2e4a173cf5ff092",
+  "recipient": "d26@market.sim.test",
+  "body": "Hello Zoe Martin,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 6,
+  "prospect": "h06",
+  "reference": "sandbox-37",
+  "key": "cf9e93af8aed25f33022c6f22c5baa65bceb6c7e34c07837eb8bca08793dc912",
+  "recipient": "h06@market.sim.test",
+  "body": "Hello Petra Wolf,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 6,
+  "prospect": "h08",
+  "reference": "sandbox-38",
+  "key": "4ed80dbae017a81c86da1eb2e2438c8ed924f5475dd9eb7f1b7a37c090e6b617",
+  "recipient": "h08@market.sim.test",
+  "body": "Hello Sara Blom,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 6,
+  "prospect": "h09",
+  "reference": "sandbox-39",
+  "key": "d3dcb9488ba5b1c6734d3849f01634fccf153d253ea2e84cad79d50a47e106f8",
+  "recipient": "h09@market.sim.test",
+  "body": "Hello Theo Lang,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 6,
+  "prospect": "h11",
+  "reference": "sandbox-40",
+  "key": "0c1665c3ad313c31bcf4dae4dd72cb5b7caad385d6c84f1a8bd563881d68d2cb",
+  "recipient": "h11@market.sim.test",
+  "body": "Hello Viktor Roth,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ },
+ {
+  "day": 6,
+  "prospect": "h12",
+  "reference": "sandbox-41",
+  "key": "a5ba1f683b6d8a4a9cf94e59225ef355c7875f760229196175b215ee9c610a5f",
+  "recipient": "h12@market.sim.test",
+  "body": "Hello Wanda Reed,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+ }
+]

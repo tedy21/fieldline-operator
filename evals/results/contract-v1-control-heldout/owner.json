@@ -1,0 +1,116 @@
+[
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Chiara Conti,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Elif Demir,\n\nThank you for your message.\n\nPrice: 100.00 EUR per setup.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Nora Quist,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Omar Reyes,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Rafael Pinto,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Una Byrne,\n\nThank you for your message.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Karim Aziz,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product copperline-router-setup\n\nPrice: 100.00 EUR per setup."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Katya Orlova,\n\nThank you for your message.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nA reference run scored 98 out of 100 in a scored simulation of a returns desk.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nWhen the release gate refuses a change, nothing is released.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d03"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "h07"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "h10"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ }
+]

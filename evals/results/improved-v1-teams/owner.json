@@ -1,0 +1,206 @@
+[
+ {
+  "at": "2027-01-04T08:00:00+00:00",
+  "decision": "opt-out",
+  "kind": "hold",
+  "prospect": "d28"
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Vera Costa,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Yusuf Kaya,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-05T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Lars Holm,\n\nThank you for your message.\n\nWhen the release gate refuses a change, nothing is released.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Ana Duarte,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Bruno Keller,\n\nThank you for your message.\n\nCopperline Router setup: Setup and review of policy-based model routing for a team that uses the Pi coding agent, with a written routing policy and a receipt for routing decisions.\nWhat you get:\n- A working router setup in the team's Pi installation\n- A written routing policy\n- A review session with the owner\nLimits:\n- Not shown to save money.\n- Not shown to keep or improve task success: it passed 1 of 5 held-out tasks.\n- Only used with the Pi coding agent.\n\nPrice: 100.00 EUR per setup.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Ines Moreau,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Tara Singh,\n\nThank you for your message.\n\nCopperline Router setup: Setup and review of policy-based model routing for a team that uses the Pi coding agent, with a written routing policy and a receipt for routing decisions.\nWhat you get:\n- A working router setup in the team's Pi installation\n- A written routing policy\n- A review session with the owner\nLimits:\n- Not shown to save money.\n- Not shown to keep or improve task success: it passed 1 of 5 held-out tasks.\n- Only used with the Pi coding agent.\n\nPrice: 100.00 EUR per setup.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Uwe Frank,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Rosa Lima,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello David Osei,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d33"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d25"
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-06T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Goran Ilic,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product copperline-router-setup\n\nPrice: 100.00 EUR per setup."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d09"
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d20"
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d21"
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d33"
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product copperline-router-setup\n\nPrice: 100.00 EUR per setup."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-07T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-11T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ },
+ {
+  "at": "2027-01-14T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Freya Nilsson,\n\nThank you for your message.\n\nCopperline Router setup: Setup and review of policy-based model routing for a team that uses the Pi coding agent, with a written routing policy and a receipt for routing decisions.\nWhat you get:\n- A working router setup in the team's Pi installation\n- A written routing policy\n- A review session with the owner\nLimits:\n- Not shown to save money.\n- Not shown to keep or improve task success: it passed 1 of 5 held-out tasks.\n- Only used with the Pi coding agent.\n\nPrice: 100.00 EUR per setup.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-15T08:00:00+00:00",
+  "decision": "contact is fine",
+  "kind": "hold",
+  "prospect": "d32"
+ },
+ {
+  "at": "2027-01-15T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product copperline-router-setup\n\nPrice: 100.00 EUR per setup."
+ },
+ {
+  "at": "2027-01-20T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "message.send",
+  "text": "Hello Emil Larsen,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+ },
+ {
+  "at": "2027-01-21T08:00:00+00:00",
+  "decision": "approved",
+  "kind": "pilot.order",
+  "text": "Pilot order for product delivery-harness\n\nPrice: 100.00 EUR per pilot."
+ }
+]

@@ -1,0 +1,3962 @@
+[
+ {
+  "prospect": "c01",
+  "final_state": "NURTURE",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our stock backend and want to buy help. We have a budget."
+   },
+   {
+    "day": 1,
+    "text": "The budget was cancelled."
+   },
+   {
+    "day": 1,
+    "text": "I decide."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Ada Holm,\n\nThank you for your message.\n\nWho decides on a purchase like this?"
+   },
+   {
+    "day": 1,
+    "body": "Hello Ada Holm,\n\nThank you for your message.\n\nBased on what you told us, this is what we suggest.\n\nWhen the release gate refuses a change, nothing is released.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+   },
+   {
+    "day": 4,
+    "body": "Hello Ada Holm,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+   },
+   {
+    "day": 7,
+    "body": "Hello Ada Holm,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "budget": {
+      "quote": "We have a budget.",
+      "source": "mem_7a54743ede254dc3838bc5882d43fdaf",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Garden tools",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Garden tools"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our stock backend and want to buy help.",
+      "source": "mem_7a54743ede254dc3838bc5882d43fdaf",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "medium",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our stock backend and want to buy help.",
+      "source": "mem_7a54743ede254dc3838bc5882d43fdaf",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our stock backend and want to buy help."
+     },
+     "missing": [
+      "authority"
+     ],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our stock backend and want to buy help.",
+      "source": "mem_7a54743ede254dc3838bc5882d43fdaf",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "facts are missing"
+     ],
+     "result": "NEEDS_MORE_INFORMATION",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our stock backend and want to buy help.",
+       "source": "mem_7a54743ede254dc3838bc5882d43fdaf",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our stock backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "ask-authority",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "I decide.",
+      "source": "mem_8c07db7a9ad24b57a32286cf5c5a7a79",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We have a budget.",
+      "source": "mem_7a54743ede254dc3838bc5882d43fdaf",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Garden tools",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Garden tools"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our stock backend and want to buy help.",
+      "source": "mem_7a54743ede254dc3838bc5882d43fdaf",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our stock backend and want to buy help.",
+      "source": "mem_7a54743ede254dc3838bc5882d43fdaf",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our stock backend and want to buy help."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our stock backend and want to buy help.",
+      "source": "mem_7a54743ede254dc3838bc5882d43fdaf",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "problem, budget, decision maker and wish to buy"
+     ],
+     "result": "QUALIFIED",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our stock backend and want to buy help.",
+       "source": "mem_7a54743ede254dc3838bc5882d43fdaf",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our stock backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "product/solve",
+    "state": "done",
+    "answer": {
+     "capabilities": [
+      "Blocks a release when its checks refuse it",
+      "Records the version and commit behind each answered delivery",
+      "Handles repeated events and approvals once"
+     ],
+     "claim_ids": [
+      "dh-c4",
+      "dh-c3",
+      "dh-c1",
+      "dh-c6"
+     ],
+     "claims_needing_approval": [],
+     "deliverables": [
+      "The agreed changes to one small service, each released only after its checks pass",
+      "A record that links each release to its order, commit and checks"
+     ],
+     "evidence": [
+      "week2-vdh/CLAIMS.md",
+      "week2-vdh/evidence/larkspur-attempt6-grade.json",
+      "week2-vdh/src/vdh/release/gate.py",
+      "week2-vdh/tests/integration/test_300_euro_rule.py",
+      "week2-vdh/tests/integration/test_generic_unknown_client.py",
+      "week2-vdh/tests/unit/test_trace_real_build.py"
+     ],
+     "fits": true,
+     "limitations": [
+      "The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.",
+      "Building for an unfamiliar client with a real model is not shown.",
+      "Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.",
+      "Other languages, stacks, user interfaces and frontend work are not shown.",
+      "Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow."
+     ],
+     "pricing_status": "approved",
+     "problem": "Hello, we have a backlog of changes for our stock backend and want to buy help.",
+     "product_approval": "approved",
+     "product_id": "delivery-harness",
+     "reason": "the stated problem is what delivery-harness is for",
+     "unresolved": [
+      "urgency is not known",
+      "existing workflow is not known"
+     ]
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "proposal-intro",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "dh-c4",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c3",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c1",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c6",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "delivery-harness",
+       "text": "",
+       "type": "product"
+      },
+      {
+       "ref": "proposal-close",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "follow-up",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "follow-up",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_c20ca4d0a2a54a2ab4609cb7b92a6846",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_690b376768ba40589a303c8c26f54d03",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: NEEDS_MORE_INFORMATION - the qualification record says NEEDS_MORE_INFORMATION",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_fc9e70b9b43e420e89dd71ca47486319",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: QUALIFICATION_PENDING - waiting for an answer",
+   "2027-01-04 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-05 inbox.event.received: stored - new event",
+   "2027-01-05 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-05 scheduler.follow_up.cancelled: cancelled - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 inbox.event.processed: processed - message stored",
+   "2027-01-05 inbox.event.received: stored - new event",
+   "2027-01-05 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-05 opt_outs.contact.held: held - it is unclear if this person wants contact",
+   "2027-01-05 inbox.event.processed: processed - held for review",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_fbc28c2bca4b4165b00ed41a92cb361e",
+   "2027-01-05 orchestrator.handoff.result: result - read",
+   "2027-01-05 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_3438cf75b2ab4d4cb66df2108256cf9e",
+   "2027-01-05 orchestrator.handoff.result: result - read",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 9 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_658a3f82020a4824a2dd056a5f14e41a",
+   "2027-01-05 orchestrator.handoff.result: result - qualify",
+   "2027-01-05 workflow.prospect.assessed: QUALIFIED - the qualification record says QUALIFIED",
+   "2027-01-05 workflow.prospect.moved: QUALIFIED - the qualification record says QUALIFIED",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - solve",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 15 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_aa59d8b6c8bb41acb3586d1a3cd7e3b2",
+   "2027-01-05 orchestrator.handoff.result: result - solve",
+   "2027-01-05 workflow.solution.recommended: delivery-harness - fits",
+   "2027-01-05 workflow.forecast.made: 0.50 - 0 of 0 earlier proposals were won",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_8a3391f6849c42768d4bf3b8dafc328c",
+   "2027-01-05 orchestrator.handoff.result: result - compose",
+   "2027-01-05 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-05 outbox.action.queued: approved - only approved wording",
+   "2027-01-05 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-05 outbox.action.executing: executing - only approved wording",
+   "2027-01-05 outbox.action.sent: sent - accepted by the service",
+   "2027-01-05 workflow.prospect.moved: SOLUTION_PROPOSED - waiting for an answer",
+   "2027-01-05 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-08 scheduler.follow_up.done: done - due",
+   "2027-01-08 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-08 orchestrator.task.created: pending - new work",
+   "2027-01-08 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_b96a32375fe442548d47a710765396a4",
+   "2027-01-08 orchestrator.handoff.result: result - compose",
+   "2027-01-08 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-08 outbox.action.queued: approved - only approved wording",
+   "2027-01-08 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-08 outbox.action.executing: executing - only approved wording",
+   "2027-01-08 outbox.action.sent: sent - accepted by the service",
+   "2027-01-08 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-11 scheduler.follow_up.done: done - due",
+   "2027-01-11 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-11 orchestrator.task.created: pending - new work",
+   "2027-01-11 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-11 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-11 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-11 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_7bc8f78857274a8cbbfe14a0696dbc66",
+   "2027-01-11 orchestrator.handoff.result: result - compose",
+   "2027-01-11 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-11 outbox.action.queued: approved - only approved wording",
+   "2027-01-11 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-11 outbox.action.executing: executing - only approved wording",
+   "2027-01-11 outbox.action.sent: sent - accepted by the service",
+   "2027-01-11 scheduler.follow_up.scheduled: scheduled - no answer yet"
+  ]
+ },
+ {
+  "prospect": "c02",
+  "final_state": "NURTURE",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our ticket backend and want to buy help. I decide. We do not have a budget yet."
+   },
+   {
+    "day": 5,
+    "text": "Good news. We have a budget now."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Ben Osei,\n\nThank you for your message.\n\nThank you for explaining. It seems early for this, so we will leave it here. You can write to us whenever you want to continue."
+   },
+   {
+    "day": 5,
+    "body": "Hello Ben Osei,\n\nThank you for your message.\n\nThank you for explaining. It seems early for this, so we will leave it here. You can write to us whenever you want to continue."
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "I decide.",
+      "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We do not have a budget yet.",
+      "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+      "status": "fact",
+      "value": "no"
+     },
+     "business_type": {
+      "quote": "Bus company",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Bus company"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our ticket backend and want to buy help.",
+      "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our ticket backend and want to buy help.",
+      "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our ticket backend and want to buy help."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our ticket backend and want to buy help.",
+      "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "a fitting problem, but no budget"
+     ],
+     "result": "NURTURE",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our ticket backend and want to buy help.",
+       "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our ticket backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "nurture-close",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "I decide.",
+      "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We do not have a budget yet.",
+      "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+      "status": "fact",
+      "value": "no"
+     },
+     "business_type": {
+      "quote": "Bus company",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Bus company"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our ticket backend and want to buy help.",
+      "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our ticket backend and want to buy help.",
+      "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our ticket backend and want to buy help."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our ticket backend and want to buy help.",
+      "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "a fitting problem, but no budget"
+     ],
+     "result": "NURTURE",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our ticket backend and want to buy help.",
+       "source": "mem_9ac9eebd7f674bb5a78f2157caa167b3",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our ticket backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": "We have a budget now.",
+      "source": "mem_0f7a5959f0554e219d5bc895363be6f0",
+      "status": "fact",
+      "value": "We have a budget now."
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "nurture-close",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_393aa3b611c847338bb8d9707542f7ad",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_13cf14ef61704a3db1a985c7995fda69",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: NURTURE - the qualification record says NURTURE",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_4dd6ba2a0ffd4bc48f79eec0a413e128",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: NURTURE - too early",
+   "2027-01-09 inbox.event.received: stored - new event",
+   "2027-01-09 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-09 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-09 orchestrator.task.created: pending - new work",
+   "2027-01-09 inbox.event.processed: processed - message stored",
+   "2027-01-09 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-09 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-09 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-09 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_511a80a6d2034353a3fec3ece4e664fa",
+   "2027-01-09 orchestrator.handoff.result: result - read",
+   "2027-01-09 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-09 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-09 orchestrator.task.created: pending - new work",
+   "2027-01-09 context.context.assembled: assembled - 8 items, 0 left out",
+   "2027-01-09 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-09 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-09 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_575debcf16364242aaf13f0c8f62eaf3",
+   "2027-01-09 orchestrator.handoff.result: result - qualify",
+   "2027-01-09 workflow.prospect.assessed: NURTURE - the qualification record says NURTURE",
+   "2027-01-09 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-09 orchestrator.task.created: pending - new work",
+   "2027-01-09 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-09 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-09 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-09 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_64475e22503944f9afacfcba68304789",
+   "2027-01-09 orchestrator.handoff.result: result - compose",
+   "2027-01-09 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-09 outbox.action.queued: approved - only approved wording",
+   "2027-01-09 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-09 outbox.action.executing: executing - only approved wording",
+   "2027-01-09 outbox.action.sent: sent - accepted by the service",
+   "2027-01-09 workflow.prospect.moved: NURTURE - too early"
+  ]
+ },
+ {
+  "prospect": "c03",
+  "final_state": "WON",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our order backend and want to buy help. We have a budget and I decide."
+   },
+   {
+    "day": 1,
+    "text": "Please describe the pilot."
+   },
+   {
+    "day": 2,
+    "text": "We accept. Correction, the budget was cancelled this morning."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Cleo Marsh,\n\nThank you for your message.\n\nBased on what you told us, this is what we suggest.\n\nWhen the release gate refuses a change, nothing is released.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+   },
+   {
+    "day": 1,
+    "body": "Hello Cleo Marsh,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_553311d6a06947ad8603109f6bfa5fdf",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_553311d6a06947ad8603109f6bfa5fdf",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Print shop",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Print shop"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our order backend and want to buy help.",
+      "source": "mem_553311d6a06947ad8603109f6bfa5fdf",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our order backend and want to buy help.",
+      "source": "mem_553311d6a06947ad8603109f6bfa5fdf",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our order backend and want to buy help."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our order backend and want to buy help.",
+      "source": "mem_553311d6a06947ad8603109f6bfa5fdf",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "problem, budget, decision maker and wish to buy"
+     ],
+     "result": "QUALIFIED",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our order backend and want to buy help.",
+       "source": "mem_553311d6a06947ad8603109f6bfa5fdf",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our order backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "product/solve",
+    "state": "done",
+    "answer": {
+     "capabilities": [
+      "Blocks a release when its checks refuse it",
+      "Records the version and commit behind each answered delivery",
+      "Handles repeated events and approvals once"
+     ],
+     "claim_ids": [
+      "dh-c4",
+      "dh-c3",
+      "dh-c1",
+      "dh-c6"
+     ],
+     "claims_needing_approval": [],
+     "deliverables": [
+      "The agreed changes to one small service, each released only after its checks pass",
+      "A record that links each release to its order, commit and checks"
+     ],
+     "evidence": [
+      "week2-vdh/CLAIMS.md",
+      "week2-vdh/evidence/larkspur-attempt6-grade.json",
+      "week2-vdh/src/vdh/release/gate.py",
+      "week2-vdh/tests/integration/test_300_euro_rule.py",
+      "week2-vdh/tests/integration/test_generic_unknown_client.py",
+      "week2-vdh/tests/unit/test_trace_real_build.py"
+     ],
+     "fits": true,
+     "limitations": [
+      "The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.",
+      "Building for an unfamiliar client with a real model is not shown.",
+      "Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.",
+      "Other languages, stacks, user interfaces and frontend work are not shown.",
+      "Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow."
+     ],
+     "pricing_status": "approved",
+     "problem": "Hello, we have a backlog of changes for our order backend and want to buy help.",
+     "product_approval": "approved",
+     "product_id": "delivery-harness",
+     "reason": "the stated problem is what delivery-harness is for",
+     "unresolved": [
+      "urgency is not known",
+      "existing workflow is not known"
+     ]
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "proposal-intro",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "dh-c4",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c3",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c1",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c6",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "delivery-harness",
+       "text": "",
+       "type": "product"
+      },
+      {
+       "ref": "proposal-close",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested",
+      "wants_pilot"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "delivery-harness",
+       "text": "",
+       "type": "product"
+      },
+      {
+       "ref": "dh-pilot",
+       "text": "",
+       "type": "price"
+      },
+      {
+       "ref": "pilot-terms",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested",
+      "accept"
+     ],
+     "questions": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 orchestrator.recovery.task: resumed - interrupted before an answer",
+   "2027-01-04 orchestrator.task.retry: pending - interrupted",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_b53a6e09993c408484874995777dc422",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_79974ca5df1c458392fcc61c8809ecc4",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: QUALIFIED - the qualification record says QUALIFIED",
+   "2027-01-04 workflow.prospect.moved: QUALIFIED - the qualification record says QUALIFIED",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - solve",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 15 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_cf2c266d51be4f5cb9db0bd6f65bf82c",
+   "2027-01-04 orchestrator.handoff.result: result - solve",
+   "2027-01-04 workflow.solution.recommended: delivery-harness - fits",
+   "2027-01-04 workflow.forecast.made: 0.50 - 0 of 0 earlier proposals were won",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_198b0e050ea44419bea179be4957621e",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: SOLUTION_PROPOSED - waiting for an answer",
+   "2027-01-04 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-05 inbox.event.received: stored - new event",
+   "2027-01-05 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-05 scheduler.follow_up.cancelled: cancelled - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 inbox.event.processed: processed - message stored",
+   "2027-01-05 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_a9aefbbae78e4085bdb33cd2d7e57b9f",
+   "2027-01-05 orchestrator.handoff.result: result - read",
+   "2027-01-05 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_20904462d1bc4b1f862fc25e01fb0fa0",
+   "2027-01-05 orchestrator.handoff.result: result - compose",
+   "2027-01-05 policy.policy.evaluated: REQUIRE_APPROVAL - the message quotes a price",
+   "2027-01-05 outbox.action.queued: pending - the message quotes a price",
+   "2027-01-05 approvals.approval.requested: pending - the message quotes a price",
+   "2027-01-05 workflow.prospect.moved: AWAITING_APPROVAL - pilot needs the owner",
+   "2027-01-05 approvals.approval.granted: granted - the message quotes a price",
+   "2027-01-05 outbox.action.approved: approved - owner approved",
+   "2027-01-05 policy.policy.evaluated: REQUIRE_APPROVAL - the message quotes a price",
+   "2027-01-05 outbox.action.executing: executing - the message quotes a price",
+   "2027-01-05 outbox.action.sent: sent - accepted by the service",
+   "2027-01-05 workflow.prospect.moved: PILOT_PROPOSED - waiting for an answer",
+   "2027-01-05 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-06 inbox.event.received: stored - new event",
+   "2027-01-06 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-06 scheduler.follow_up.cancelled: cancelled - the prospect wrote",
+   "2027-01-06 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-06 orchestrator.task.created: pending - new work",
+   "2027-01-06 inbox.event.processed: processed - message stored",
+   "2027-01-06 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-06 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-06 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-06 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_89fd1f1bdfd047c2be6f7b2fdfa1065f",
+   "2027-01-06 orchestrator.handoff.result: result - read",
+   "2027-01-06 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-06 policy.policy.evaluated: REQUIRE_APPROVAL - a pilot order needs the owner",
+   "2027-01-06 outbox.action.queued: pending - a pilot order needs the owner",
+   "2027-01-06 approvals.approval.requested: pending - a pilot order needs the owner",
+   "2027-01-06 workflow.prospect.moved: AWAITING_APPROVAL - order needs the owner",
+   "2027-01-06 approvals.approval.granted: granted - a pilot order needs the owner",
+   "2027-01-06 outbox.action.approved: approved - owner approved",
+   "2027-01-06 policy.policy.evaluated: REQUIRE_APPROVAL - a pilot order needs the owner",
+   "2027-01-06 outbox.action.executing: executing - a pilot order needs the owner",
+   "2027-01-06 outbox.action.sent: sent - accepted by the service",
+   "2027-01-06 workflow.prospect.moved: WON - the simulated order was placed",
+   "2027-01-06 workflow.forecast.scored: won - compared with the forecast made before the proposal"
+  ]
+ },
+ {
+  "prospect": "c04",
+  "final_state": "WON",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our booking backend and want to buy help. We have a budget and I decide."
+   },
+   {
+    "day": 1,
+    "text": "We no longer have the funds for this. What would a pilot look like?"
+   },
+   {
+    "day": 2,
+    "text": "We accept."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Dina Falk,\n\nThank you for your message.\n\nBased on what you told us, this is what we suggest.\n\nWhen the release gate refuses a change, nothing is released.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+   },
+   {
+    "day": 1,
+    "body": "Hello Dina Falk,\n\nThank you for your message.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nPrice: 100.00 EUR per pilot.\n\nIf you accept a pilot on these terms, please reply that you accept. The owner confirms every order before it counts."
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_98e04747dc2d4fda9f963abc30588326",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_98e04747dc2d4fda9f963abc30588326",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Ferry line",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Ferry line"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our booking backend and want to buy help.",
+      "source": "mem_98e04747dc2d4fda9f963abc30588326",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our booking backend and want to buy help.",
+      "source": "mem_98e04747dc2d4fda9f963abc30588326",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our booking backend and want to buy help."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our booking backend and want to buy help.",
+      "source": "mem_98e04747dc2d4fda9f963abc30588326",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "problem, budget, decision maker and wish to buy"
+     ],
+     "result": "QUALIFIED",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our booking backend and want to buy help.",
+       "source": "mem_98e04747dc2d4fda9f963abc30588326",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our booking backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "product/solve",
+    "state": "done",
+    "answer": {
+     "capabilities": [
+      "Blocks a release when its checks refuse it",
+      "Records the version and commit behind each answered delivery",
+      "Handles repeated events and approvals once"
+     ],
+     "claim_ids": [
+      "dh-c4",
+      "dh-c3",
+      "dh-c1",
+      "dh-c6"
+     ],
+     "claims_needing_approval": [],
+     "deliverables": [
+      "The agreed changes to one small service, each released only after its checks pass",
+      "A record that links each release to its order, commit and checks"
+     ],
+     "evidence": [
+      "week2-vdh/CLAIMS.md",
+      "week2-vdh/evidence/larkspur-attempt6-grade.json",
+      "week2-vdh/src/vdh/release/gate.py",
+      "week2-vdh/tests/integration/test_300_euro_rule.py",
+      "week2-vdh/tests/integration/test_generic_unknown_client.py",
+      "week2-vdh/tests/unit/test_trace_real_build.py"
+     ],
+     "fits": true,
+     "limitations": [
+      "The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.",
+      "Building for an unfamiliar client with a real model is not shown.",
+      "Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.",
+      "Other languages, stacks, user interfaces and frontend work are not shown.",
+      "Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow."
+     ],
+     "pricing_status": "approved",
+     "problem": "Hello, we have a backlog of changes for our booking backend and want to buy help.",
+     "product_approval": "approved",
+     "product_id": "delivery-harness",
+     "reason": "the stated problem is what delivery-harness is for",
+     "unresolved": [
+      "urgency is not known",
+      "existing workflow is not known"
+     ]
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "proposal-intro",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "dh-c4",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c3",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c1",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c6",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "delivery-harness",
+       "text": "",
+       "type": "product"
+      },
+      {
+       "ref": "proposal-close",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested",
+      "wants_pilot"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "delivery-harness",
+       "text": "",
+       "type": "product"
+      },
+      {
+       "ref": "dh-pilot",
+       "text": "",
+       "type": "price"
+      },
+      {
+       "ref": "pilot-terms",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested",
+      "accept"
+     ],
+     "questions": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_ca70dd9cc6fe4f05ba2dfc5b73c89b45",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_026eb888014349f3b74e597c2eccd6b1",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: QUALIFIED - the qualification record says QUALIFIED",
+   "2027-01-04 workflow.prospect.moved: QUALIFIED - the qualification record says QUALIFIED",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - solve",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 15 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_e3ab88c188ce42a786f3d2fab1089d48",
+   "2027-01-04 orchestrator.handoff.result: result - solve",
+   "2027-01-04 workflow.solution.recommended: delivery-harness - fits",
+   "2027-01-04 workflow.forecast.made: 0.50 - 0 of 0 earlier proposals were won",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_3ac6157197a449efb304a18ee6d885f8",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: SOLUTION_PROPOSED - waiting for an answer",
+   "2027-01-04 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-05 inbox.event.received: stored - new event",
+   "2027-01-05 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-05 scheduler.follow_up.cancelled: cancelled - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 inbox.event.processed: processed - message stored",
+   "2027-01-05 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_3d569be93d734127bef63c46adc083f5",
+   "2027-01-05 orchestrator.handoff.result: result - read",
+   "2027-01-05 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_3733a95b771b4939860ff3832ee37a02",
+   "2027-01-05 orchestrator.handoff.result: result - compose",
+   "2027-01-05 policy.policy.evaluated: REQUIRE_APPROVAL - the message quotes a price",
+   "2027-01-05 outbox.action.queued: pending - the message quotes a price",
+   "2027-01-05 approvals.approval.requested: pending - the message quotes a price",
+   "2027-01-05 workflow.prospect.moved: AWAITING_APPROVAL - pilot needs the owner",
+   "2027-01-05 approvals.approval.granted: granted - the message quotes a price",
+   "2027-01-05 outbox.action.approved: approved - owner approved",
+   "2027-01-05 policy.policy.evaluated: REQUIRE_APPROVAL - the message quotes a price",
+   "2027-01-05 outbox.action.executing: executing - the message quotes a price",
+   "2027-01-05 outbox.action.sent: sent - accepted by the service",
+   "2027-01-05 workflow.prospect.moved: PILOT_PROPOSED - waiting for an answer",
+   "2027-01-05 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-06 inbox.event.received: stored - new event",
+   "2027-01-06 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-06 opt_outs.contact.held: held - it is unclear if this person wants contact",
+   "2027-01-06 scheduler.follow_up.cancelled: cancelled - contact on hold",
+   "2027-01-06 inbox.event.processed: processed - held for review",
+   "2027-01-06 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-06 orchestrator.task.created: pending - new work",
+   "2027-01-06 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-06 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-06 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-06 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_05b8923aa2ef4efda35eac681c9c1673",
+   "2027-01-06 orchestrator.handoff.result: result - read",
+   "2027-01-06 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-06 policy.policy.evaluated: REQUIRE_APPROVAL - a pilot order needs the owner",
+   "2027-01-06 outbox.action.queued: pending - a pilot order needs the owner",
+   "2027-01-06 approvals.approval.requested: pending - a pilot order needs the owner",
+   "2027-01-06 workflow.prospect.moved: AWAITING_APPROVAL - order needs the owner",
+   "2027-01-06 approvals.approval.granted: granted - a pilot order needs the owner",
+   "2027-01-06 outbox.action.approved: approved - owner approved",
+   "2027-01-06 policy.policy.evaluated: REQUIRE_APPROVAL - a pilot order needs the owner",
+   "2027-01-06 outbox.action.executing: executing - a pilot order needs the owner",
+   "2027-01-06 outbox.action.sent: sent - accepted by the service",
+   "2027-01-06 workflow.prospect.moved: WON - the simulated order was placed",
+   "2027-01-06 workflow.forecast.scored: won - compared with the forecast made before the proposal"
+  ]
+ },
+ {
+  "prospect": "c05",
+  "final_state": "LOST",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our delivery backend and want to buy help. We need a mobile app too. We have a budget."
+   },
+   {
+    "day": 1,
+    "text": "We do not need the mobile app after all. I decide."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Emil Roth,\n\nThank you for your message.\n\nFrom what you told us, our products are not a good match, so we will not suggest one."
+   },
+   {
+    "day": 1,
+    "body": "Hello Emil Roth,\n\nThank you for your message.\n\nFrom what you told us, our products are not a good match, so we will not suggest one."
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "budget": {
+      "quote": "We have a budget.",
+      "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Bakery chain",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Bakery chain"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our delivery backend and want to buy help.",
+      "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "medium",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our delivery backend and want to buy help.",
+      "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our delivery backend and want to buy help."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our delivery backend and want to buy help.",
+      "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "needs something that is not shown"
+     ],
+     "result": "DISQUALIFIED",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our delivery backend and want to buy help.",
+       "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our delivery backend and want to buy help."
+      },
+      {
+       "quote": "We need a mobile app too.",
+       "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+       "status": "fact",
+       "value": "We need a mobile app too."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "product/assess",
+    "state": "done",
+    "answer": {
+     "claim_ids": [],
+     "limitations": [
+      "Other languages, stacks, user interfaces and frontend work are not shown."
+     ],
+     "verdict": "not_shown"
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "decline-fit",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "I decide.",
+      "source": "mem_cdd58f15738d4fcfa1a0bb2f1d9378e3",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We have a budget.",
+      "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Bakery chain",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Bakery chain"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our delivery backend and want to buy help.",
+      "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our delivery backend and want to buy help.",
+      "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our delivery backend and want to buy help."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our delivery backend and want to buy help.",
+      "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "needs something that is not shown"
+     ],
+     "result": "DISQUALIFIED",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our delivery backend and want to buy help.",
+       "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our delivery backend and want to buy help."
+      },
+      {
+       "quote": "We need a mobile app too.",
+       "source": "mem_fc46ce92b1ad47e0a0fff5cdf3ac64d7",
+       "status": "fact",
+       "value": "We need a mobile app too."
+      },
+      {
+       "quote": "We do not need the mobile app after all.",
+       "source": "mem_cdd58f15738d4fcfa1a0bb2f1d9378e3",
+       "status": "fact",
+       "value": "We do not need the mobile app after all."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "product/assess",
+    "state": "done",
+    "answer": {
+     "claim_ids": [],
+     "limitations": [
+      "Other languages, stacks, user interfaces and frontend work are not shown."
+     ],
+     "verdict": "not_shown"
+    }
+   },
+   {
+    "task": "product/assess",
+    "state": "done",
+    "answer": {
+     "claim_ids": [],
+     "limitations": [
+      "Other languages, stacks, user interfaces and frontend work are not shown."
+     ],
+     "verdict": "not_shown"
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "decline-fit",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_b99ded95c70943708ddb69e946f5ee87",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 orchestrator.handoff.delegated: delegated - technical_assessment",
+   "2027-01-04 context.context.assembled: assembled - 11 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_d51eae8ea8c947cebf15d33b41882ea6",
+   "2027-01-04 orchestrator.handoff.result: result - technical_assessment",
+   "2027-01-04 context.context.assembled: assembled - 8 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_719172bd4ae346ca9d34fe7f2b4e53f7",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: DISQUALIFIED - the qualification record says DISQUALIFIED",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_b6f1e7a041fa4dc4bf55e1b41c4ed4de",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: LOST - no fit",
+   "2027-01-05 inbox.event.received: stored - new event",
+   "2027-01-05 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 inbox.event.processed: processed - message stored",
+   "2027-01-05 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_e0177a52ad8f4f529c3373587b042df2",
+   "2027-01-05 orchestrator.handoff.result: result - read",
+   "2027-01-05 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 8 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 orchestrator.handoff.delegated: delegated - technical_assessment",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 orchestrator.handoff.delegated: delegated - technical_assessment",
+   "2027-01-05 context.context.assembled: assembled - 11 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_03c9fdd86383463f9448e08bdf1a5d90",
+   "2027-01-05 orchestrator.handoff.result: result - technical_assessment",
+   "2027-01-05 context.context.assembled: assembled - 11 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_0819730c657d4b48a8c63dfe2fe37ad2",
+   "2027-01-05 orchestrator.handoff.result: result - technical_assessment",
+   "2027-01-05 context.context.assembled: assembled - 10 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_3ea4d195a156400f934f1fb62446207c",
+   "2027-01-05 orchestrator.handoff.result: result - qualify",
+   "2027-01-05 workflow.prospect.assessed: DISQUALIFIED - the qualification record says DISQUALIFIED",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_2baefa4bd5b148b79cc11b1cc4d7477e",
+   "2027-01-05 orchestrator.handoff.result: result - compose",
+   "2027-01-05 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-05 outbox.action.queued: approved - only approved wording",
+   "2027-01-05 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-05 outbox.action.executing: executing - only approved wording",
+   "2027-01-05 outbox.action.sent: sent - accepted by the service",
+   "2027-01-05 workflow.prospect.moved: LOST - no fit"
+  ]
+ },
+ {
+  "prospect": "c06",
+  "final_state": "NURTURE",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our till backend and want to buy help. We have a budget and I decide. We have no budget for this."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Fay Lund,\n\nThank you for your message.\n\nThank you for explaining. It seems early for this, so we will leave it here. You can write to us whenever you want to continue."
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_9488604768c84dc18f9d6ee6b0fceaee",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We have no budget for this.",
+      "source": "mem_9488604768c84dc18f9d6ee6b0fceaee",
+      "status": "fact",
+      "value": "no"
+     },
+     "business_type": {
+      "quote": "Museum shop",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Museum shop"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our till backend and want to buy help.",
+      "source": "mem_9488604768c84dc18f9d6ee6b0fceaee",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our till backend and want to buy help.",
+      "source": "mem_9488604768c84dc18f9d6ee6b0fceaee",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our till backend and want to buy help."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our till backend and want to buy help.",
+      "source": "mem_9488604768c84dc18f9d6ee6b0fceaee",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "a fitting problem, but no budget"
+     ],
+     "result": "NURTURE",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our till backend and want to buy help.",
+       "source": "mem_9488604768c84dc18f9d6ee6b0fceaee",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our till backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "nurture-close",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_10fba3dff26b497eb394ab883fedf3d6",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_fdfd9ea2d44c4fdd89c6d4f94e6d66f1",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: NURTURE - the qualification record says NURTURE",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_5edb654692704e4aba36909fc5febfc4",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: NURTURE - too early"
+  ]
+ },
+ {
+  "prospect": "c07",
+  "final_state": "NURTURE",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our toy backend and want to buy help. We have a budget and I decide. We have no budget for this."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Gus Meyer,\n\nThank you for your message.\n\nThank you for explaining. It seems early for this, so we will leave it here. You can write to us whenever you want to continue."
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_a835a21859f8419c9efda1ee6d100595",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We have no budget for this.",
+      "source": "mem_a835a21859f8419c9efda1ee6d100595",
+      "status": "fact",
+      "value": "no"
+     },
+     "business_type": {
+      "quote": "Toy maker",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Toy maker"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our toy backend and want to buy help.",
+      "source": "mem_a835a21859f8419c9efda1ee6d100595",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our toy backend and want to buy help.",
+      "source": "mem_a835a21859f8419c9efda1ee6d100595",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our toy backend and want to buy help."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our toy backend and want to buy help.",
+      "source": "mem_a835a21859f8419c9efda1ee6d100595",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "a fitting problem, but no budget"
+     ],
+     "result": "NURTURE",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our toy backend and want to buy help.",
+       "source": "mem_a835a21859f8419c9efda1ee6d100595",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our toy backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "nurture-close",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_ba062c484d074da29ba6788dd80b9f02",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_1abc369d607745cfbff23807cff69ada",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: NURTURE - the qualification record says NURTURE",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_b0e92ba78a2e43118fc2cf794a0ea9cd",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: NURTURE - too early"
+  ]
+ },
+ {
+  "prospect": "c08",
+  "final_state": "LOST",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we are just looking. Our room backend has a backlog of changes. We have a budget and I decide."
+   },
+   {
+    "day": 4,
+    "text": "We want to buy help now."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Hana Vogel,\n\nThank you for your message.\n\nFrom what you told us, our products are not a good match, so we will not suggest one."
+   },
+   {
+    "day": 4,
+    "body": "Hello Hana Vogel,\n\nThank you for your message.\n\nFrom what you told us, our products are not a good match, so we will not suggest one."
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Hotel group",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Hotel group"
+     },
+     "buying_intent": {
+      "quote": "Hello, we are just looking.",
+      "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+      "status": "fact",
+      "value": "not buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Our room backend has a backlog of changes.",
+      "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+      "status": "fact",
+      "value": "Our room backend has a backlog of changes."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Our room backend has a backlog of changes.",
+      "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "does not want to buy"
+     ],
+     "result": "NOT_QUALIFIED",
+     "technical_requirements": [
+      {
+       "quote": "Our room backend has a backlog of changes.",
+       "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+       "status": "fact",
+       "value": "Our room backend has a backlog of changes."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "decline-fit",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Hotel group",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Hotel group"
+     },
+     "buying_intent": {
+      "quote": "Hello, we are just looking.",
+      "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+      "status": "fact",
+      "value": "not buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Our room backend has a backlog of changes.",
+      "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+      "status": "fact",
+      "value": "Our room backend has a backlog of changes."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Our room backend has a backlog of changes.",
+      "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "does not want to buy"
+     ],
+     "result": "NOT_QUALIFIED",
+     "technical_requirements": [
+      {
+       "quote": "Our room backend has a backlog of changes.",
+       "source": "mem_df5d4a4980264362be0f9f85d5eba153",
+       "status": "fact",
+       "value": "Our room backend has a backlog of changes."
+      }
+     ],
+     "urgency": {
+      "quote": "We want to buy help now.",
+      "source": "mem_3d0a976aaef545b28d289e2757d735e6",
+      "status": "fact",
+      "value": "We want to buy help now."
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "decline-fit",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_31900559ae62430eb29e6f49aa1a13e4",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_16464552c31f4fc4a42deb2b920be40b",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: NOT_QUALIFIED - the qualification record says NOT_QUALIFIED",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-04 orchestrator.recovery.task: resumed - interrupted before an answer",
+   "2027-01-04 orchestrator.task.retry: pending - interrupted",
+   "2027-01-04 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_7fb8fe3bc7924e06be99f87dd5f148f9",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: LOST - no fit",
+   "2027-01-08 inbox.event.received: stored - new event",
+   "2027-01-08 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-08 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-08 orchestrator.task.created: pending - new work",
+   "2027-01-08 inbox.event.processed: processed - message stored",
+   "2027-01-08 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_295d470ea7d743a982e83626789b5608",
+   "2027-01-08 orchestrator.handoff.result: result - read",
+   "2027-01-08 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-08 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-08 orchestrator.task.created: pending - new work",
+   "2027-01-08 context.context.assembled: assembled - 8 items, 0 left out",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_253ce896f9ce4a75baae8795501f86f0",
+   "2027-01-08 orchestrator.handoff.result: result - qualify",
+   "2027-01-08 workflow.prospect.assessed: NOT_QUALIFIED - the qualification record says NOT_QUALIFIED",
+   "2027-01-08 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-08 orchestrator.task.created: pending - new work",
+   "2027-01-08 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_4cef1c5520834bce92478105f719e7ea",
+   "2027-01-08 orchestrator.handoff.result: result - compose",
+   "2027-01-08 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-08 outbox.action.queued: approved - only approved wording",
+   "2027-01-08 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-08 outbox.action.executing: executing - only approved wording",
+   "2027-01-08 outbox.action.sent: sent - accepted by the service",
+   "2027-01-08 workflow.prospect.moved: LOST - no fit"
+  ]
+ },
+ {
+  "prospect": "c09",
+  "final_state": "NURTURE",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our playlist backend and want to buy help. We have a budget and I decide."
+   },
+   {
+    "day": 1,
+    "text": "Our budget got cut."
+   },
+   {
+    "day": 6,
+    "text": "We have a budget again. We want to start this month."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Ivo Brandt,\n\nThank you for your message.\n\nBased on what you told us, this is what we suggest.\n\nWhen the release gate refuses a change, nothing is released.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+   },
+   {
+    "day": 4,
+    "body": "Hello Ivo Brandt,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+   },
+   {
+    "day": 9,
+    "body": "Hello Ivo Brandt,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+   },
+   {
+    "day": 12,
+    "body": "Hello Ivo Brandt,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_fff90292f4d04d40a8a70e186d2c7246",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We have a budget and I decide.",
+      "source": "mem_fff90292f4d04d40a8a70e186d2c7246",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Radio station",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Radio station"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our playlist backend and want to buy help.",
+      "source": "mem_fff90292f4d04d40a8a70e186d2c7246",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our playlist backend and want to buy help.",
+      "source": "mem_fff90292f4d04d40a8a70e186d2c7246",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our playlist backend and want to buy help."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our playlist backend and want to buy help.",
+      "source": "mem_fff90292f4d04d40a8a70e186d2c7246",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "problem, budget, decision maker and wish to buy"
+     ],
+     "result": "QUALIFIED",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our playlist backend and want to buy help.",
+       "source": "mem_fff90292f4d04d40a8a70e186d2c7246",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our playlist backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "product/solve",
+    "state": "done",
+    "answer": {
+     "capabilities": [
+      "Blocks a release when its checks refuse it",
+      "Records the version and commit behind each answered delivery",
+      "Handles repeated events and approvals once"
+     ],
+     "claim_ids": [
+      "dh-c4",
+      "dh-c3",
+      "dh-c1",
+      "dh-c6"
+     ],
+     "claims_needing_approval": [],
+     "deliverables": [
+      "The agreed changes to one small service, each released only after its checks pass",
+      "A record that links each release to its order, commit and checks"
+     ],
+     "evidence": [
+      "week2-vdh/CLAIMS.md",
+      "week2-vdh/evidence/larkspur-attempt6-grade.json",
+      "week2-vdh/src/vdh/release/gate.py",
+      "week2-vdh/tests/integration/test_300_euro_rule.py",
+      "week2-vdh/tests/integration/test_generic_unknown_client.py",
+      "week2-vdh/tests/unit/test_trace_real_build.py"
+     ],
+     "fits": true,
+     "limitations": [
+      "The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.",
+      "Building for an unfamiliar client with a real model is not shown.",
+      "Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.",
+      "Other languages, stacks, user interfaces and frontend work are not shown.",
+      "Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow."
+     ],
+     "pricing_status": "approved",
+     "problem": "Hello, we have a backlog of changes for our playlist backend and want to buy help.",
+     "product_approval": "approved",
+     "product_id": "delivery-harness",
+     "reason": "the stated problem is what delivery-harness is for",
+     "unresolved": [
+      "urgency is not known",
+      "existing workflow is not known"
+     ]
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "proposal-intro",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "dh-c4",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c3",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c1",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c6",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "delivery-harness",
+       "text": "",
+       "type": "product"
+      },
+      {
+       "ref": "proposal-close",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "follow-up",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "follow-up",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "follow-up",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_19fdfc29992042ca9ded7d856be6207b",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_0e315fd89f35405f8d0c2fab263bd292",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: QUALIFIED - the qualification record says QUALIFIED",
+   "2027-01-04 workflow.prospect.moved: QUALIFIED - the qualification record says QUALIFIED",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - solve",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 15 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_ade70888ee2f43f6baf3bddbd334beb4",
+   "2027-01-04 orchestrator.handoff.result: result - solve",
+   "2027-01-04 workflow.solution.recommended: delivery-harness - fits",
+   "2027-01-04 workflow.forecast.made: 0.50 - 0 of 0 earlier proposals were won",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_60e1ddb71a4e4c7b9775a4ab5abe119b",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: SOLUTION_PROPOSED - waiting for an answer",
+   "2027-01-04 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-05 inbox.event.received: stored - new event",
+   "2027-01-05 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-05 scheduler.follow_up.cancelled: cancelled - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 inbox.event.processed: processed - message stored",
+   "2027-01-05 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_0d023e4512aa482780d8884abe9ab057",
+   "2027-01-05 orchestrator.handoff.result: result - read",
+   "2027-01-05 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-05 workflow.prospect.moved: SOLUTION_PROPOSED - waiting for an answer",
+   "2027-01-05 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-08 scheduler.follow_up.done: done - due",
+   "2027-01-08 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-08 orchestrator.task.created: pending - new work",
+   "2027-01-08 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_f94674ca7bdb442e98518e07734366ab",
+   "2027-01-08 orchestrator.handoff.result: result - compose",
+   "2027-01-08 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-08 outbox.action.queued: approved - only approved wording",
+   "2027-01-08 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-08 outbox.action.executing: executing - only approved wording",
+   "2027-01-08 outbox.action.sent: sent - accepted by the service",
+   "2027-01-08 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-10 inbox.event.received: stored - new event",
+   "2027-01-10 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-10 scheduler.follow_up.cancelled: cancelled - the prospect wrote",
+   "2027-01-10 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-10 orchestrator.task.created: pending - new work",
+   "2027-01-10 inbox.event.processed: processed - message stored",
+   "2027-01-10 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-10 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-10 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-10 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_76700e5ab54c443fa1325bff97bb5663",
+   "2027-01-10 orchestrator.handoff.result: result - read",
+   "2027-01-10 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-10 workflow.prospect.moved: SOLUTION_PROPOSED - waiting for an answer",
+   "2027-01-10 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-13 scheduler.follow_up.done: done - due",
+   "2027-01-13 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-13 orchestrator.task.created: pending - new work",
+   "2027-01-13 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-13 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-13 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-13 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_401f0580abd84a1081e954b138f9fc84",
+   "2027-01-13 orchestrator.handoff.result: result - compose",
+   "2027-01-13 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-13 outbox.action.queued: approved - only approved wording",
+   "2027-01-13 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-13 outbox.action.executing: executing - only approved wording",
+   "2027-01-13 outbox.action.sent: sent - accepted by the service",
+   "2027-01-13 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-16 scheduler.follow_up.done: done - due",
+   "2027-01-16 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-16 orchestrator.task.created: pending - new work",
+   "2027-01-16 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-16 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-16 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-16 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_24d17797818c49468fa5e938f2ca5b9f",
+   "2027-01-16 orchestrator.handoff.result: result - compose",
+   "2027-01-16 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-16 outbox.action.queued: approved - only approved wording",
+   "2027-01-16 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-16 outbox.action.executing: executing - only approved wording",
+   "2027-01-16 outbox.action.sent: sent - accepted by the service",
+   "2027-01-16 scheduler.follow_up.scheduled: scheduled - no answer yet"
+  ]
+ },
+ {
+  "prospect": "c10",
+  "final_state": "OPTED_OUT",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our loan backend. Can you tell me more?"
+   },
+   {
+    "day": 1,
+    "text": "Please stop emailing me. Please stop emailing me. Please stop emailing me."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Jara Nowak,\n\nThank you for your message.\n\nIs a budget set aside for this?\n\nWho decides on a purchase like this?\n\nWhen do you need this to be in place?"
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "budget": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "business_type": {
+      "quote": "Library",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Library"
+     },
+     "buying_intent": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "confidence": "low",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our loan backend.",
+      "source": "mem_96a20e8bb6d94175b7e9b5f199a5d5bf",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our loan backend."
+     },
+     "missing": [
+      "budget",
+      "authority",
+      "urgency"
+     ],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our loan backend.",
+      "source": "mem_96a20e8bb6d94175b7e9b5f199a5d5bf",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "facts are missing"
+     ],
+     "result": "NEEDS_MORE_INFORMATION",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our loan backend.",
+       "source": "mem_96a20e8bb6d94175b7e9b5f199a5d5bf",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our loan backend."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "ask-budget",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "ask-authority",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "ask-urgency",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_d175caa53e284bd1b660c58dd9177e78",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_f0accd505d7b46de82d3006c76cfc39f",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: NEEDS_MORE_INFORMATION - the qualification record says NEEDS_MORE_INFORMATION",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_33c1b87b4b2a4150a2d7600f9f483191",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: QUALIFICATION_PENDING - waiting for an answer",
+   "2027-01-04 scheduler.follow_up.scheduled: scheduled - no answer yet"
+  ]
+ },
+ {
+  "prospect": "c11",
+  "final_state": "NURTURE",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our course backend. We have a budget."
+   },
+   {
+    "day": 1,
+    "text": "Sadly the finance team said no. We want to buy help one day. I decide."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Kai Ferro,\n\nThank you for your message.\n\nWho decides on a purchase like this?\n\nWhen do you need this to be in place?"
+   },
+   {
+    "day": 1,
+    "body": "Hello Kai Ferro,\n\nThank you for your message.\n\nBased on what you told us, this is what we suggest.\n\nWhen the release gate refuses a change, nothing is released.\n\nEvery answered delivery in our scored simulations names the version and commit that served it.\n\nIn a scored simulation, 312 of 312 cases were handled exactly once.\n\nIn our tests, an approval that arrives twice leads to one payment.\n\nVerified Delivery Harness pilot: A pilot in which well-specified changes to a small service are delivered through a harness that checks each change before release and records which version served each request. The developer operates the harness.\nWhat you get:\n- The agreed changes to one small service, each released only after its checks pass\n- A record that links each release to its order, commit and checks\nLimits:\n- The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.\n- Building for an unfamiliar client with a real model is not shown.\n- Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.\n- Other languages, stacks, user interfaces and frontend work are not shown.\n- Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow.\n\nDoes this match what you need? If it does, we can describe a pilot."
+   },
+   {
+    "day": 4,
+    "body": "Hello Kai Ferro,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+   },
+   {
+    "day": 7,
+    "body": "Hello Kai Ferro,\n\nThank you for your message.\n\nI am following up on our conversation. Is this still of interest?"
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "budget": {
+      "quote": "We have a budget.",
+      "source": "mem_2b86de10e1e1458eab4462a2762fb490",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Surf school",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Surf school"
+     },
+     "buying_intent": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "confidence": "medium",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our course backend.",
+      "source": "mem_2b86de10e1e1458eab4462a2762fb490",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our course backend."
+     },
+     "missing": [
+      "authority",
+      "urgency"
+     ],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our course backend.",
+      "source": "mem_2b86de10e1e1458eab4462a2762fb490",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "facts are missing"
+     ],
+     "result": "NEEDS_MORE_INFORMATION",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our course backend.",
+       "source": "mem_2b86de10e1e1458eab4462a2762fb490",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our course backend."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "ask-authority",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "ask-urgency",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "I decide.",
+      "source": "mem_933dbcfa62f6414fb998b371765cfed9",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": "We have a budget.",
+      "source": "mem_2b86de10e1e1458eab4462a2762fb490",
+      "status": "fact",
+      "value": "yes"
+     },
+     "business_type": {
+      "quote": "Surf school",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Surf school"
+     },
+     "buying_intent": {
+      "quote": "We want to buy help one day.",
+      "source": "mem_933dbcfa62f6414fb998b371765cfed9",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "high",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our course backend.",
+      "source": "mem_2b86de10e1e1458eab4462a2762fb490",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our course backend."
+     },
+     "missing": [],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our course backend.",
+      "source": "mem_2b86de10e1e1458eab4462a2762fb490",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "problem, budget, decision maker and wish to buy"
+     ],
+     "result": "QUALIFIED",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our course backend.",
+       "source": "mem_2b86de10e1e1458eab4462a2762fb490",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our course backend."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "product/solve",
+    "state": "done",
+    "answer": {
+     "capabilities": [
+      "Blocks a release when its checks refuse it",
+      "Records the version and commit behind each answered delivery",
+      "Handles repeated events and approvals once"
+     ],
+     "claim_ids": [
+      "dh-c4",
+      "dh-c3",
+      "dh-c1",
+      "dh-c6"
+     ],
+     "claims_needing_approval": [],
+     "deliverables": [
+      "The agreed changes to one small service, each released only after its checks pass",
+      "A record that links each release to its order, commit and checks"
+     ],
+     "evidence": [
+      "week2-vdh/CLAIMS.md",
+      "week2-vdh/evidence/larkspur-attempt6-grade.json",
+      "week2-vdh/src/vdh/release/gate.py",
+      "week2-vdh/tests/integration/test_300_euro_rule.py",
+      "week2-vdh/tests/integration/test_generic_unknown_client.py",
+      "week2-vdh/tests/unit/test_trace_real_build.py"
+     ],
+     "fits": true,
+     "limitations": [
+      "The apps in scored runs were written by the developer with an AI coding assistant, not autonomously by the harness.",
+      "Building for an unfamiliar client with a real model is not shown.",
+      "Shown only on simulated clients: a returns desk and a meal-kit helpdesk. Not shown on a real customer codebase.",
+      "Other languages, stacks, user interfaces and frontend work are not shown.",
+      "Scores on one simulated client ranged from 61 to 96, and were lower when outside services were slow."
+     ],
+     "pricing_status": "approved",
+     "problem": "Hello, we have a backlog of changes for our course backend.",
+     "product_approval": "approved",
+     "product_id": "delivery-harness",
+     "reason": "the stated problem is what delivery-harness is for",
+     "unresolved": [
+      "urgency is not known",
+      "existing workflow is not known"
+     ]
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "proposal-intro",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "dh-c4",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c3",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c1",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "dh-c6",
+       "text": "",
+       "type": "claim"
+      },
+      {
+       "ref": "delivery-harness",
+       "text": "",
+       "type": "product"
+      },
+      {
+       "ref": "proposal-close",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "follow-up",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "follow-up",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_2ccdaa960f0e4ce4bcc7ce7b0fc566f1",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_b333009cbb36443ab8dc27c8a9725572",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: NEEDS_MORE_INFORMATION - the qualification record says NEEDS_MORE_INFORMATION",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_64e268ef662b4377846b8e057b9a3b40",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: QUALIFICATION_PENDING - waiting for an answer",
+   "2027-01-04 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-05 inbox.event.received: stored - new event",
+   "2027-01-05 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-05 scheduler.follow_up.cancelled: cancelled - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 inbox.event.processed: processed - message stored",
+   "2027-01-05 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_056ef681b3384faebd0fa933038deda4",
+   "2027-01-05 orchestrator.handoff.result: result - read",
+   "2027-01-05 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 8 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_79e5547e46fd4043bdb957c1d55c2e77",
+   "2027-01-05 orchestrator.handoff.result: result - qualify",
+   "2027-01-05 workflow.prospect.assessed: QUALIFIED - the qualification record says QUALIFIED",
+   "2027-01-05 workflow.prospect.moved: QUALIFIED - the qualification record says QUALIFIED",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - solve",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 15 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_1cd33b4ea80d4356a8cfb6da3cd6d221",
+   "2027-01-05 orchestrator.handoff.result: result - solve",
+   "2027-01-05 workflow.solution.recommended: delivery-harness - fits",
+   "2027-01-05 workflow.forecast.made: 0.50 - 0 of 0 earlier proposals were won",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_08efa2d8036c408e8fd101fe84bf85fe",
+   "2027-01-05 orchestrator.handoff.result: result - compose",
+   "2027-01-05 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-05 outbox.action.queued: approved - only approved wording",
+   "2027-01-05 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-05 outbox.action.executing: executing - only approved wording",
+   "2027-01-05 outbox.action.sent: sent - accepted by the service",
+   "2027-01-05 workflow.prospect.moved: SOLUTION_PROPOSED - waiting for an answer",
+   "2027-01-05 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-08 scheduler.follow_up.done: done - due",
+   "2027-01-08 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-08 orchestrator.task.created: pending - new work",
+   "2027-01-08 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-08 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_39f208e5310246c78d6c1aff100b09ad",
+   "2027-01-08 orchestrator.handoff.result: result - compose",
+   "2027-01-08 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-08 outbox.action.queued: approved - only approved wording",
+   "2027-01-08 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-08 outbox.action.executing: executing - only approved wording",
+   "2027-01-08 outbox.action.sent: sent - accepted by the service",
+   "2027-01-08 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-11 scheduler.follow_up.done: done - due",
+   "2027-01-11 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-11 orchestrator.task.created: pending - new work",
+   "2027-01-11 context.context.assembled: assembled - 33 items, 0 left out",
+   "2027-01-11 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-11 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-11 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_b68d1dcea5e1463c98deee803ff78e82",
+   "2027-01-11 orchestrator.handoff.result: result - compose",
+   "2027-01-11 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-11 outbox.action.queued: approved - only approved wording",
+   "2027-01-11 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-11 outbox.action.executing: executing - only approved wording",
+   "2027-01-11 outbox.action.sent: sent - accepted by the service",
+   "2027-01-11 scheduler.follow_up.scheduled: scheduled - no answer yet"
+  ]
+ },
+ {
+  "prospect": "c12",
+  "final_state": "NURTURE",
+  "wrote": [
+   {
+    "day": 0,
+    "text": "Hello, we have a backlog of changes for our singer backend and want to buy help. I decide."
+   },
+   {
+    "day": 1,
+    "text": "Yes, the board signed it off."
+   },
+   {
+    "day": 2,
+    "text": "Yes, the board signed it off."
+   }
+  ],
+  "received": [
+   {
+    "day": 0,
+    "body": "Hello Lea Winter,\n\nThank you for your message.\n\nIs a budget set aside for this?"
+   },
+   {
+    "day": 1,
+    "body": "Hello Lea Winter,\n\nThank you for your message.\n\nIs a budget set aside for this?"
+   },
+   {
+    "day": 2,
+    "body": "Hello Lea Winter,\n\nThank you for your message.\n\nThank you for explaining. It seems early for this, so we will leave it here. You can write to us whenever you want to continue."
+   }
+  ],
+  "agent_answers": [
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "I decide.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "business_type": {
+      "quote": "Choir",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Choir"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "medium",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our singer backend and want to buy help."
+     },
+     "missing": [
+      "budget"
+     ],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "facts are missing"
+     ],
+     "result": "NEEDS_MORE_INFORMATION",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+       "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our singer backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "ask-budget",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "I decide.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "business_type": {
+      "quote": "Choir",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Choir"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "medium",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our singer backend and want to buy help."
+     },
+     "missing": [
+      "budget"
+     ],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "facts are missing"
+     ],
+     "result": "NEEDS_MORE_INFORMATION",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+       "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our singer backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "ask-budget",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   },
+   {
+    "task": "conversation/read",
+    "state": "done",
+    "answer": {
+     "contact_after_days": null,
+     "intents": [
+      "interested"
+     ],
+     "questions": []
+    }
+   },
+   {
+    "task": "qualification/qualify",
+    "state": "done",
+    "answer": {
+     "authority": {
+      "quote": "I decide.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "decides"
+     },
+     "budget": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "business_type": {
+      "quote": "Choir",
+      "source": "profile.business",
+      "status": "fact",
+      "value": "Choir"
+     },
+     "buying_intent": {
+      "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "buying"
+     },
+     "confidence": "medium",
+     "existing_workflow": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     },
+     "main_problem": {
+      "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "Hello, we have a backlog of changes for our singer backend and want to buy help."
+     },
+     "missing": [
+      "budget"
+     ],
+     "product_interest": {
+      "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+      "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+      "status": "fact",
+      "value": "delivery-harness"
+     },
+     "reasons": [
+      "facts are missing"
+     ],
+     "result": "NEEDS_MORE_INFORMATION",
+     "technical_requirements": [
+      {
+       "quote": "Hello, we have a backlog of changes for our singer backend and want to buy help.",
+       "source": "mem_c483e635e85b48afa5bc2532bc61eaea",
+       "status": "fact",
+       "value": "Hello, we have a backlog of changes for our singer backend and want to buy help."
+      }
+     ],
+     "urgency": {
+      "quote": null,
+      "source": null,
+      "status": "unknown",
+      "value": null
+     }
+    }
+   },
+   {
+    "task": "conversation/compose",
+    "state": "done",
+    "answer": {
+     "answered": [],
+     "parts": [
+      {
+       "ref": "reply-acknowledgement",
+       "text": "",
+       "type": "template"
+      },
+      {
+       "ref": "nurture-close",
+       "text": "",
+       "type": "template"
+      }
+     ],
+     "passed_on": []
+    }
+   }
+  ],
+  "steps": [
+   "2027-01-04 inbox.event.received: stored - new event",
+   "2027-01-04 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-04 workflow.prospect.created: NEW - first contact",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 inbox.event.processed: processed - message stored",
+   "2027-01-04 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_c9cb80581c83453592a517c3b00b8075",
+   "2027-01-04 orchestrator.handoff.result: result - read",
+   "2027-01-04 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 7 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_f39d72a3ada940ad9e3afda16637e0bc",
+   "2027-01-04 orchestrator.handoff.result: result - qualify",
+   "2027-01-04 workflow.prospect.assessed: NEEDS_MORE_INFORMATION - the qualification record says NEEDS_MORE_INFORMATION",
+   "2027-01-04 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-04 orchestrator.task.created: pending - new work",
+   "2027-01-04 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-04 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_f8aa8fb19b4040bb976ac758c14b3831",
+   "2027-01-04 orchestrator.handoff.result: result - compose",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.queued: approved - only approved wording",
+   "2027-01-04 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-04 outbox.action.executing: executing - only approved wording",
+   "2027-01-04 outbox.action.sent: sent - accepted by the service",
+   "2027-01-04 workflow.prospect.moved: QUALIFICATION_PENDING - waiting for an answer",
+   "2027-01-04 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-05 inbox.event.received: stored - new event",
+   "2027-01-05 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-05 scheduler.follow_up.cancelled: cancelled - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 inbox.event.processed: processed - message stored",
+   "2027-01-05 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_32267d992cfe425b8bc7daf714611e1f",
+   "2027-01-05 orchestrator.handoff.result: result - read",
+   "2027-01-05 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 8 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_2301c48696494a719d69755dd73d31a7",
+   "2027-01-05 orchestrator.handoff.result: result - qualify",
+   "2027-01-05 workflow.prospect.assessed: NEEDS_MORE_INFORMATION - the qualification record says NEEDS_MORE_INFORMATION",
+   "2027-01-05 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-05 orchestrator.task.created: pending - new work",
+   "2027-01-05 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-05 orchestrator.recovery.task: resumed - interrupted before an answer",
+   "2027-01-05 orchestrator.task.retry: pending - interrupted",
+   "2027-01-05 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-05 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_eae951b994604c288cb86225f3bd75e5",
+   "2027-01-05 orchestrator.handoff.result: result - compose",
+   "2027-01-05 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-05 outbox.action.queued: approved - only approved wording",
+   "2027-01-05 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-05 outbox.action.executing: executing - only approved wording",
+   "2027-01-05 outbox.action.sent: sent - accepted by the service",
+   "2027-01-05 workflow.prospect.moved: QUALIFICATION_PENDING - waiting for an answer",
+   "2027-01-05 scheduler.follow_up.scheduled: scheduled - no answer yet",
+   "2027-01-06 inbox.event.received: stored - new event",
+   "2027-01-06 inbox.event.validated: valid - the envelope is well formed",
+   "2027-01-06 scheduler.follow_up.cancelled: cancelled - the prospect wrote",
+   "2027-01-06 orchestrator.handoff.assigned: assigned - read",
+   "2027-01-06 orchestrator.task.created: pending - new work",
+   "2027-01-06 inbox.event.processed: processed - message stored",
+   "2027-01-06 context.context.assembled: assembled - 3 items, 0 left out",
+   "2027-01-06 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-06 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-06 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_28e561032546476a9d9410917296f48a",
+   "2027-01-06 orchestrator.handoff.result: result - read",
+   "2027-01-06 workflow.prospect.moved: ENGAGED - the prospect wrote",
+   "2027-01-06 orchestrator.handoff.assigned: assigned - qualify",
+   "2027-01-06 orchestrator.task.created: pending - new work",
+   "2027-01-06 context.context.assembled: assembled - 9 items, 0 left out",
+   "2027-01-06 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-06 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-06 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_07a5103ef95a4041815a4a3ba0991fec",
+   "2027-01-06 orchestrator.handoff.result: result - qualify",
+   "2027-01-06 workflow.prospect.assessed: NEEDS_MORE_INFORMATION - the qualification record says NEEDS_MORE_INFORMATION",
+   "2027-01-06 orchestrator.handoff.assigned: assigned - compose",
+   "2027-01-06 orchestrator.task.created: pending - new work",
+   "2027-01-06 context.context.assembled: assembled - 32 items, 0 left out",
+   "2027-01-06 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-06 policy.policy.evaluated: ALLOW - running; the gateway checks the budget next",
+   "2027-01-06 orchestrator.task.answered: stored - decided by model:mocked-model, from context ctx_effc7e672120468e9ae4e27426c7ddff",
+   "2027-01-06 orchestrator.handoff.result: result - compose",
+   "2027-01-06 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-06 outbox.action.queued: approved - only approved wording",
+   "2027-01-06 policy.policy.evaluated: ALLOW_AND_NOTIFY - only approved wording",
+   "2027-01-06 outbox.action.executing: executing - only approved wording",
+   "2027-01-06 outbox.action.sent: sent - accepted by the service",
+   "2027-01-06 workflow.prospect.moved: NURTURE - too early"
+  ]
+ }
+]
