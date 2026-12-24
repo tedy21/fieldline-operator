@@ -50,11 +50,27 @@ def test_only_the_persistence_package_issues_sql(repo_root: Path) -> None:
     assert offenders == []
 
 
-def test_the_core_has_no_network_client(repo_root: Path) -> None:
-    banned = {"socket", "http", "urllib", "httpx", "requests", "smtplib", "aiohttp"}
+def test_only_the_sim_hours_adapter_and_the_wire_can_reach_a_network(repo_root: Path) -> None:
+    """The factory client calls through `wire.py` too, so there is one place to look at."""
+    banned = {"socket", "http", "urllib", "httpx", "requests", "smtplib", "aiohttp", "uvicorn"}
+    src = repo_root / "src" / PACKAGE
     offenders = [
         (path.name, module)
-        for path, module in _imports(repo_root / "src" / PACKAGE)
+        for path, module in _imports(src)
         if module.split(".")[0] in banned
+        and not path.is_relative_to(src / "adapters" / "simhours")
+        and path != src / "adapters" / "wire.py"
     ]
-    assert offenders == [], "P1 has no code that can reach a network"
+    assert offenders == []
+
+
+def test_only_two_modules_know_langgraph(repo_root: Path) -> None:
+    """The graph calls our code, and our code does not depend on the graph. So agents, policy,
+    context and the outbox work and can be tested without it."""
+    src = repo_root / "src" / PACKAGE
+    users = {
+        str(path.relative_to(src))
+        for path, module in _imports(src)
+        if module.split(".")[0] in {"langgraph", "langchain_core", "langsmith"}
+    }
+    assert users == {"executor/flow.py", "persistence/checkpoints.py"}

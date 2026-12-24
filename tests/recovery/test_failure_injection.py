@@ -9,12 +9,13 @@ import pytest
 
 from fieldline_operator.adapters.cli import main
 from fieldline_operator.adapters.sandbox.mail import SandboxMail
-from fieldline_operator.adapters.simhours.endpoint import OperatorEndpoint
+from fieldline_operator.adapters.simhours.endpoint import CallRefusedError, OperatorEndpoint
 from fieldline_operator.messaging import outbox as outbox_module
 from fieldline_operator.messaging.inbox import IncomingEvent
 from fieldline_operator.persistence import db as db_module
 from fieldline_operator.policy.approvals import ApprovalError
 from fieldline_operator.policy.model import ActionKind, OutboundRequest, Part
+from simhours import event_args, start_args, stop_args
 
 pytestmark = pytest.mark.recovery
 
@@ -64,18 +65,15 @@ def test_a_database_failure_after_the_send_does_not_send_again(h, monkeypatch) -
 def test_a_locked_database_refuses_the_event_and_a_redelivery_works(h, monkeypatch) -> None:
     monkeypatch.setattr(db_module, "BUSY_TIMEOUT_MS", 50)
     endpoint = OperatorEndpoint(h.op)
-    event = {
-        "event_id": "evt-1",
-        "type": "message.received",
-        "payload": {"from_address": "ana@acme.sim.test", "text": "unsubscribe"},
-    }
-    call = {"session_id": "run-1", "event": event}
+    endpoint.call("start_session", start_args("run-9"))
+    call = event_args("evt-1", from_address="ana@acme.sim.test", text="unsubscribe")
     with h.op.db.transaction():
-        assert endpoint.call("deliver", call)["error"]["code"] == "internal"
-        assert endpoint.call("stop", {})["error"]["code"] == "internal"
+        with pytest.raises(CallRefusedError, match="could not complete"):
+            endpoint.call("deliver", call)
+        assert endpoint.call("stop", stop_args()) == {"stopped": True}
         assert h.op.status()["state"] == "stopped"  # the KILL file works without the database
-    result = endpoint.call("deliver", call)
-    assert (result["status"], result["duplicate"]) == ("processed", False)
+    endpoint.call("deliver", call)
+    assert len(h.traces("opt_out.recorded")) == 1
 
 
 def test_a_stop_during_a_send_holds_the_rest(h) -> None:

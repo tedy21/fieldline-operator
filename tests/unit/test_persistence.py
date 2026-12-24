@@ -6,13 +6,18 @@ import pytest
 
 from fieldline_operator.messaging.inbox import IncomingEvent
 from fieldline_operator.persistence import repositories as repo
-from fieldline_operator.persistence.db import Database, Migration, MigrationError
+from fieldline_operator.persistence.db import (
+    Database,
+    Migration,
+    MigrationError,
+    packaged_migrations,
+)
 from fieldline_operator.policy.model import ActionKind, OutboundRequest, Part
 
 
 def test_migrations_create_every_table_once(tmp_path: Path) -> None:
     db = Database(tmp_path / "new" / "operator.db")
-    assert db.migrate() == [1]
+    assert db.migrate() == [1, 2, 3, 4, 5, 6, 7]
     assert db.migrate() == []
     with db.read() as conn:
         names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master")}
@@ -22,6 +27,8 @@ def test_migrations_create_every_table_once(tmp_path: Path) -> None:
         "sessions", "inbox", "contacts", "registry_entries", "registry_changes", "approvals",
         "opt_outs", "outbox", "traces", "model_calls", "contact_holds",
         "memory_entries", "system_state",
+        "prospects", "tasks", "handoffs", "task_contexts", "schedule", "prospect_actions",
+        "runs", "first_answers", "webhook_ids",
     } <= names  # fmt: skip
 
 
@@ -147,3 +154,45 @@ def test_simultaneous_copies_of_one_event_are_processed_once(h) -> None:
     assert [r.status for r in receipts] == ["processed"] * 8
     assert sum(not r.duplicate for r in receipts) == 1
     assert len(h.traces("event.processed")) == 1
+
+
+def test_a_p1_database_with_data_upgrades_in_place(tmp_path: Path) -> None:
+    db = Database(tmp_path / "operator.db")
+    first, *later = packaged_migrations()
+    assert db.migrate([first]) == [1]
+    with db.transaction() as conn:
+        conn.execute("INSERT INTO sessions VALUES ('run-1', 'now')")
+        conn.execute("INSERT INTO opt_outs VALUES ('hash', NULL, 'asked', 'now')")
+    assert db.migrate() == [m.version for m in later]
+    with db.read() as conn:
+        assert conn.execute("SELECT session_id FROM sessions").fetchone()[0] == "run-1"
+        assert conn.execute("SELECT COUNT(*) FROM opt_outs").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM prospects").fetchone()[0] == 0
+
+
+def test_older_messages_get_their_time_and_session_only_if_both_are_certain(tmp_path: Path) -> None:
+    db = Database(tmp_path / "operator.db")
+    migrations = packaged_migrations()
+    db.migrate(migrations[:6])
+    with db.transaction() as conn:
+        conn.execute("INSERT INTO contacts (contact_id, address, address_hash, created_at) "
+                     "VALUES ('ana', 'a@b.sim.test', 'hash', 'now')")  # fmt: skip
+        for session, event in (("run-1", "once"), ("run-1", "twice"), ("run-2", "twice")):
+            conn.execute("INSERT OR IGNORE INTO sessions VALUES (?, 'now')", (session,))
+            conn.execute(
+                "INSERT INTO inbox (session_id, event_id, type, payload_sha256, occurred_at, "
+                "received_at, trace_id, status, contact_id) "
+                "VALUES (?, ?, 't', 's', 'said', 'now', 't', 'processed', 'ana')",
+                (session, event),
+            )
+        for event in ("once", "twice"):
+            conn.execute(
+                "INSERT INTO memory_entries (entry_id, scope, subject_id, source_kind, "
+                "source_ref, trusted, content, created_at) "
+                "VALUES (?, 'contact', 'ana', 'prospect', ?, 0, 'text', 'now')",
+                (event, event),
+            )
+    assert db.migrate() == [7]
+    with db.read() as conn:
+        rows = conn.execute("SELECT entry_id, said_at, said_in FROM memory_entries").fetchall()
+    assert [tuple(r) for r in rows] == [("once", "said", "run-1"), ("twice", None, None)]

@@ -1,10 +1,10 @@
-import copy
 import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from conftest import undecided
 from fieldline_operator.adapters.cli import main
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.registry.catalog import (
@@ -12,7 +12,6 @@ from fieldline_operator.registry.catalog import (
     Check,
     RegistryError,
     load_catalog,
-    load_entries,
     validate_entry,
 )
 from fieldline_operator.registry.evidence import check_evidence
@@ -26,8 +25,8 @@ APPROVED = {
 
 
 @pytest.fixture
-def seeds(repo_root: Path) -> dict[str, dict[str, Any]]:
-    return copy.deepcopy(load_entries(repo_root / "registry"))
+def seeds() -> dict[str, dict[str, Any]]:
+    return undecided()
 
 
 def test_committed_registry_invents_no_price_and_no_approval(repo_root: Path) -> None:
@@ -102,8 +101,8 @@ def test_render_docs_detects_and_repairs_a_stale_file(
     assert main(["render-docs", "--check", *out]) == 1
 
 
-def test_offer_shows_unknown_prices_and_unapproved_claims_as_such(repo_root: Path) -> None:
-    offer = (repo_root / "OFFER.md").read_text(encoding="utf-8")
+def test_offer_shows_unknown_prices_and_unapproved_claims_as_such(seeds: Any) -> None:
+    offer = GENERATED["OFFER.md"](Catalog(seeds))
     assert offer.count("**not set by the owner**") == 3
     assert offer.count("None yet. Nothing may be claimed") == 2
     assert "Not shown to save money." in offer

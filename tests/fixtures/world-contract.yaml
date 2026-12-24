@@ -1,0 +1,69 @@
+# What a world's own contract has to tell us, as one file. ALL OF THIS IS INVENTED.
+#
+# Operator contract v1 names no tool of the world and no payload layout. This file stands in for
+# them in the tests. Names start with `mock_` so that nobody takes them for real ones.
+#
+# When Sim Hours documents the real ones, copy this file, fill in what they say, and run
+#   FIELDLINE_WORLD_CONTRACT=<copy> uv run pytest tests/contract/test_world_contract.py
+# It reaches no network. When it passes, `map` is the content of FIELDLINE_SIMHOURS_MAP.
+status: invented            # "documented" once every line below has a source
+source: null                # where the real names were read: a document and its version
+
+# The tool list, as the world's `tools/list` returns it.
+tools:
+  - name: mock_post_mail
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [to, body, dedupe]
+      properties:
+        to: {type: string}
+        body: {type: string}
+        dedupe: {type: string}
+    outputSchema:
+      type: object
+      required: [mail]
+      properties:
+        mail:
+          type: object
+          required: [id]
+          properties:
+            id: {type: string}
+  - name: mock_find_mail
+    inputSchema:
+      type: object
+      additionalProperties: false
+      required: [dedupe]
+      properties:
+        dedupe: {type: string}
+    outputSchema:
+      type: object
+      required: [mail]
+      properties:
+        mail:
+          type: object
+          required: [id]
+          properties:
+            id: {type: [string, "null"]}   # null: no such message
+
+# One example payload for each kind of event that the operator reads. `expect` is what we have to
+# find in it. For the other kinds we use nothing from the payload.
+events:
+  mail.received:
+    example: {from_address: ana@acme.sim.test, from_name: Ana, subject: Hi, text: Please call me.}
+    expect: {from_address: ana@acme.sim.test, from_name: Ana, subject: Hi, text: Please call me.}
+  approval.decided:
+    example: {approval_id: apr_1, granted: true}
+    expect: {approval_id: apr_1, granted: true}
+
+# Our side: which of their names means what. The format is explained in `mapping.py`.
+map:
+  tools:
+    send_message:
+      tool: mock_post_mail
+      arguments: {to: recipient, body: body, dedupe: idempotency_key}
+      result: mail.id
+    find_message:
+      tool: mock_find_mail
+      arguments: {dedupe: idempotency_key}
+      result: mail.id

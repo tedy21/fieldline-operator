@@ -1,0 +1,29 @@
+# Also invented: other names and a deeper layout, to show that only the file has to change.
+status: invented
+source: null
+tools:
+  - name: mock_outreach_send
+    inputSchema:
+      type: object
+      required: [message_text, person, request_key]
+      properties: {message_text: {type: string}, person: {type: string}, request_key: {type: string}}
+    outputSchema:
+      type: object
+      required: [reference]
+      properties: {reference: {type: string}}
+events:
+  mail.received:
+    example: {sender: {email: ana@acme.sim.test}, body: {plain: Please call me.}}
+    expect: {from_address: ana@acme.sim.test, text: Please call me.}
+  approval.decided:
+    example: {decision: {of: apr_1, outcome: approved}}
+    expect: {approval_id: apr_1, granted: approved}
+map:
+  events:
+    mail.received: {from_address: sender.email, text: body.plain}
+    approval.decided: {approval_id: decision.of, granted: decision.outcome}
+  tools:
+    send_message:
+      tool: mock_outreach_send
+      arguments: {person: recipient, message_text: body, request_key: idempotency_key}
+      result: reference

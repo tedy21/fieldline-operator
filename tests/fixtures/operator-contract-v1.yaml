@@ -1,0 +1,35 @@
+# The five tools as the supplied guide `Operator contract v1 (operator@1.0.0)` prints them, and nothing else.
+# `?` marks what the guide marks as optional. It gives no payload layout, no world tool and no types
+# beyond these, so none are here. Do not add anything that has no line in a Sim Hours document.
+source: "Operator contract v1 (operator@1.0.0): the guide for the Week 3 front door"
+tools:
+  describe:
+    limit_s: 5
+    input: []
+    returns: [contract, contract_version, name, version, "repo_url?", "models?", "products?", "capabilities?"]
+    exactly: {contract: operator, contract_version: "1"}
+  start_session:
+    limit_s: 60
+    input: [run_id, client_name, brief, goal, world, virtual_now, "owner_brief_id?", "products?", "deadline_at?"]
+    nested: {goal: [text, measure], world: [mcp_url, operator_token, expires_at]}
+    returns: [accepted, "message?"]
+    repeat_key: run_id
+  deliver:
+    limit_s: 60
+    input: [event_id, kind, virtual_now, payload]
+    kinds: [tick, mail.received, approval.decided, owner.changed, call.updated, delivery.updated]
+    returns: [event_id, status, "ack?", "summary?", "usage?"]
+    one_of: {status: [handled, deferred, ignored, accepted]}
+    longest: {summary: 2000}
+    repeat_key: event_id
+  status:
+    limit_s: 5
+    input: []
+    returns: [state, "in_flight?", "memory_version?"]
+    one_of: {state: [working, idle, stopped, restarting]}
+  stop:
+    limit_s: 15
+    input: [stop_id, reason, virtual_now]
+    returns: [stopped, "open_actions?"]
+    repeat_key: stop_id
+signature_headers: [webhook-id, webhook-timestamp, webhook-signature]
