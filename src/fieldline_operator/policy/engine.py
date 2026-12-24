@@ -49,6 +49,8 @@ class PolicyEngine:
             if catalog.get("product", request.product_id) is None:
                 findings.append((Check.DEFAULT_DENY, "the order names no registered product"))
             findings.append((Check.PILOT_ORDER, "a pilot order needs the owner"))
+            if request.parts:
+                findings += self._message(catalog, request.parts)
         return self._conclude(conn, ctx, request.kind, catalog, findings)
 
     def decide_internal(
@@ -115,6 +117,16 @@ class PolicyEngine:
                 return [
                     (Check.UNAPPROVED_WORDING, f"template {part.ref!r} is not approved"),
                     *self._wording(template["body"]),
+                ]
+            case PartType.PRODUCT:
+                product = catalog.get("product", part.ref)
+                if product is None:
+                    return [(Check.DEFAULT_DENY, f"unknown product {part.ref!r}")]
+                if product["approval_status"] == "approved":
+                    return []
+                return [
+                    (Check.UNAPPROVED_WORDING, f"product {part.ref!r} is not approved"),
+                    *self._wording(product["description"]),
                 ]
             case PartType.PRICE | PartType.DISCOUNT:
                 if catalog.approved_price(part.ref, today) is None:

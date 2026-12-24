@@ -48,7 +48,17 @@ _UNEASY = re.compile(
     r"|\b(?:please|just|now) stop\b|\bstop (?:this|it|that|now|please)\b|\bgo away\b|\bfed up\b"
     r"|\btoo many\b|\bblock(?:ed|ing)? you\b|\bwho gave you\b|\bhow did you get\b"
     r"|\bnever asked\b|\bdid(?:n't| not) (?:ask|sign up)\b|\bplease don'?t\b|\bleave\b.*\balone\b"
-    r"|\bnot (?:now|this|at this)\b|\bhear from you\b|\bremove\b|\bdelete\b",
+    r"|\bnot (?:now|this|at this)\b|\bhear from you\b|\bremove\b|\bdelete\b"
+    # Polite, indirect ways to ask for less or no contact.
+    r"|\bnot (?:to )?be (?:contacted|in contact|in touch)\b|\b(?:do not|don'?t) write\b"
+    r"|\b(?:some|more) space\b|\bkeep (?:writing|e-?mailing|messaging|contacting|sending)\b"
+    r"|\bwhy am i (?:getting|receiving)\b"
+    r"|\b(?:want|like|wish|need) to (?:receive|get) (?:these|your)\b"
+    r"|\b(?:pause|end|stop|continue|leave) (?:this|the|our) "
+    r"(?:conversation|contact|exchange|thread)\b"
+    r"|\bhold off\b|\bwe are done here\b|\blose my (?:address|number|contact)\b"
+    r"|\bbit much\b|\bfewer (?:of (?:these|your)|e-?mails?|messages?|mails?)\b"
+    r"|\bnot talk (?:any ?more|again|any longer)\b|\bwithout your (?:e-?mails?|messages?|mails?)\b",
     re.IGNORECASE,
 )
 # Words that show a text is English. A message with almost none of them is one this code cannot
@@ -162,6 +172,16 @@ def _render_part(part: Part, catalog: Catalog, contact_name: str) -> str:
         return str(entry["wording"])
     if part.type is PartType.TEMPLATE:
         return str(entry["body"]).replace("{contact_name}", contact_name)
+    if part.type is PartType.PRODUCT:
+        return "\n".join(
+            [
+                f"{entry['name']}: {entry['description']}",
+                "What you get:",
+                *[f"- {text}" for text in entry["deliverables"]],
+                "Limits:",
+                *[f"- {text}" for text in entry["limitations"]],
+            ]
+        )
     price = f"{entry['amount']} {entry['currency']} per {entry['unit']}"
     if part.type is PartType.DISCOUNT:
         return f"{part.percent}% discount on the price of {price}."

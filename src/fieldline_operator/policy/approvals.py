@@ -70,14 +70,22 @@ class Approvals:
         approval = repo.get_approval(conn, approval_id)
         if approval is None:
             raise ApprovalError(f"unknown approval {approval_id}")
-        if by != self._registry.catalog(conn).owner_id:
+        catalog = self._registry.catalog(conn)
+        if by != catalog.owner_id:
             raise ApprovalError("only the owner can decide an approval")
         state = "granted" if grant else "denied"
         if approval.state == state:
             return approval, False
         if approval.state != "pending":
             raise ApprovalError(f"approval {approval_id} is already {approval.state}")
-        repo.decide_approval(conn, approval_id, state=state, by=by, at=iso(self._clock.now()))
+        repo.decide_approval(
+            conn,
+            approval_id,
+            state=state,
+            by=by,
+            at=iso(self._clock.now()),
+            policy_version=catalog.policy_version,
+        )
         ctx = TraceContext(approval.trace_id, approval.session_id)
         self._tracer.record(
             conn,

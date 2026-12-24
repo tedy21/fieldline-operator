@@ -79,6 +79,7 @@ KINDS: Mapping[str, str] = {
     "price": "pricing",
     "rule": "rules",
     "template": "templates",
+    "agent": "agents",
 }
 
 Entry = dict[str, Any]
@@ -96,7 +97,13 @@ class Rule:
 class Catalog:
     """An immutable, cross-checked set of current entries."""
 
-    def __init__(self, entries: Mapping[str, Mapping[str, Entry]]) -> None:
+    def __init__(
+        self,
+        entries: Mapping[str, Mapping[str, Entry]],
+        avoided_claims: frozenset[str] = frozenset(),
+    ) -> None:
+        """`avoided_claims`: the owner told us not to use these any more. It can only restrict."""
+        self._avoided = avoided_claims
         self._entries = {kind: dict(entries.get(kind, {})) for kind in KINDS}
         self._check_references()
         self._rules = self._build_rules()
@@ -110,7 +117,7 @@ class Catalog:
     def with_entry(self, kind: str, entry: Entry) -> "Catalog":
         merged = {k: dict(v) for k, v in self._entries.items()}
         merged[kind][entry["id"]] = entry
-        return Catalog(merged)
+        return Catalog(merged, self._avoided)
 
     @property
     def owner_id(self) -> str:
@@ -142,6 +149,7 @@ class Catalog:
             and claim["evidence_status"] == "verified"
             and claim["approval_status"] == "approved"
             and "reply" in claim["permitted_usage"]
+            and claim_id not in self._avoided
         ):
             return claim
         return None

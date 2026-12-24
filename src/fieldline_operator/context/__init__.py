@@ -1,3 +1,5 @@
-"""Context assembler: builds each agent's prompt from its context recipe with
-per-section token budgets, and emits a context manifest for the trace.
+"""What an agent may see. `retrieval` is the only reader; `assembler` is the only builder.
+
+The orchestrator calls the assembler before every agent attempt, and stores a record of what
+was supplied in the same transaction.
 """

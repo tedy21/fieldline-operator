@@ -1,6 +1,6 @@
 """Fieldline Operator: a policy-checked, multi-agent sales and delivery operator.
 
-Status: P1 foundation (storage, registries, policy, messaging, gateway, provisional endpoint).
+Status: runs locally over the Operator contract v1; never verified against the real Sim Hours.
 No agents are implemented yet, and nothing connects to a real service.
 """
 

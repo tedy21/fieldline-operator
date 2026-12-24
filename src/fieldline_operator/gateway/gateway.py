@@ -95,6 +95,9 @@ class ModelGateway:
     def enabled(self) -> bool:
         return self._config.enabled and self._provider is not None
 
+    def model_for(self, agent: str) -> str | None:
+        return self._config.models.get(agent)
+
     def complete(
         self,
         agent: str,
@@ -103,6 +106,7 @@ class ModelGateway:
         *,
         max_output_tokens: int,
         ctx: TraceContext | None = None,
+        task_id: str | None = None,
     ) -> ModelResponse:
         """One attempt. Raises a GatewayError subclass if there is no usable answer."""
         ctx = ctx or TraceContext(new_id("trc"), SYSTEM_SESSION)
@@ -119,7 +123,7 @@ class ModelGateway:
             raise ValueError("max_output_tokens must be positive")
 
         request = ModelRequest(model, system, prompt, max_output_tokens)
-        call_id = self._reserve(ctx, agent, request, price)
+        call_id = self._reserve(ctx, agent, request, price, task_id)
         try:
             response = self._call(provider, request)
         except ProviderRejectedError as exc:
@@ -145,7 +149,12 @@ class ModelGateway:
         return response
 
     def _reserve(
-        self, ctx: TraceContext, agent: str, request: ModelRequest, price: ModelPrice
+        self,
+        ctx: TraceContext,
+        agent: str,
+        request: ModelRequest,
+        price: ModelPrice,
+        task_id: str | None,
     ) -> str:
         # A token is at least one byte, so the byte count is an upper bound for the input.
         # The allowance covers the few tokens a provider adds around each message.
@@ -171,6 +180,7 @@ class ModelGateway:
                     model=request.model,
                     reserved_microusd=reserve,
                     trace_id=ctx.trace_id,
+                    task_id=task_id,
                     at=iso(self._clock.now()),
                 )
         if refusal:
@@ -198,6 +208,8 @@ class ModelGateway:
         answer = answers[0]
         if answer.input_tokens < 0 or answer.output_tokens < 0:
             raise ValueError("the provider reported negative usage")
+        if answer.cost_usd is not None and not answer.cost_usd.is_finite():
+            raise ValueError("the provider reported a cost that is not a number")
         return answer
 
     def _finish(

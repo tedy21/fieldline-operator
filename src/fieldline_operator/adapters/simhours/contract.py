@@ -1,164 +1,125 @@
-"""PROVISIONAL contract for the five operator tools. Everything unconfirmed is marked here.
+"""Operator contract v1 (`operator@1.0.0`): the five tools, as the supplied guide lists them.
 
-What Sim Hours documents (read 23 Dec 2026):
-- the tool names: describe, start_session, deliver, status, stop;
-- the transport: MCP Streamable HTTP, signed with Standard Webhooks;
-- the envelope a start tool may receive, by declaring its keys: run_id, invocation_id, mcp,
-  scenario, world, budget, deadline_at;
-- a start is refused unless the answer holds {"accepted": true};
-- the same event can be delivered more than once.
-
-Everything else is our own guess, marked `"x-status": "TBD"`: the other field names, the event
-types and payloads, the answers, the deadlines, and the names of the mail and calendar tools.
-Passing our tests therefore does not show compatibility with Sim Hours. Confirm the real
-schemas and run "Check contract" before relying on any of this (P3).
+Field names, which of them are optional, the status words and the limits are the guide's. It gives
+no types for `goal.measure`, `products`, `usage` and `in_flight`, no format for ids and no payload
+layout, so nothing is required of those here. Unknown fields are accepted and ignored: a field that
+Sim Hours adds must not end a run.
 """
 
 from typing import Any
 
+from fieldline_operator.messaging import handlers
+
 Schema = dict[str, Any]
 
-CONTRACT_STATUS = "provisional"
-DOCUMENTED = "documented"
-TBD = "TBD"
+CONTRACT = "operator"
+CONTRACT_VERSION = "1"
+MAX_SUMMARY = 2000
+# Seconds in which each tool has to answer.
+LIMITS = {"describe": 5, "start_session": 60, "deliver": 60, "status": 5, "stop": 15}
+KINDS = (
+    handlers.TICK,
+    handlers.MAIL_RECEIVED,
+    handlers.APPROVAL_DECIDED,
+    handlers.OWNER_CHANGED,
+    handlers.CALL_UPDATED,
+    handlers.DELIVERY_UPDATED,
+)
 
-RESPONSE_DEADLINES = TBD
-WORLD_TOOL_NAMES = {"mail": TBD, "calendar": TBD}
+_ID: Schema = {"type": "string", "pattern": r"^[\x21-\x7e]{1,200}$"}
+_TEXT: Schema = {"type": "string", "maxLength": 100_000}
+_NAME: Schema = {"type": "string", "minLength": 1, "maxLength": 2000}
+_TIME: Schema = {"type": "string", "minLength": 1, "maxLength": 64, "format": "date-time"}
+_ANY: Schema = {}
 
 
-def _field(schema: Schema, status: str, note: str = "") -> Schema:
-    return {**schema, "x-status": status, **({"description": note} if note else {})}
-
-
-def _object(
-    properties: dict[str, Schema], required: tuple[str, ...] = (), *, closed: bool = False
-) -> Schema:
+def _object(properties: dict[str, Schema], *optional: str) -> Schema:
+    """Every field is required, except the ones named as optional."""
     return {
         "type": "object",
         "properties": properties,
-        "required": list(required),
-        "additionalProperties": not closed,
+        "required": [name for name in properties if name not in optional],
     }
 
 
-_ID = {"type": "string", "pattern": r"^[\w.:#-]{1,200}$"}
-_TEXT = {"type": "string", "maxLength": 100_000}
-_COUNTS = {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
-
-ERROR: Schema = _object(
-    {
-        "ok": {"const": False},
-        "error": _object(
-            {"code": {"type": "string"}, "message": {"type": "string"}},
-            ("code", "message"),
-            closed=True,
-        ),
-    },
-    ("ok", "error"),
-    closed=True,
-)
-
-
-# Inputs accept unknown fields, because the real contract may send more than we know. Their
-# names are traced and their values dropped. `stop` accepts anything: it must never be refused.
 INPUTS: dict[str, Schema] = {
     "describe": _object({}),
     "start_session": _object(
         {
-            "run_id": _field(_ID, DOCUMENTED, "Used as our session id."),
-            "mcp": _field(
-                {"type": "object"}, DOCUMENTED, "World access. Holds a token: never stored."
-            ),
-            "brief": _field(_TEXT, TBD),
-            "goal": _field(_TEXT, TBD),
+            "run_id": _ID,
+            "client_name": _NAME,
+            "brief": _TEXT,
+            "goal": _object({"text": _TEXT, "measure": _ANY}),
+            "world": _object({"mcp_url": _NAME, "operator_token": _NAME, "expires_at": _TIME}),
+            "virtual_now": _TIME,
+            "owner_brief_id": _ANY,
+            "products": _ANY,
+            "deadline_at": {"anyOf": [_TIME, {"type": "null"}]},
         },
-        ("run_id",),
+        "owner_brief_id",
+        "products",
+        "deadline_at",
     ),
     "deliver": _object(
-        {
-            "session_id": _field(_ID, TBD),
-            "event": _field(
-                _object(
-                    {
-                        "event_id": _field(_ID, TBD, "Stable across repeated deliveries."),
-                        "type": _field(_ID, TBD),
-                        "occurred_at": _field({"type": "string", "maxLength": 64}, TBD),
-                        "payload": _field({"type": "object"}, TBD),
-                    },
-                    ("event_id", "type", "payload"),
-                ),
-                TBD,
-            ),
-        },
-        ("session_id", "event"),
+        {"event_id": _ID, "kind": _ID, "virtual_now": _TIME, "payload": {"type": "object"}}
     ),
     "status": _object({}),
-    "stop": {"type": "object", "additionalProperties": True},
-}
-
-_OK: dict[str, Schema] = {
-    "describe": _object(
-        {
-            "ok": {"const": True},
-            "name": {"type": "string"},
-            "version": {"type": "string"},
-            "contract_status": {"const": CONTRACT_STATUS},
-            "tools": {"type": "array", "items": {"type": "string"}},
-            "event_types": {"type": "array", "items": {"type": "string"}},
-        },
-        ("ok", "name", "version", "contract_status", "tools", "event_types"),
-        closed=True,
-    ),
-    "start_session": _object(
-        {
-            "ok": {"const": True},
-            "accepted": {"type": "boolean"},
-            "session_id": {"type": "string"},
-            "duplicate": {"type": "boolean"},
-        },
-        ("ok", "accepted", "session_id", "duplicate"),
-        closed=True,
-    ),
-    "deliver": _object(
-        {
-            "ok": {"const": True},
-            "event_id": {"type": "string"},
-            "status": {"enum": ["received", "processed", "ignored", "rejected", "failed"]},
-            "duplicate": {"type": "boolean"},
-            "trace_id": {"type": "string"},
-        },
-        ("ok", "event_id", "status", "duplicate", "trace_id"),
-        closed=True,
-    ),
-    "status": _object(
-        {
-            "ok": {"const": True},
-            "state": {"enum": ["running", "stopped"]},
-            "models_enabled": {"type": "boolean"},
-            "budget": {"type": "object", "additionalProperties": {"type": "string"}},
-            "inbox": _COUNTS,
-            "outbox": _COUNTS,
-            "holds": _COUNTS,
-            "approvals": _COUNTS,
-        },
-        ("ok", "state", "models_enabled", "budget", "inbox", "outbox", "holds", "approvals"),
-        closed=True,
-    ),
-    "stop": _object(
-        {"ok": {"const": True}, "state": {"const": "stopped"}}, ("ok", "state"), closed=True
-    ),
+    "stop": _object({"stop_id": _ID, "reason": _TEXT, "virtual_now": _TIME}),
 }
 
 OUTPUTS: dict[str, Schema] = {
-    tool: {"type": "object", "oneOf": [schema, ERROR]} for tool, schema in _OK.items()
+    "describe": _object(
+        {
+            "contract": {"const": CONTRACT},
+            "contract_version": {"const": CONTRACT_VERSION},
+            "name": _NAME,
+            "version": _NAME,
+            "repo_url": _NAME,
+            "models": {"type": "array"},
+            "products": {"type": "array"},
+            "capabilities": {"type": "array"},
+        },
+        "repo_url",
+        "models",
+        "products",
+        "capabilities",
+    ),
+    "start_session": _object(
+        {"accepted": {"type": "boolean"}, "message": {"type": "string"}}, "message"
+    ),
+    "deliver": _object(
+        {
+            "event_id": _ID,
+            "status": {"enum": ["handled", "deferred", "ignored", "accepted"]},
+            "ack": _ANY,
+            "summary": {"type": "string", "maxLength": MAX_SUMMARY},
+            "usage": _ANY,
+        },
+        "ack",
+        "summary",
+        "usage",
+    ),
+    "status": _object(
+        {
+            "state": {"enum": ["working", "idle", "stopped", "restarting"]},
+            "in_flight": {"type": "array"},
+            "memory_version": {"type": "string"},
+        },
+        "in_flight",
+        "memory_version",
+    ),
+    "stop": _object(
+        {"stopped": {"type": "boolean"}, "open_actions": {"type": "integer", "minimum": 0}},
+        "open_actions",
+    ),
 }
 
 DESCRIPTIONS = {
-    "describe": "Name, version and supported events of this operator.",
-    "start_session": "Open a session. Repeating it with the same run_id changes nothing.",
-    "deliver": "Hand over one event. Repeating it with the same event_id changes nothing.",
-    "status": "Operational state as counts and flags.",
-    "stop": "Kill switch: block all outbound actions and model calls until the owner resumes.",
+    "describe": "Health check: contract, name and version of this operator.",
+    "start_session": "Open the run. Repeating it with the same run_id returns the first answer.",
+    "deliver": "One event in virtual time. Repeating an event_id returns the first answer.",
+    "status": "What the operator is doing, from its stored state.",
+    "stop": "Kill switch: no more writes to the world. Only the owner can resume.",
 }
 
 TOOLS = tuple(INPUTS)

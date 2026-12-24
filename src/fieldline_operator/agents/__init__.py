@@ -1,4 +1,6 @@
-"""Agent definitions are registry records (registry/agents/*.yaml), not classes.
-This package will hold only the thin glue that maps a registry record to what the
-executor needs. Agents produce structured proposals; they never perform side effects.
+"""The specialist agents: what each may be asked, what it must answer, and who answers.
+
+An agent is a registry record (registry/agents/*.yaml) plus a brain: a model behind the gateway,
+or deterministic rules. Agents return proposals as data. They never write to the database,
+send anything, or talk to each other: the orchestrator in executor/ does all of that.
 """

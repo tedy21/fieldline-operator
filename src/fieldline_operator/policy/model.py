@@ -24,12 +24,14 @@ class PartType(StrEnum):
     PRICE = "price"
     DISCOUNT = "discount"
     TEXT = "text"
+    PRODUCT = "product"
 
 
 @dataclass(frozen=True)
 class Part:
-    """One piece of a message. Claims, templates and prices are cited by id and rendered from
-    the registry at send time; only TEXT carries wording of its own."""
+    """One piece of a message. Claims, templates, prices and products are cited by id and
+    rendered from the registry at send time; only TEXT carries wording of its own. A product
+    always brings its limitations with it."""
 
     type: PartType
     ref: str = ""
@@ -47,6 +49,10 @@ class Part:
     @classmethod
     def price(cls, price_id: str) -> Self:
         return cls(PartType.PRICE, ref=price_id)
+
+    @classmethod
+    def product(cls, product_id: str) -> Self:
+        return cls(PartType.PRODUCT, ref=product_id)
 
     @classmethod
     def discount(cls, price_id: str, percent: int) -> Self:

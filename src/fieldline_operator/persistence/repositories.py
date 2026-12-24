@@ -114,6 +114,13 @@ def is_on_hold(conn: Conn, address_hash: str) -> bool:
     return row is not None
 
 
+def open_hold(conn: Conn, address_hash: str) -> ContactHold | None:
+    row = conn.execute(
+        "SELECT * FROM contact_holds WHERE address_hash = ? AND state = 'open'", (address_hash,)
+    ).fetchone()
+    return ContactHold.from_row(row) if row else None
+
+
 def close_hold(conn: Conn, address_hash: str, *, state: str, by: str, at: str) -> bool:
     cur = conn.execute(
         "UPDATE contact_holds SET state = ?, decided_by = ?, decided_at = ? "
@@ -185,6 +192,14 @@ def reopen_failed_event(conn: Conn, session_id: str, event_id: str) -> bool:
     return cur.rowcount == 1
 
 
+def set_event_payload(conn: Conn, session_id: str, event_id: str, payload_json: str) -> None:
+    """Add our own field names to a stored event. Its hash stays that of the original."""
+    conn.execute(
+        "UPDATE inbox SET payload_json = ? WHERE session_id = ? AND event_id = ?",
+        (payload_json, session_id, event_id),
+    )
+
+
 def link_event_contact(conn: Conn, session_id: str, event_id: str, contact_id: str) -> None:
     conn.execute(
         "UPDATE inbox SET contact_id = ? WHERE session_id = ? AND event_id = ?",
@@ -211,6 +226,14 @@ def current_entries(conn: Conn) -> list[RegistryEntry]:
         ") latest USING (kind, entry_id, version) ORDER BY e.kind, e.entry_id"
     )
     return [RegistryEntry.from_row(r) for r in rows]
+
+
+def entry_times(conn: Conn) -> dict[tuple[str, str], tuple[int, str]]:
+    """The current version of every entry, and when it came into force."""
+    rows = conn.execute(
+        "SELECT kind, entry_id, version, created_at FROM registry_entries ORDER BY version"
+    )
+    return {(r["kind"], r["entry_id"]): (r["version"], r["created_at"]) for r in rows}
 
 
 def entry_history(conn: Conn, kind: str, entry_id: str) -> list[RegistryEntry]:
@@ -303,11 +326,13 @@ def pending_approvals(conn: Conn) -> list[Approval]:
     return [Approval.from_row(r) for r in rows]
 
 
-def decide_approval(conn: Conn, approval_id: str, *, state: str, by: str, at: str) -> None:
+def decide_approval(
+    conn: Conn, approval_id: str, *, state: str, by: str, at: str, policy_version: str | None = None
+) -> None:
     conn.execute(
-        "UPDATE approvals SET state = ?, decided_by = ?, decided_at = ? "
-        "WHERE approval_id = ? AND state = 'pending'",
-        (state, by, at, approval_id),
+        "UPDATE approvals SET state = ?, decided_by = ?, decided_at = ?, "
+        "decided_policy_version = ? WHERE approval_id = ? AND state = 'pending'",
+        (state, by, at, policy_version, approval_id),
     )
 
 
@@ -354,6 +379,11 @@ def outbox_in_state(conn: Conn, state: str) -> list[OutboxItem]:
     return [OutboxItem.from_row(r) for r in rows]
 
 
+def outbox_of_trace(conn: Conn, trace_id: str) -> list[OutboxItem]:
+    rows = conn.execute("SELECT * FROM outbox WHERE trace_id = ? ORDER BY seq", (trace_id,))
+    return [OutboxItem.from_row(r) for r in rows]
+
+
 def open_outbox_for(conn: Conn, recipient_hash: str) -> list[OutboxItem]:
     rows = conn.execute(
         "SELECT * FROM outbox WHERE recipient_hash = ? AND state IN ('pending', 'approved') "
@@ -368,6 +398,15 @@ def claim_outbox(conn: Conn, outbox_id: str, at: str) -> None:
         "UPDATE outbox SET state = 'executing', attempts = attempts + 1, updated_at = ? "
         "WHERE outbox_id = ?",
         (at, outbox_id),
+    )
+
+
+def release_outbox(conn: Conn, outbox_id: str, *, at: str, reason: str) -> None:
+    """Give back a claim that was not used, so it does not count as an attempt."""
+    conn.execute(
+        "UPDATE outbox SET state = 'approved', attempts = attempts - 1, last_reason = ?, "
+        "updated_at = ? WHERE outbox_id = ? AND state = 'executing'",
+        (reason, at, outbox_id),
     )
 
 
@@ -398,6 +437,15 @@ def insert_notification(conn: Conn, *, kind: str, subject_id: str, message: str,
     )
 
 
+def first_notified(conn: Conn, kind: str) -> list[str]:
+    """When the owner was first told this, once per subject."""
+    rows = conn.execute(
+        "SELECT MIN(created_at) FROM owner_notifications WHERE kind = ? GROUP BY subject_id",
+        (kind,),
+    )
+    return [r[0] for r in rows]
+
+
 def list_notifications(conn: Conn) -> list[tuple[str, str, str]]:
     rows = conn.execute(
         "SELECT kind, subject_id, message FROM owner_notifications ORDER BY notification_id"
@@ -411,7 +459,8 @@ def list_notifications(conn: Conn) -> list[tuple[str, str, str]]:
 def insert_memory(conn: Conn, row: MemoryRow) -> None:
     conn.execute(
         "INSERT INTO memory_entries (entry_id, scope, subject_id, source_kind, source_ref, "
-        "trusted, content, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "trusted, content, created_at, expires_at, said_at, said_in) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             row.entry_id,
             row.scope,
@@ -422,6 +471,8 @@ def insert_memory(conn: Conn, row: MemoryRow) -> None:
             row.content,
             row.created_at,
             row.expires_at,
+            row.said_at,
+            row.said_in,
         ),
     )
 
@@ -453,6 +504,15 @@ def forget_memory(conn: Conn, scope: str, subject_id: str, at: str) -> int:
         (at, scope, subject_id),
     )
     return cur.rowcount
+
+
+def forget_memory_entry(conn: Conn, entry_id: str, scope: str, at: str) -> bool:
+    cur = conn.execute(
+        "UPDATE memory_entries SET content = NULL, forgotten_at = ? "
+        "WHERE entry_id = ? AND scope = ? AND forgotten_at IS NULL",
+        (at, entry_id, scope),
+    )
+    return cur.rowcount == 1
 
 
 # ---------------------------------------------------------------- traces
@@ -525,12 +585,13 @@ def reserve_call(
     model: str,
     reserved_microusd: int,
     trace_id: str,
+    task_id: str | None = None,
     at: str,
 ) -> None:
     conn.execute(
         "INSERT INTO model_calls (call_id, session_id, agent, model, state, reserved_microusd, "
-        "trace_id, created_at) VALUES (?, ?, ?, ?, 'reserved', ?, ?, ?)",
-        (call_id, session_id, agent, model, reserved_microusd, trace_id, at),
+        "trace_id, task_id, created_at) VALUES (?, ?, ?, ?, 'reserved', ?, ?, ?, ?)",
+        (call_id, session_id, agent, model, reserved_microusd, trace_id, task_id, at),
     )
 
 

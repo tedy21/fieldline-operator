@@ -5,6 +5,7 @@ import sqlite3
 from pathlib import Path
 
 from fieldline_operator.common import Clock, canonical_json, iso, new_id
+from fieldline_operator.memory import lessons
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.records import RegistryChange, RegistryEntry
 from fieldline_operator.registry.catalog import (
@@ -27,7 +28,7 @@ class RegistryService:
         entries: dict[str, dict[str, Entry]] = {kind: {} for kind in KINDS}
         for row in repo.current_entries(conn):
             entries[row.kind][row.entry_id] = json.loads(row.content_json)
-        return Catalog(entries)
+        return Catalog(entries, lessons.avoided_claims(conn))
 
     def bootstrap(self, conn: sqlite3.Connection) -> int:
         """First start only: the reviewed seed files become version 1."""

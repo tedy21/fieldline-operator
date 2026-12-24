@@ -51,6 +51,8 @@ class InboxEvent(Record):
     trace_id: str
     contact_id: str | None
     last_error: str | None
+    occurred_at: str | None
+    received_at: str
 
 
 @dataclass(frozen=True)
@@ -87,6 +89,7 @@ class Approval(Record):
     trace_id: str
     session_id: str
     decided_by: str | None
+    decided_policy_version: str | None = None
 
 
 @dataclass(frozen=True)
@@ -120,6 +123,8 @@ class MemoryRow(Record):
     content: str | None
     created_at: str
     expires_at: str | None
+    said_at: str | None = None
+    said_in: str | None = None
 
 
 @dataclass(frozen=True)

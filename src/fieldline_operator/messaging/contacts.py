@@ -4,6 +4,7 @@ import re
 import sqlite3
 
 from fieldline_operator.common import Clock, iso, new_id, sha256_text
+from fieldline_operator.messaging.listener import WorkflowListener
 from fieldline_operator.observability.tracing import TraceContext, Tracer
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.records import Contact
@@ -65,8 +66,14 @@ class Contacts:
 
 class OptOuts:
     def __init__(
-        self, policy: PolicyEngine, approvals: Approvals, tracer: Tracer, clock: Clock
+        self,
+        policy: PolicyEngine,
+        approvals: Approvals,
+        tracer: Tracer,
+        clock: Clock,
+        listener: WorkflowListener | None = None,
     ) -> None:
+        self._listener = listener
         self._policy = policy
         self._approvals = approvals
         self._tracer = tracer
@@ -96,6 +103,8 @@ class OptOuts:
             contact_id=contact.contact_id,
             cancelled=cancelled,
         )
+        if self._listener:
+            self._listener.contact_opted_out(conn, ctx, contact)
         return is_new
 
     def hold(
@@ -123,6 +132,8 @@ class OptOuts:
             repo.insert_notification(
                 conn, kind="contact.held", subject_id=contact.contact_id, message=reason, at=now
             )
+        if self._listener:
+            self._listener.contact_held(conn, ctx, contact)
 
     def review(
         self,
@@ -134,7 +145,8 @@ class OptOuts:
         by: str,
     ) -> bool:
         """The owner's answer to a hold. Returns False if there was no open hold."""
-        if not repo.is_on_hold(conn, contact.address_hash):
+        hold = repo.open_hold(conn, contact.address_hash)
+        if hold is None:
             return False
         now = iso(self._clock.now())
         state = "opted_out" if opt_out else "cleared"
@@ -150,6 +162,9 @@ class OptOuts:
         )
         if opt_out:
             self.process(conn, ctx, contact, "the owner read it as an opt-out")
+        elif self._listener:
+            source = TraceContext(ctx.trace_id, hold.session_id, hold.source_event_id)
+            self._listener.contact_cleared(conn, source, contact)
         return True
 
     def _cancel_waiting(self, conn: sqlite3.Connection, contact: Contact, reason: str) -> list[str]:

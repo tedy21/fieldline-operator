@@ -20,7 +20,7 @@ from fieldline_operator.persistence.records import InboxEvent
 
 MAX_ATTEMPTS = 3
 MAX_PAYLOAD_CHARS = 200_000
-_ID = re.compile(r"[\w.:#-]{1,200}")
+_ID = re.compile(r"[\x21-\x7e]{1,200}")  # the contract gives ids no format: any visible ASCII
 
 Payload = dict[str, Any]
 Handler = Callable[[sqlite3.Connection, TraceContext, Payload], str]
@@ -32,6 +32,10 @@ class EventRejected(ValueError):
     def __init__(self, code: str) -> None:
         super().__init__(code)
         self.code = code
+
+
+class EventUnreadableError(ValueError):
+    """The event is genuine, but we cannot use its content yet. It is kept, and can be retried."""
 
 
 @dataclass(frozen=True)
@@ -70,7 +74,14 @@ class Inbox:
         return Receipt(stored.event_id, status, duplicate, stored.trace_id)
 
     def recover(self) -> dict[str, str]:
-        """Process events that were stored but not finished before a crash."""
+        """Process events that were stored but not finished.
+
+        Holding the lock means that no delivery is in progress, so nothing here is only half done.
+        """
+        with self._one_at_a_time:
+            return self._recover()
+
+    def _recover(self) -> dict[str, str]:
         with self._db.read() as conn:
             unfinished = repo.unfinished_events(conn)
         outcome = {}
@@ -205,6 +216,8 @@ class Inbox:
                 return status
         except EventRejected as exc:
             return self._give_up(ctx, event, "rejected", exc.code)
+        except EventUnreadableError as exc:
+            return self._give_up(ctx, event, "failed", str(exc))
         except Exception as exc:  # everything the handler did was rolled back
             return self._failed_attempt(ctx, event, type(exc).__name__)
 

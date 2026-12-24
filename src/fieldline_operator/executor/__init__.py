@@ -1,4 +1,3 @@
-"""The single loop that runs every agent step:
-load record -> assemble context -> call model gateway -> validate output ->
-policy decision -> act through the outbox -> write trace. Nothing else runs agents.
+"""The orchestrator: the only code that runs agents, moves prospects between states, passes
+work from one agent to another, and turns an agent's proposal into an outbound action.
 """

@@ -1,20 +1,47 @@
 """The owner's command line. Whoever can run it on this machine acts as the owner."""
 
 import argparse
+import importlib
 import json
 import os
+import sqlite3
 import sys
+import textwrap
+from datetime import timedelta
 from pathlib import Path
 
 import anyio
 
+from fieldline_operator.adapters import preflight
+from fieldline_operator.adapters.owner_manual.channel import OwnerManualChannel
+from fieldline_operator.adapters.sandbox.clock import FileClock
+from fieldline_operator.adapters.sandbox.factory import SIMULATED_WORLD, SandboxFactory
 from fieldline_operator.adapters.sandbox.mail import SandboxMail
 from fieldline_operator.adapters.simhours.endpoint import OperatorEndpoint
+from fieldline_operator.adapters.simhours.http_server import serve_http
+from fieldline_operator.adapters.simhours.mapping import (
+    MappingError,
+    SimHoursMap,
+    WorldMail,
+    load_map,
+)
 from fieldline_operator.adapters.simhours.mcp_server import serve_stdio
-from fieldline_operator.config import Settings
+from fieldline_operator.adapters.simhours.world import WorldClient, WorldTokens
+from fieldline_operator.adapters.vdh_factory_v1.channel import FactoryV1Channel
+from fieldline_operator.adapters.vdh_factory_v1.client import FactoryHttpClient, load_world
+from fieldline_operator.adapters.wire import load_webhook
+from fieldline_operator.common import Clock, SystemClock
+from fieldline_operator.config import ConfigError, Settings
+from fieldline_operator.delivery.desk import DeliveryDesk
+from fieldline_operator.executor.runner import Runner
+from fieldline_operator.memory import lessons
+from fieldline_operator.memory.service import Scope
 from fieldline_operator.observability.tracing import configure_logging, export_jsonl
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.db import Database
+from fieldline_operator.persistence.records import Approval
+from fieldline_operator.ports.mail import MailTransport
+from fieldline_operator.ports.orders import OrderChannel
 from fieldline_operator.registry.catalog import load_catalog
 from fieldline_operator.registry.evidence import check_evidence
 from fieldline_operator.registry.render import GENERATED
@@ -29,10 +56,18 @@ def _parser() -> argparse.ArgumentParser:
     docs.add_argument("--out", type=Path, default=Path())
     evidence = commands.add_parser("check-evidence", help="compare evidence files with the claims")
     evidence.add_argument("sources", nargs="+", metavar="NAME=FOLDER")
+    commands.add_parser("preflight", help="what is missing for a real run; changes nothing")
     commands.add_parser("status", help="show the operational state")
     commands.add_parser("approvals", help="list what waits for the owner")
-    for name in ("approve", "deny"):
-        commands.add_parser(name).add_argument("approval_id")
+    commands.add_parser("approve").add_argument("approval_id")
+    deny = commands.add_parser("deny", help="refuse, or ask for a version without some claims")
+    deny.add_argument("approval_id")
+    deny.add_argument("--avoid", action="append", default=[], metavar="CLAIM_ID")
+    deny.add_argument("--note", default="", help="why; never put personal data here")
+    commands.add_parser("corrections", help="list what you told the operator to avoid")
+    commands.add_parser("take-back", help="end a correction").add_argument("entry_id")
+    commands.add_parser("progress", help="the goal, the pilots and the forecasts")
+    commands.add_parser("notifications", help="everything the operator told you")
     for name in ("stop", "resume"):
         commands.add_parser(name).add_argument("--reason", default="owner command")
     commands.add_parser("holds", help="list unclear messages that wait for the owner")
@@ -50,9 +85,19 @@ def _parser() -> argparse.ArgumentParser:
     )
     for name in ("backup", "restore"):
         commands.add_parser(name, help=f"{name} the database").add_argument("path", type=Path)
+    graph = commands.add_parser("graph", help="draw the sales graph, or show the way work took")
+    graph.add_argument("trace_id", nargs="?", help="a trace id, or an outbox id")
+    prune = commands.add_parser("prune-graph", help="delete old checkpoints of finished work")
+    prune.add_argument("--keep-days", type=int, default=7)
+    prune.add_argument("--dry-run", action="store_true", help="only count them")
     traces = commands.add_parser("export-traces", help="write all traces as JSON lines")
     traces.add_argument("path", type=Path)
-    commands.add_parser("serve", help="serve the five provisional tools over local stdio")
+    commands.add_parser("world", help="a local, synthetic world to rehearse in: `world --help`")
+    commands.add_parser("end-run", help="close the open run, so that another can open")
+    commands.add_parser("serve", help="serve the five contract tools over local stdio")
+    http = commands.add_parser("serve-http", help="serve them over signed Streamable HTTP")
+    http.add_argument("--host", default="127.0.0.1")
+    http.add_argument("--port", type=int, default=8080)
     return parser
 
 
@@ -80,6 +125,15 @@ def _list_approvals(operator: Operator) -> None:
                 change = repo.get_change(conn, approval.subject_id)
                 text = change.content_json if change else ""
             print("\n".join(f"    {line}" for line in text.splitlines()))
+            for said in _last_words(operator, conn, approval):
+                print(f"    -- they wrote: {said}")
+
+
+def _last_words(operator: Operator, conn: sqlite3.Connection, approval: Approval) -> list[str]:
+    """The rules know fixed phrases only. A withdrawal in other words can still be seen here."""
+    item = repo.get_outbox(conn, approval.subject_id)
+    said = operator.memory.conversation(conn, item.contact_id) if item else []
+    return [textwrap.shorten(row.content or "", 300) for row in said[-3:]]
 
 
 def _list_holds(operator: Operator) -> None:
@@ -98,20 +152,149 @@ def _explain(operator: Operator, wanted: str) -> None:
             print(f"{row.at}  {row.component}.{row.action}: {row.result}{rule} - {row.reason}")
 
 
+def _graph(operator: Operator, wanted: str | None) -> None:
+    """The drawing comes from the compiled graph, and the way from its checkpoints."""
+    flow = operator.orchestrator.flow
+    if wanted is None:
+        print(flow.diagram())
+        return
+    with operator.db.read() as conn:
+        item = repo.get_outbox(conn, wanted)
+    seen = None
+    for thread_id, node in flow.history(item.trace_id if item else wanted):
+        if thread_id != seen:
+            print(thread_id)
+            seen = thread_id
+        print(f"    {node}")
+    if seen is None:
+        print("no checkpoints for this id")
+        return
+    ahead, _ = flow.place(seen)
+    print(f"next: {', '.join(ahead) or 'nothing, this thread is finished'}")
+
+
+def local_channels(home: Path, clock: Clock) -> dict[str, OrderChannel]:
+    """Both are local files. Nothing is built, bought or sent."""
+    factory = SandboxFactory(home / "factory-orders.jsonl", clock)
+    return {
+        "factory_contract_v1": FactoryV1Channel(factory, SIMULATED_WORLD),
+        "owner_manual": OwnerManualChannel(home / "owner-jobs.jsonl"),
+    }
+
+
+class World:
+    """What reaches outside. By default nothing does: mail and orders are local files."""
+
+    def __init__(self, settings: Settings, clock: Clock) -> None:
+        self.tokens = WorldTokens(settings.home / "world")
+        self.mapping = load_map(settings.map_file) if settings.map_file else SimHoursMap()
+        self.client: WorldClient | None = None
+        self.mail: MailTransport = SandboxMail(settings.home / "sandbox-mail.jsonl")
+        channels: dict[str, OrderChannel] = {}
+        if settings.mode == "sim":  # in their world a local file must not pass for a pilot
+            channels = local_channels(settings.home, clock)
+        if settings.factory == "vdh" and settings.factory_world_file:
+            harness = FactoryHttpClient(
+                settings.factory_url, settings.factory_secret, lambda: self.operator.is_stopped()
+            )
+            channels["factory_contract_v1"] = FactoryV1Channel(
+                harness, load_world(settings.factory_world_file)
+            )
+        self.orders = DeliveryDesk(channels)
+        self._operator: Operator | None = None
+        if settings.mode == "simhours":
+            if self.mapping.send_message is None:
+                raise MappingError("FIELDLINE_MODE=simhours needs tools.send_message in the map")
+            self.client = WorldClient(
+                lambda: self.tokens.load(self.operator.open_run_id()),
+                lambda: self.operator.is_stopped(),
+                lambda: self.operator.clock.earliest(),
+            )
+            self.mail = WorldMail(self.client, self.mapping.send_message, self.mapping.find_message)
+
+    @property
+    def operator(self) -> Operator:
+        if self._operator is None:
+            raise RuntimeError("the operator is not connected yet")
+        return self._operator
+
+    def connect(self, operator: Operator) -> None:
+        self._operator = operator
+
+
+def _serve(settings: Settings, world: World, http: tuple[str, int] | None) -> int:
+    """Intake and work side by side: the endpoint stores events, the runner acts on them."""
+    operator = world.operator
+    operator.start()
+    runner = Runner(
+        operator, operator.beat, tick_s=settings.tick_s, heartbeat_s=settings.heartbeat_s
+    )
+    endpoint = OperatorEndpoint(
+        operator,
+        runner.wake,
+        tokens=world.tokens,
+        ready=lambda: runner.ready,
+        describe={"repo_url": settings.repo_url} if settings.repo_url else None,
+    )
+    try:
+        runner.start()
+        if http is None:
+            anyio.run(serve_stdio, endpoint)
+        else:
+            serve_http(endpoint, settings.endpoint_secret or "", operator.db, *http)
+    finally:
+        runner.close()
+        operator.close()
+    return 0
+
+
 def _restore(settings: Settings, operator: Operator, source: Path) -> int:
     target = settings.home / "operator.db"
     if target.exists():
         print(f"{target} exists. Move it away first; nothing was changed.")
         return 1
+    settings.home.mkdir(parents=True, exist_ok=True)
+    operator.kill.write_file()  # first: a restore that is cut off must not start as if running
     Database(source).backup(target)
-    operator.prepare()
     operator.after_restore()
+    operator.prepare()
     print("restored and stopped. Check recent opt-outs and sent mail, then run: fieldline resume")
     return 0
 
 
+def _stop(operator: Operator, world: World, *, by: str, reason: str) -> int:
+    """The stop holds in any case. Exit code 1 says that one request is still out."""
+    report = operator.stop(by=by, reason=reason)
+    world.tokens.keep_only(operator.open_run_id())
+    print("stopped")
+    if report.run_id:
+        print(f"run {report.run_id} is closed for good, with {report.open_actions} actions open")
+    if report.write_under_way:
+        print("one request is still under way and cannot be called back; look again soon")
+    if report.unresolved:
+        print(f"{report.unresolved} actions have no known outcome: see `fieldline notifications`")
+    return int(report.write_under_way)
+
+
+def _local_world(argv: list[str]) -> int:
+    """The simulator is not part of the installed package, so only a checkout has it."""
+    try:
+        world = importlib.import_module("fieldline_world.cli")
+    except ModuleNotFoundError as exc:
+        if exc.name is None or not exc.name.startswith("fieldline_world"):
+            raise
+        print("`fieldline world` needs a checkout of the repository: it is not in the package")
+        return 1
+    return int(world.main(argv))
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["world"]:
+        return _local_world(argv[1:])
     args = _parser().parse_args(argv)
+    if args.command == "preflight":  # first: it also reports settings that nothing else accepts
+        return preflight.report(os.environ)
     settings = Settings.from_env(os.environ)
     configure_logging(settings.log_level)
 
@@ -123,14 +306,19 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(problems) or "all evidence files match")
         return int(bool(problems))
 
-    operator = Operator(settings, SandboxMail(settings.home / "sandbox-mail.jsonl"))
+    clock: Clock = FileClock(settings.clock_file) if settings.clock_file else SystemClock()
+    world = World(settings, clock)
+    operator = Operator(
+        settings, world.mail, clock=clock, orders=world.orders, event_fields=world.mapping.events
+    )
+    world.connect(operator)
     if args.command == "serve":
-        operator.start()
-        try:
-            anyio.run(serve_stdio, OperatorEndpoint(operator))
-        finally:
-            operator.close()
-        return 0
+        return _serve(settings, world, None)
+    if args.command == "serve-http":
+        if not settings.endpoint_secret:
+            raise ConfigError("serve-http needs SIMHOURS_OPERATOR_SECRET: nothing runs unsigned")
+        load_webhook(settings.endpoint_secret)  # fail before the operator starts
+        return _serve(settings, world, (args.host, args.port))
 
     if args.command == "restore":
         return _restore(settings, operator, args.path)
@@ -142,8 +330,28 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "approvals":
         _list_approvals(operator)
     elif args.command in ("approve", "deny"):
-        grant = args.command == "approve"
-        print(operator.decide(args.approval_id, grant=grant, by=owner).state)
+        if args.command == "approve":
+            done = operator.decide(args.approval_id, grant=True, by=owner)
+        else:
+            done = operator.decide(
+                args.approval_id, grant=False, by=owner, avoid=tuple(args.avoid), note=args.note
+            )
+        print(done.state)
+    elif args.command == "corrections":
+        with operator.db.read() as conn:
+            for row in operator.memory.current(conn, Scope.BUSINESS, lessons.SUBJECT):
+                print(f"{row.entry_id}  {row.created_at}  {row.content}")
+    elif args.command == "take-back":
+        found = operator.take_back_correction(args.entry_id, by=owner)
+        print("taken back" if found else "no such correction")
+    elif args.command == "progress":
+        print(json.dumps(operator.progress(), indent=2))
+    elif args.command == "notifications":
+        with operator.db.read() as conn:
+            for kind, subject, message in repo.list_notifications(conn):
+                print(f"{kind}  {subject}  {message}")
+    elif args.command == "end-run":
+        print(operator.end_run(by=owner) or "no run is open")
     elif args.command == "holds":
         _list_holds(operator)
     elif args.command == "review":
@@ -156,12 +364,19 @@ def main(argv: list[str] | None = None) -> int:
         print(operator.inbox.retry(args.session_id, args.event_id))
     elif args.command == "explain":
         _explain(operator, args.id)
+    elif args.command == "graph":
+        _graph(operator, args.trace_id)
+    elif args.command == "prune-graph":
+        if args.keep_days < 0:
+            raise ConfigError("--keep-days must be zero or more")
+        keep = timedelta(days=args.keep_days)
+        threads, freed = operator.prune_graph(keep, dry_run=args.dry_run)
+        print(f"{threads} finished threads {'found' if args.dry_run else 'deleted'}, {freed} bytes")
     elif args.command == "backup":
         operator.db.backup(args.path)
         print(f"backup written to {args.path}")
     elif args.command == "stop":
-        operator.stop(by=owner, reason=args.reason)
-        print("stopped")
+        return _stop(operator, world, by=owner, reason=args.reason)
     elif args.command == "resume":
         operator.resume(by=owner, reason=args.reason)
         print("running")
