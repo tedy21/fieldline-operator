@@ -18,9 +18,15 @@ classifiers = [
 ]
 # Runtime dependencies are added only when a component needs them.
 dependencies = [
-    "jsonschema>=4.23",  # registry entries and the provisional endpoint contract
-    "mcp>=1.20,<2",      # endpoint transport only (adapters/simhours/mcp_server.py)
+    "httpx>=0.27",       # calls to the world (adapters/simhours/world.py)
+    "jsonschema>=4.23",  # registry entries and the Operator contract
+    "langgraph>=1.0",    # the sales graph (executor/flow.py)
+    "langgraph-checkpoint-sqlite>=3.0",  # its place after a restart (persistence/checkpoints.py)
+    "mcp>=1.20,<2",      # the endpoint and the world client (adapters/simhours/)
     "pyyaml>=6.0",       # registry seeds
+    "standardwebhooks>=1.4.2",  # signature checks
+    "starlette>=0.40",   # the signed HTTP endpoint
+    "uvicorn>=0.30",
 ]
 
 [project.scripts]
@@ -45,11 +51,15 @@ path = "src/fieldline_operator/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/fieldline_operator"]
 
+# A checkout can also import the simulators in evals/. The wheel does not contain them.
+[tool.hatch.build]
+dev-mode-dirs = ["src", "evals"]
+
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "evals", "tests"]
 addopts = [
     "-ra",
     "--strict-markers",
@@ -78,7 +88,7 @@ skip_covered = true
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "evals"]
 
 [tool.ruff.lint]
 select = [
@@ -100,6 +110,6 @@ select = [
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = "src"
-packages = ["fieldline_operator"]
+mypy_path = "src:evals"
+packages = ["fieldline_operator", "fieldline_evals", "fieldline_world"]
 warn_unreachable = true
