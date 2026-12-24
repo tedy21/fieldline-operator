@@ -1,3 +1,104 @@
 # Architecture
 
-> **Placeholder.** Will be cut down from the planning architecture to no more than two pages once the components exist. It will include the measured one-agent versus several-agent comparison. Until then, see the *Planned architecture* section in [README.md](README.md).
+A LangGraph graph routes the work between a lead and three specialists. Specialists answer questions;
+deterministic code decides and acts.
+
+```text
+signed call -> endpoint -> inbox (stored, deduplicated, its handler adds a task) --wake--+
+owner's decisions, due follow-ups --------------------------------------------------tick--> runner
+                                                                                           |
+  operator.db <--- reads what is still to do --- LEAD <---- every node returns ------------+
+  (all facts)                                     |
+      ^        +-------------+-------------+------+------+----------+----------+----------+
+      |        v             v             v             v          v          v          v
+      |  qualification    product    conversation     policy    approval    outbox     record,
+      |        |             |             |          engine    interrupt      |       handoff,
+      |        +-- ContextAssembler, then the agent -+   |          |          |       follow_up
+      +------------------ each node stores its effect ---+----------+          v
+                                                              mail, world client, delivery desk
+  graph.db: where each thread is. Ids and verdicts only; safe to delete while the operator is off
+  heartbeat: retries stored events, picks up abandoned tasks, looks up uncertain sends,
+             follows pilots, reminds the owner once
+```
+
+| Part | Does | Code |
+|---|---|---|
+| Endpoint | Operator contract v1: five MCP tools over signed HTTP or stdio. Stores events and wakes the runner. No agent runs inside a call | `adapters/simhours/` |
+| World client | Calls the world's tools with the run's token. Reads repeat, a write is tried once, and none begins after a stop | `adapters/simhours/world.py` |
+| Runner | One thread. Works when woken, and at a tick for what nobody announces | `executor/runner.py` |
+| Heartbeat | Repairs what is safe to repair; reports the rest through `status` | `executor/heartbeat.py` |
+| Graph | The lead picks the next node; `interrupt` pauses for the owner. No model | `executor/flow.py` |
+| Orchestrator | What the nodes call: builds context, checks and stores answers, moves the workflow | `executor/` |
+| Qualification agent | Fills in the record, with a quote for every fact, and decides on fit | `qualify`, `summarise_need` |
+| Product agent | Says what is shown, not shown or unknown; recommends a product with its limits | `assess`, `solve` |
+| Conversation agent | Reads messages, and writes replies and follow-ups from registered parts | `read`, `compose` |
+
+The agents are not three systems talking to each other. Each is a graph node, a registry record
+(instructions, context recipe, what it may ask for) and a function that answers one task. Today that function is
+**rules** (`agents/rules.py`). A model takes over through the gateway if a provider is configured;
+none is built. What each agent sees: [CONTEXT.md](CONTEXT.md).
+
+**Why several roles in one graph.** Each role gets a smaller context: the agent that judges evidence
+never reads a prospect's instructions, and the one that writes never sees another person's words. One
+lead keeps one writer per prospect. We have not measured one agent against several.
+
+## Threads
+
+One graph thread is one piece of work: `run_id/prospect_id/trace_id`, for one event or one follow-up. The
+lead takes a person's oldest task first, so a newer message can still cancel an older reply. Resuming
+a thread permits nothing: approval, policy, content and the kill switch are read again from `operator.db`.
+`fieldline graph <trace id>` shows the way a thread took. Why LangGraph:
+[decision 0006](docs/decisions/0006-langgraph.md).
+
+## Workflow
+
+`NEW → CONTACTED → ENGAGED → QUALIFICATION_PENDING → QUALIFIED → SOLUTION_PROPOSED →
+PILOT_PROPOSED → WON`, with `AWAITING_APPROVAL` and `FOLLOW_UP_PENDING` in between, and `LOST`,
+`NURTURE` and `OPTED_OUT` as other ends. A proposal counts once it was delivered, and a win needs a
+placed order that the owner approved. An order carries the terms that were accepted; if they changed
+since, the owner decides. If the prospect takes back what the sale rests on, the offer ends at once
+([decision 0009](docs/decisions/0009-which-statement-counts.md)). An approval covers one action, content, recipient and set of rules: if one of them
+changes before the action leaves, it is cancelled and the owner is told.
+
+## Runs
+
+`start_session` opens a run, one at a time. Its events carry simulated time, which only moves forward.
+Every stop (the contract's, the owner's, the `KILL` file) ends the run for good and cancels what has not left;
+after a `resume` only a new run works ([decision 0008](docs/decisions/0008-one-stop.md)). Every first answer is stored by run, event or stop id; a repeat gets that answer.
+
+## Policy tiers
+
+`ALLOW`, `ALLOW_AND_NOTIFY`, `REQUIRE_APPROVAL`, `DENY`, set per rule in `registry/rules/` and never
+looser than a floor in code. Checked when an action is written and again when it leaves. See
+[RULES.md](RULES.md) and [AUTONOMY.md](AUTONOMY.md).
+
+## Delegation
+
+An agent can only ask for a capability. The orchestrator picks the helper, stores the task, shares the
+question and registry facts, and returns the result. Limits: 3 levels, 2 rounds of help, 3 attempts,
+15 tasks per trigger, 80 per prospect, and never an agent that already waits further up.
+
+## What survives a crash
+
+| What | Guarantee |
+|---|---|
+| Events | Processed **once in effect**. The handler and the "processed" mark share one transaction, and the event id is unique per session |
+| Graph nodes | An interrupted node runs again from its start. Its effect happens once, because it checks and marks itself in one transaction |
+| Agent work | May run **more than once**; its answer takes effect once. It is stored before it is applied |
+| Messages and orders | Sent **at most once per attempt**, then looked up by key. If the service cannot tell, the action stays `uncertain` until it can or the owner settles it. Never sent again on a guess |
+| Follow-ups | Fire once per key. Over 14 days late they are dropped and reported |
+
+This rests on a service that can look an order or message up by our key. Exactly-once delivery does
+not exist without that. One process owns a home folder, by a file lock. Limits, measurements and what to do
+after damage: [docs/reliability.md](docs/reliability.md).
+
+## Adding things
+
+A product, claim, price, rule, template or agent is a YAML file checked against a schema. After the
+first start a changed file is a proposal that the owner approves. A new product needs a `channel`: the
+factory or the owner's own job list. A new kind of agent task needs code, and a new specialist also a node.
+
+## Not built
+
+A model provider, real mail and calendar, the Sim Hours relay, and messages that keep a customer informed about
+their pilot: only the owner is told. The client for the Week 2 factory is built, off by default, and saw no build.
