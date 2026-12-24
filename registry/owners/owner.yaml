@@ -1,3 +1,11 @@
 # The one person who can approve, change rules and resume after a stop.
 id: owner-dev
 display_name: The owner
+# What the operator works toward. The measure is counted from placed pilot orders. The owner has not
+# set a target, a period or a deadline, so all stay null: nobody may report the goal as reached.
+goal:
+  measure: pilots_ordered
+  target: null
+  period_days: null
+  deadline: null
+  status: unconfirmed

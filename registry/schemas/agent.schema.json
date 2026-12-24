@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fieldline agent entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "role",
+    "instructions",
+    "may_request",
+    "section_budgets",
+    "tasks"
+  ],
+  "properties": {
+    "id": {
+      "enum": [
+        "qualification",
+        "product",
+        "conversation"
+      ]
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instructions": {
+      "type": "string",
+      "minLength": 1
+    },
+    "may_request": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "technical_assessment",
+          "need_summary"
+        ]
+      }
+    },
+    "section_budgets": {
+      "type": "object",
+      "description": "Characters per section. Nothing is borrowed between sections.",
+      "additionalProperties": false,
+      "required": [
+        "prospect",
+        "conversation",
+        "product",
+        "claims",
+        "task"
+      ],
+      "properties": {
+        "prospect": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "conversation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "product": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "claims": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "task": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "enum": [
+          "read",
+          "compose",
+          "qualify",
+          "summarise_need",
+          "assess",
+          "solve"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "context",
+          "max_output_tokens"
+        ],
+        "properties": {
+          "context": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "brief",
+                "work",
+                "message",
+                "conversation",
+                "profile",
+                "qualification",
+                "solution",
+                "products",
+                "claims",
+                "templates",
+                "prices"
+              ]
+            }
+          },
+          "max_output_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8000
+          }
+        }
+      }
+    }
+  }
+}

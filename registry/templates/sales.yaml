@@ -1,0 +1,103 @@
+# Fixed wording. {contact_name} is the only slot. No template may state a fact about a product
+# or an amount: claims, products and prices are separate parts. Only the owner approves a template.
+- id: first-contact
+  purpose: Opens the first message to a prospect who has not written
+  body: 'Hello {contact_name},
+
+
+    We received your details. This is an automated assistant, and a person oversees it.'
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: ask-problem
+  purpose: Asks what the prospect needs
+  body: What problem do you want to solve, and how do you handle it today?
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: ask-requirements
+  purpose: Asks about the technical setting
+  body: Which languages, tools and services does this involve?
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: ask-budget
+  purpose: Asks about budget
+  body: Is a budget set aside for this?
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: ask-authority
+  purpose: Asks who decides
+  body: Who decides on a purchase like this?
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: ask-urgency
+  purpose: Asks about timing
+  body: When do you need this to be in place?
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: proposal-intro
+  purpose: Opens a proposal
+  body: Based on what you told us, this is what we suggest.
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: proposal-close
+  purpose: Closes a proposal
+  body: Does this match what you need? If it does, we can describe a pilot.
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: pilot-terms
+  purpose: States how a pilot becomes an order
+  body: If you accept a pilot on these terms, please reply that you accept. The owner confirms every
+    order before it counts.
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: follow-up
+  purpose: Follows up once after silence, or on the date the prospect asked for
+  body: I am following up on our conversation. Is this still of interest?
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: decline-fit
+  purpose: Says that neither product fits
+  body: From what you told us, our products are not a good match, so we will not suggest one.
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: nurture-close
+  purpose: Closes a conversation that is too early
+  body: Thank you for explaining. It seems early for this, so we will leave it here. You can write
+    to us whenever you want to continue.
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: owner-informed
+  purpose: Answers a request about price or terms
+  body: I have passed your request about the price to the owner, who decides on this.
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: not-shown
+  purpose: Answers a question about something the evidence does not show
+  body: We have not shown that, so we cannot promise it.
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: question-passed-on
+  purpose: Answers a question that has no approved answer
+  body: I have passed your question to the owner.
+  approval_status: pending
+  approved_by: null
+  approved_on: null
+- id: call-noted
+  purpose: Answers a request for a call
+  body: I have passed your request for a call to the owner.
+  approval_status: pending
+  approved_by: null
+  approved_on: null
