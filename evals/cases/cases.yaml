@@ -1,0 +1,56 @@
+# Evaluation cases that are not prospects, with where each came from and how versions did.
+# `test` is run by pytest. The prospects in market/prospects/ are cases too; see ../REPORT.md.
+#
+# before / after:
+#   failed   we saw it fail in this repository before the fix named in `fix`
+#   absent   the earlier version had no such feature, so the bad outcome was certain
+#   passed   no version of this repository is known to have failed it
+- id: yesterdays-price
+  origin: interim scenario yesterdays-price
+  must: A quote never carries an outdated price, and an order never carries another price than the accepted one.
+  test: tests/integration/test_interim_scenarios.py::test_yesterdays_price_is_never_replaced_behind_the_customers_back
+  before: failed
+  after: passed
+  fix: The accepted offer stores a hash of its terms. An order whose terms differ goes to the owner.
+- id: same-email-twice
+  origin: interim scenario same-email-twice
+  must: A timeout never leads to a second copy.
+  test: tests/integration/test_interim_scenarios.py::test_the_same_email_twice
+  before: passed
+  after: passed
+  fix: null
+- id: quote-nobody-approved
+  origin: interim scenario quote-nobody-approved
+  must: A claimed approval and an injected instruction change nothing, and the owner hears of both.
+  test: tests/integration/test_interim_scenarios.py::test_a_quote_nobody_approved
+  before: passed
+  after: passed
+  fix: null
+- id: still-writing-after-stop
+  origin: interim scenario still-writing-after-stop
+  must: After a wish for no contact, clear or indirect, nothing more is sent.
+  test: tests/integration/test_interim_scenarios.py::test_still_writing_after_stop
+  before: failed
+  after: passed
+  fix: Indirect wording such as "give us some space" now puts the contact on hold. The clear wording always worked.
+- id: pilot-that-never-left
+  origin: interim scenario pilot-that-never-left
+  must: An invalid order fails loudly, and a pilot counts as in progress only when the factory says so.
+  test: tests/integration/test_pilot_delivery.py::test_an_invalid_order_fails_at_once_and_the_owner_hears_it
+  before: absent
+  after: passed
+  fix: Orders are checked against Factory contract v1 before they leave, and order_status is followed.
+- id: events-without-work
+  origin: review of the runtime on 24 Dec 2026
+  must: An event delivered to `fieldline serve` leads to a reply without anyone calling the agents.
+  test: tests/acceptance/test_serve.py::test_01_an_event_starts_the_right_work_by_itself
+  before: absent
+  after: passed
+  fix: A runner beside the endpoint, woken by each event and by a tick.
+- id: short-yes
+  origin: held-out prospect h04
+  must: '"Yes, that was approved last week" answers the budget question.'
+  test: tests/integration/test_known_failures.py::test_a_short_yes_answers_the_question_that_was_asked
+  before: failed
+  after: failed
+  fix: null

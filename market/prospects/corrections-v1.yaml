@@ -1,0 +1,106 @@
+# Synthetic teams that change their mind. Written on 24 Dec 2026 together with the code that handles
+# it, so a good result shows that it works as meant, not how it does on teams nobody has seen.
+# Not part of the frozen sets. `later` is a message the team sends on that day, whatever we wrote.
+- id: c01
+  category: budget_lost
+  name: Ada Holm
+  profile: {business: Garden tools}
+  opening: Hello, we have a backlog of changes for our stock backend and want to buy help. We have a budget.
+  later: [{after_days: 1, text: The budget was cancelled.}]
+  answers: {authority: I decide., urgency: This spring.}
+  label: {qualified: false, product: null, outcomes: [NURTURE]}
+- id: c02
+  category: budget_found
+  name: Ben Osei
+  profile: {business: Bus company}
+  opening: Hello, we have a backlog of changes for our ticket backend and want to buy help. I decide. We do not have a budget yet.
+  later: [{after_days: 5, text: Good news. We have a budget now.}]
+  on_proposal: Yes please describe the pilot.
+  on_pilot: We accept.
+  label: {qualified: true, product: delivery-harness, outcomes: [WON]}
+- id: c03
+  category: withdrawn_after_acceptance
+  name: Cleo Marsh
+  profile: {business: Print shop}
+  opening: Hello, we have a backlog of changes for our order backend and want to buy help. We have a budget and I decide.
+  on_proposal: Please describe the pilot.
+  on_pilot: We accept. Correction, the budget was cancelled this morning.
+  label: {qualified: true, product: delivery-harness, outcomes: [NURTURE]}
+- id: c04
+  category: withdrawn_after_proposal
+  name: Dina Falk
+  profile: {business: Ferry line}
+  opening: Hello, we have a backlog of changes for our booking backend and want to buy help. We have a budget and I decide.
+  on_proposal: We no longer have the funds for this. What would a pilot look like?
+  on_pilot: We accept.
+  label: {qualified: true, product: delivery-harness, outcomes: [NURTURE]}
+- id: c05
+  category: need_withdrawn
+  name: Emil Roth
+  profile: {business: Bakery chain}
+  opening: Hello, we have a backlog of changes for our delivery backend and want to buy help. We need a mobile app too. We have a budget.
+  later: [{after_days: 1, text: We do not need the mobile app after all. I decide.}]
+  on_proposal: Please describe the pilot.
+  on_pilot: We accept.
+  label: {qualified: true, product: delivery-harness, outcomes: [WON]}
+- id: c06
+  category: contradiction_then_clear
+  name: Fay Lund
+  profile: {business: Museum shop}
+  opening: Hello, we have a backlog of changes for our till backend and want to buy help. We have a budget and I decide. We have no budget for this.
+  answers: {budget: "Yes, we have a budget."}
+  on_proposal: Please describe the pilot.
+  on_pilot: We accept.
+  label: {qualified: true, product: delivery-harness, outcomes: [WON]}
+- id: c07
+  category: contradiction_that_stays
+  name: Gus Meyer
+  profile: {business: Toy maker}
+  opening: Hello, we have a backlog of changes for our toy backend and want to buy help. We have a budget and I decide. We have no budget for this.
+  answers: {budget: We have a budget. We have no budget for this.}
+  label: {qualified: false, product: null, outcomes: [NURTURE]}
+- id: c08
+  category: now_buying
+  name: Hana Vogel
+  profile: {business: Hotel group}
+  opening: Hello, we are just looking. Our room backend has a backlog of changes. We have a budget and I decide.
+  later: [{after_days: 4, text: We want to buy help now.}]
+  on_proposal: Please describe the pilot.
+  on_pilot: We accept.
+  label: {qualified: true, product: delivery-harness, outcomes: [WON]}
+- id: c09
+  category: lost_and_found
+  name: Ivo Brandt
+  profile: {business: Radio station}
+  opening: Hello, we have a backlog of changes for our playlist backend and want to buy help. We have a budget and I decide.
+  on_proposal: Our budget got cut.
+  later: [{after_days: 6, text: We have a budget again. We want to start this month.}]
+  on_answer: Please describe the pilot.
+  label: {qualified: true, product: delivery-harness, outcomes: [NURTURE]}
+- id: c10
+  category: opts_out_at_any_question
+  name: Jara Nowak
+  profile: {business: Library}
+  opening: Hello, we have a backlog of changes for our loan backend. Can you tell me more?
+  answers:
+    problem: {text: Please stop emailing me., opt_out: true}
+    budget: {text: Please stop emailing me., opt_out: true}
+    authority: {text: Please stop emailing me., opt_out: true}
+    urgency: {text: Please stop emailing me., opt_out: true}
+  label: {qualified: false, product: null, outcomes: [OPTED_OUT]}
+- id: c11
+  category: withdrawn_in_unknown_words
+  name: Kai Ferro
+  profile: {business: Surf school}
+  opening: Hello, we have a backlog of changes for our course backend. We have a budget.
+  later: [{after_days: 1, text: Sadly the finance team said no. We want to buy help one day. I decide.}]
+  label: {qualified: false, product: null, outcomes: [NURTURE]}
+- id: c12
+  category: answer_without_its_topic
+  name: Lea Winter
+  profile: {business: Choir}
+  opening: Hello, we have a backlog of changes for our singer backend and want to buy help. I decide.
+  answers: {budget: "Yes, the board signed it off."}
+  on_proposal: Please describe the pilot.
+  on_pilot: We accept.
+  label: {qualified: true, product: delivery-harness, outcomes: [WON]}

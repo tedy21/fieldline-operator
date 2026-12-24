@@ -1,0 +1,19 @@
+# Trouble that every run meets in the same way, so that runs can be compared.
+# Mail faults hit the nth message to that prospect (counted from 1).
+#   refused: certainly not sent. lost: no answer, and it never arrived. sent: no answer, but it did.
+mail_faults:
+  d01: {1: sent}
+  d04: {2: refused}
+  d12: {1: lost}
+  d20: {2: sent}
+  d33: {1: refused}
+  h01: {1: lost}
+  h07: {2: sent}
+# Every event of these prospects is delivered twice.
+duplicate_events: [d02, d12, d18, d27, d31, h02, h10]
+# The process dies in the middle of these agent calls (counted over the run) and starts again.
+crash_at_agent_calls: [7, 29, 61]
+# The operator is closed and opened again before work starts on these days.
+restart_on_days: [5, 12]
+days: 45
+reply_after_days: 1

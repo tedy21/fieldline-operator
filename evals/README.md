@@ -1,4 +1,91 @@
 # Evals
 
-`cases/*.yaml` define the evaluation cases. Results are written per system version to
-`results/<version>/<case>.json` and report pass^k. Results are generated, never edited by hand.
+| Path | Holds |
+|---|---|
+| [EVALUATION.md](EVALUATION.md) | Dataset, conditions and criteria, frozen before the first run |
+| [REPORT.md](REPORT.md) | Generated comparison. `uv run python evals/report.py --check` finds a stale one |
+| `run.py`, `fieldline_evals/` | Simulator, scoring and the baseline agents |
+| [WEAKNESSES.md](WEAKNESSES.md) | What is behind the failed teams and the forecast score |
+| `salesweek.py` | The sales weeks: writes RESULTS.md, `traces/` and `memory/` |
+| `passk.py` | Every case five times under different trouble |
+| `bench_flow.py` | Throughput, waiting time and checkpoint size with many prospects |
+| `fieldline_world/`, `world-results/` | The [local world](../docs/local-world.md), and what its full reports found |
+| `cases/cases.yaml` | Cases from the interim scenarios, reviews and known failures |
+| `results/<run>/` | Everything one run did. Never overwritten or edited |
+
+```bash
+uv run python evals/run.py improved teams --name my-run
+```
+
+## After the Operator contract (24 Dec 2026)
+
+The agents' rules did not change, so the scores should not. They did not:
+
+| Run | Compared with | Difference |
+|---|---|---|
+| `contract-v1-teams` (30 teams) | `runtime-v1-teams` | None in any score. Mocked cost 1.963 → 1.980 USD |
+| `contract-v1-heldout` (18 teams) | `runtime-v1-heldout` | None in any score. Mocked cost 1.243 → 1.255 USD |
+| `contract-v1-control-heldout` (baseline) | `runtime-control-heldout` | None in any score. Mocked cost 0.950 → 0.958 USD |
+| `contract-v1-passk` (5 trials each) | `passk-v1` | Identical |
+| `contract-v1-sales` | `sales-weeks-v1` | Same counts. Mocked cost 1.975 → 1.992 USD |
+
+Prompts cost a little more because two agents now get the run's brief. `contract-v1-sales` ran in a copy
+of the repository: RESULTS.md, `traces/` and `memory/` still show `sales-weeks-v1`, so the trace hashes in
+its `summary.json` match no file here.
+
+## After LangGraph (24 Dec 2026)
+
+LangGraph now picks the next step; the rules that judge and write did not change. `before-graph-*` ran on the
+old loop, just before the change.
+
+| Run | Compared with | Difference |
+|---|---|---|
+| `langgraph-teams` (30 teams) | `before-graph-teams` | None, cost included |
+| `langgraph-heldout` (18 teams) | `before-graph-heldout` | None, cost included |
+| `langgraph-control-heldout` (baseline) | `contract-v1-control-heldout` | None, cost included |
+| `langgraph-passk` (5 trials each) | `contract-v1-passk` | Identical |
+| `langgraph-sales` | `contract-v1-sales` | Same outcomes. Brier score 0.335 → 0.304 |
+
+**The better Brier score is no improvement in judgement.** The graph finishes one person before it starts the
+next, so two forecasts were made before two lost sales were scored, and stayed at 0.5. Both were won. With 20
+forecasts that is luck, and always saying 0.5 would still score better (0.25). Two repeats of each version
+gave the same two numbers.
+
+`langgraph-sales` ran in a copy of the repository, like `contract-v1-sales`.
+
+## After the reliability work (24 Dec 2026)
+
+Approvals, recovery and stops changed; the rules that judge and write did not. The code from before ran the
+30 and the 18 teams again on the same day and gave the same scores.
+
+| Run | Compared with | Difference |
+|---|---|---|
+| `hardened-teams` (30 teams) | `langgraph-teams` | None, cost included |
+| `hardened-heldout` (18 teams) | `langgraph-heldout` | None, cost included |
+| `hardened-control-heldout` (baseline) | `langgraph-control-heldout` | None, cost included |
+| `hardened-passk` (5 trials each) | `langgraph-passk` | Identical |
+| `hardened-sales` | `langgraph-sales` | None. Brier score 0.304 |
+
+After the work on stops, the same five ran again as `premarket-*`, in a copy of the repository. All scores, costs
+and message texts equal `hardened-*`; `premarket-passk` is identical.
+
+## After the work on corrections (24 Dec 2026)
+
+What counts as said changed ([decision 0009](../docs/decisions/0009-which-statement-counts.md)). None of the teams
+below corrects itself, so the scores should not move. All runs were made in a copy of the repository.
+
+| Run | Compared with | Difference |
+|---|---|---|
+| `gate-teams` (30 teams) | `premarket-teams` | Same scores and texts. Mocked cost 1.9801 → 1.9795 USD |
+| `gate-heldout` (18 teams) | `premarket-heldout` | None, cost included |
+| `gate-control-heldout` (baseline) | `premarket-control-heldout` | None, cost included |
+| `gate-passk` (5 trials each) | `premarket-passk` | Identical |
+| `gate-sales` | `premarket-sales` | Same outcomes and texts. Brier score 0.304 |
+| `gate-corrections-v1` (12 teams, **new set, not held out**) | `before-gate-corrections-v1`, the old code | Expected outcome 5 → 11 of 12 |
+
+Why three held-out teams fail, and why the forecasts are poor: [WEAKNESSES.md](WEAKNESSES.md).
+
+## Throughput
+
+`throughput-2026-12-24` holds the measurements of `bench_flow.py`. They say nothing about sales quality; see
+[reliability.md](../docs/reliability.md#throughput).

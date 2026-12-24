@@ -1,0 +1,8 @@
+{
+  "market/prospects/teams.yaml": "9d7afdc682febd438dbf14d354497fac40834c7d8a9716d6e97fe0fef71628b3",
+  "market/prospects/heldout.yaml": "cfd4114be669c387b722e4803731e70d1f19c8256c448c72acfd71cd719290e3",
+  "market/prospects/conditions.yaml": "5c7cfe3caae67d2019fd1b161d036992d1402304f98e0bd770c2e9e7a91bd013",
+  "evals/fieldline_evals/market.py": "f9a73201b1640de32e153178e14456f94f55ba4a42478aed97f0cdd646248933",
+  "evals/fieldline_evals/score.py": "c3cf937ec76d5058b9fcbdf2bc461caca1bbab1bb61b108cc056bcde42bdbf85",
+  "evals/fieldline_evals/naive.py": "b0b98967ab564feb1e1a7f35789b7153d404c95bc7b29cfb9e88bf1e115d9610"
+}

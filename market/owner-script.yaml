@@ -1,0 +1,15 @@
+# What the simulated owner does during the sales weeks, by day (day 0 is 2027-01-04).
+# Every price and approval in the simulation is fictional. The real registry stays as it is.
+# The daily routine is in evals/fieldline_evals/market.py: approve registered wording and prices,
+# refuse discounts and free text, answer holds.
+days:
+  9:
+  - {do: correct, avoid: [dh-c4], why: This claim raises questions I cannot answer yet.}
+  11:
+  - {do: change, kind: price, id: dh-pilot, set: {amount: "140.00", effective_date: "2027-01-15"}, why: Setup takes longer than expected.}
+  15:
+  - {do: stop, why: I want to read everything before it goes on.}
+  17:
+  - {do: resume, why: All fine.}
+# Client name to the state in which the simulated factory breaks the order.
+pilots_that_fail: {}
