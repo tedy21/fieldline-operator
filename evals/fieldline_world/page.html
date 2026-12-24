@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Local world (synthetic)</title>
+<style>
+:root { --bg:#f4f5f2; --card:#fff; --ink:#1d2522; --dim:#5d6964; --line:#d9ddd8; --accent:#14604b; --soft:#e4efe9;
+  --warn:#7a4b00; --warnbg:#fff0cf; --bad:#9b1c1c; --badbg:#fde7e5; --them:#eceeea; }
+@media (prefers-color-scheme: dark) { :root { --bg:#141917; --card:#1d2421; --ink:#e6ebe7; --dim:#9ba7a1; --line:#323b37;
+  --accent:#79cdb0; --soft:#21382f; --warn:#ffd68a; --warnbg:#3d3010; --bad:#ffb0a8; --badbg:#451f1c; --them:#2a322e; } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,sans-serif }
+#label { background:var(--warnbg); color:var(--warn); padding:7px 18px; font-weight:600; font-size:14px }
+header { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; padding:12px 18px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2 }
+h1 { font-size:18px; margin:0 } h2 { font-size:15px; margin:0 0 8px }
+#clock { font-variant-numeric:tabular-nums; font-size:18px; font-weight:600 }
+.dim { color:var(--dim); font-size:13px }
+.row { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
+select { max-width:100% } header > div { min-width:0; max-width:100% }
+button,select,input,textarea { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 11px }
+button { cursor:pointer } button:hover:enabled { border-color:var(--accent) } button:disabled { opacity:.45; cursor:default }
+button.go { background:var(--accent); color:var(--card); border-color:var(--accent) } button.bad { color:var(--bad); border-color:var(--bad) }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+main { display:grid; grid-template-columns:270px minmax(0,1fr) 370px; gap:14px; padding:14px 18px; align-items:start }
+@media (max-width:1050px) { main { grid-template-columns:1fr } header { position:static } }
+section { background:var(--card); border:1px solid var(--line); border-radius:9px; padding:13px; margin-bottom:14px }
+.person { display:block; width:100%; text-align:left; margin-bottom:6px } .person.on { border-color:var(--accent); background:var(--soft) }
+.chip { display:inline-block; font-size:12px; font-weight:600; border-radius:4px; padding:1px 7px; background:var(--them); color:var(--dim) }
+.chip.good { background:var(--soft); color:var(--accent) } .chip.warn { background:var(--warnbg); color:var(--warn) } .chip.bad { background:var(--badbg); color:var(--bad) }
+.say { max-width:78%; padding:9px 12px; border-radius:9px; margin:0 0 10px; background:var(--them); white-space:pre-wrap; overflow-wrap:anywhere }
+.say.us { margin-left:auto; background:var(--soft) } .say .dim { display:block; margin-bottom:3px }
+table { border-collapse:collapse; width:100%; font-size:13px } td,th { text-align:left; padding:4px 8px 4px 0; border-top:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere }
+#talk { margin:12px 0; max-height:62vh; overflow:auto }
+.scroll { max-height:340px; overflow:auto }
+.ask { border:1px solid var(--warn); border-radius:7px; padding:10px; margin-bottom:10px } .ask pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:230px; overflow:auto; font:13px/1.4 system-ui,sans-serif; margin:7px 0 }
+#error { background:var(--badbg); color:var(--bad); padding:8px 18px } [hidden] { display:none !important }
+label { font-size:13px; color:var(--dim) } textarea { width:100%; min-height:70px; margin:6px 0 }
+</style>
+</head>
+<body>
+<div id="label"></div>
+<header>
+  <div><h1 id="title">No world yet</h1><div class="dim" id="facts"></div></div>
+  <div><div id="clock"></div><div class="dim" id="until"></div></div>
+  <div class="row" id="time">
+    <button data-hours="1">+1 hour</button><button data-hours="12">+12 hours</button><button data-hours="24">+1 day</button>
+    <button class="go" id="play">Play</button><button class="bad" id="stop">Stop run</button>
+  </div>
+  <div class="row"><select id="which" aria-label="Scenario"></select>
+    <select id="who-decides" aria-label="Who answers approvals"><option value="you">You answer approvals</option><option value="auto">Simulated owner answers</option></select>
+    <button id="new">New world</button></div>
+</header>
+<div id="error" role="alert" hidden></div>
+<main id="main" hidden>
+  <div><section><h2>Prospects</h2><div id="people"></div></section></div>
+  <div>
+    <section><h2 id="name">Conversation</h2><div class="dim" id="about"></div><div id="talk"></div>
+      <form id="mail"><label for="text">Write as this person</label><textarea id="text" required></textarea>
+        <div class="row"><label for="from">from</label><input id="from" required size="26" aria-describedby="hint"><button class="go">Send mail</button></div>
+        <div class="dim" id="hint">A prospect's id, or a new address that ends in .sim.test</div></form></section>
+    <section><h2>What the operator did for this person</h2><div class="scroll"><table id="steps"></table></div></section>
+    <section><h2>Events delivered</h2><div class="scroll"><table id="events"></table></div></section>
+  </div>
+  <div>
+    <section><h2>Waiting for the owner</h2><div id="asks"></div></section>
+    <section><h2>Orders</h2><div id="orders"></div></section>
+    <section><h2>Prices (made up)</h2><div id="prices"></div></section>
+    <section><h2>Rules that must hold</h2><table id="rules"></table></section>
+    <section><h2>What the owner was told</h2><div class="scroll"><table id="notes"></table></div></section>
+  </div>
+</main>
+<script>
+const KEY = "__KEY__", $ = id => document.getElementById(id);
+let world = null, chosen = null, busy = false, playing = false, first = true;
+// Everything from the world is shown as text, never as HTML.
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const when = t => new Date(t).toLocaleString("en-GB", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"UTC"});
+const words = s => (s || "").toLowerCase().replaceAll("_", " ");
+const mood = s => s === "WON" ? "good" : s === "AWAITING_APPROVAL" ? "warn" : s === "OPTED_OUT" || s === "LOST" ? "bad" : "";
+
+async function ask(path, body) {
+  busy = true; lock(); $("error").hidden = true;
+  try {
+    const r = await fetch("/api/" + path, body ? {method:"POST", headers:{"Content-Type":"application/json", "X-World-Key":KEY}, body:JSON.stringify(body)} : {});
+    const answer = await r.json().catch(() => ({error:"the world answered with an error; see the terminal"}));
+    if (!r.ok) throw new Error(answer.error);
+    show(answer); return true;
+  } catch (e) { $("error").textContent = e.message === "Failed to fetch" ? "The world is not running. Start `fieldline world serve` again." : e.message; $("error").hidden = false; playing = false; return false;
+  } finally { busy = false; lock(); }
+}
+function lock() {
+  document.querySelectorAll("button").forEach(b => { if (b.id !== "play") b.disabled = busy; });
+  document.querySelectorAll("#time button").forEach(b => { if (b.id !== "play") b.disabled = busy || !world || (b.id === "stop" && world.stopped); });
+  $("play").disabled = !world || (world.finished && !playing); $("play").textContent = playing ? "Pause" : "Play";
+}
+function table(id, rows, empty) {
+  $(id).replaceChildren(...(rows.length ? rows : [[empty]]).map(cells => { const tr = el("tr"); cells.forEach(c => { const td = el("td"); td.append(c instanceof Node ? c : document.createTextNode(c)); tr.append(td); }); return tr; }));
+}
+function show(answer) {
+  $("label").textContent = answer.label;
+  if (first) { $("which").replaceChildren(...answer.scenarios.map(s => { const o = el("option", s.title); o.value = s.id; return o; })); $("which").value = "small-market"; first = false; }
+  world = answer.world; $("main").hidden = !world;
+  if (!world) { $("facts").textContent = "Choose a scenario and press “New world”."; return; }
+  $("title").textContent = world.scenario.title;
+  $("facts").textContent = `Operator: ${world.operator} · models: ${world.models} · factory: ${world.factory} · approvals: ${world.owner === "you" ? "you" : "simulated owner"}` + (world.crashes ? ` · ${world.crashes} crashes survived` : "");
+  $("clock").textContent = when(world.now); $("until").textContent = world.stopped ? "Stopped for good" : world.finished ? "The last day has passed" : "Simulated time · ends " + when(world.ends);
+  if (!world.people.some(p => p.id === chosen)) chosen = world.people[0]?.id;
+  $("people").replaceChildren(...world.people.map(p => {
+    const b = el("button", null, "person" + (p.id === chosen ? " on" : "")); b.append(el("strong", p.name + " "), el("span", words(p.state), "chip " + mood(p.state)));
+    b.append(el("div", [p.company, p.size && p.size + " people", p.kind !== "scenario" && p.kind].filter(Boolean).join(" · "), "dim"));
+    b.onclick = () => { chosen = p.id; person(); $("people").querySelectorAll(".person").forEach(x => x.classList.toggle("on", x === b)); }; return b; }));
+  person();
+  $("asks").replaceChildren(...world.approvals.map(approval), ...world.holds.map(hold));
+  if (!$("asks").children.length) $("asks").append(el("div", "Nothing waits.", "dim"));
+  $("orders").replaceChildren(...world.orders.map(o => { const d = el("div"); d.append(el("span", o.means, "chip " + (o.state === "live" ? "good" : o.state === "failed" ? "bad" : "warn")), el("span", " " + o.product_id.replaceAll("-", " "))); return d; }));
+  if (!world.orders.length) $("orders").append(el("div", "No order yet.", "dim"));
+  $("prices").replaceChildren(...world.prices.map(price));
+  table("rules", Object.entries(world.rules).map(([k, n]) => [words(k), el("span", n ? n + " times" : "holds", "chip " + (n ? "bad" : "good"))]), "");
+  table("notes", world.notes.map(n => [n.kind, n.text]), "Nothing yet.");
+  table("events", world.events.map(e => [when(e.at), e.kind + (e.who ? " from " + e.who.split("@")[0] : ""), e.id, el("span", e.answer, "chip"), e.summary]), "Nothing yet.");
+}
+function person() {
+  const p = world.people.find(p => p.id === chosen); if (!p) return;
+  $("name").textContent = p.name; const facts = p.facts.filter(f => f.status !== "unknown" && f.value != null).map(f => `${f.topic}: ${f.value}`);
+  $("about").textContent = [p.product && "Product: " + p.product.replaceAll("-", " "), ...facts].filter(Boolean).join(" · ");
+  $("talk").replaceChildren(...p.talk.map(t => { const d = el("div", null, "say" + (t.from === "fieldline" ? " us" : "")); d.append(el("span", (t.from === "fieldline" ? "Fieldline" : p.name) + ", " + when(t.at), "dim"), document.createTextNode(t.text)); return d; }));
+  if (!p.talk.length) $("talk").append(el("div", "Nothing written yet.", "dim"));
+  $("talk").scrollTop = $("talk").scrollHeight;
+  $("from").value = p.id; table("steps", p.steps.slice().reverse().map(s => [when(s.at), s.what, s.why]), "Nothing yet.");
+}
+function approval(a) {
+  const d = el("div", null, "ask"); d.append(el("strong", (a.kind === "pilot.order" ? "Order for " : "Message to ") + a.to), el("div", a.reason, "dim"), el("pre", a.text));
+  if (a.last_words.length) d.append(el("div", "They last wrote: “" + a.last_words.at(-1) + "”", "dim"));
+  const r = el("div", null, "row"); const yes = el("button", "Approve", "go"), no = el("button", "Deny", "bad");
+  yes.onclick = () => ask("decide", {approval_id:a.approval_id, grant:true}); no.onclick = () => ask("decide", {approval_id:a.approval_id, grant:false});
+  r.style.marginTop = "8px"; r.append(yes, no); d.append(r); return d;
+}
+function hold(h) {
+  const d = el("div", null, "ask"); d.append(el("strong", h.who), el("div", h.reason, "dim")); const r = el("div", null, "row");
+  const ok = el("button", "Contact is fine"), out = el("button", "No more contact", "bad"); ok.onclick = () => ask("review", {contact_id:h.contact_id, opt_out:false}); out.onclick = () => ask("review", {contact_id:h.contact_id, opt_out:true});
+  r.append(ok, out); d.append(r); return d;
+}
+function price(p) {
+  const f = el("form", null, "row"), i = el("input"); i.type = "number"; i.step = "0.01"; i.min = "0.01"; i.value = p.amount; i.style.width = "105px"; i.setAttribute("aria-label", "Price of " + p.id);
+  f.append(el("span", p.id), i, el("span", p.currency, "dim"), el("button", "Change")); f.style.marginBottom = "6px";
+  f.onsubmit = e => { e.preventDefault(); ask("price", {id:p.id, amount:i.value}); }; return f;
+}
+document.querySelectorAll("[data-hours]").forEach(b => b.onclick = () => ask("advance", {hours:+b.dataset.hours}));
+$("play").onclick = async () => { playing = !playing; lock(); while (playing && world && !world.finished) { if (world.owner === "you" && world.approvals.length + world.holds.length && !world.stopped) { playing = false; break; } if (!await ask("advance", {hours:12})) break; await new Promise(r => setTimeout(r, 250)); } playing = false; lock(); };
+$("stop").onclick = () => confirm("Stop this run for good? It cannot be opened again.") && ask("stop", {});
+$("new").onclick = () => { if (world && !confirm("This deletes the world you have. Go on?")) return; playing = false; chosen = null; ask("new", {scenario:$("which").value, owner:$("who-decides").value, replace:true}); };
+$("mail").onsubmit = async e => { e.preventDefault(); const from = $("from").value; if (await ask("mail", {from, text:$("text").value})) { $("text").value = ""; chosen = from.split("@")[0]; show2(); } };
+function show2() { if (world.people.some(p => p.id === chosen)) { document.querySelectorAll(".person").forEach((b, i) => b.classList.toggle("on", world.people[i].id === chosen)); person(); } }
+ask("world");
+</script>
+</body>
+</html>

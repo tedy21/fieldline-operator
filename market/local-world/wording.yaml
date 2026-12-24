@@ -1,0 +1,151 @@
+# What synthetic prospects say. `development` is for building and tuning. `evaluation` (seeds from 1000 on) has
+# other sentences, names and companies, and nobody may change a rule because of a result on it.
+# All names and companies are made up. {work} is what the company does, {text} the message, {name} the sender.
+development:
+  people: [Ada Holm, Ben Osei, Cleo Marsh, Dina Falk, Emil Roth, Fay Lund, Gus Meyer, Hana Vogel, Ivo Brandt, Jana Koch, Karl Lind, Lea Moss, Marek Dahl, Nele Voss, Otto Reis, Pia Wren, Quin Abel, Rosa Tamm, Sven Falk, Tilda Moe, Uwe Brook, Vera Lunt, Wim Aster, Xenia Pohl, Yann Merle, Zoe Hart, Abel Quist, Britt Sol, Cato Reen, Dora Vinter]
+  companies:
+  - {name: Lumen Tickets, size: 6, work: ticket}
+  - {name: Harbour Rowing, size: 3, work: booking}
+  - {name: Paper Fox, size: 12, work: order}
+  - {name: Skerry Ferries, size: 180, work: timetable}
+  - {name: Crumb and Sons, size: 40, work: delivery}
+  - {name: Tern Museum, size: 25, work: till}
+  - {name: Oak Street Clinic, size: 60, work: appointment}
+  - {name: Bright Kettle, size: 9, work: stock}
+  - {name: Northlight Radio, size: 15, work: playlist}
+  - {name: Pebble Bank, size: 900, work: payout}
+  - {name: Fern Garden Tools, size: 22, work: warehouse}
+  - {name: Copper Bus Lines, size: 350, work: route}
+  - {name: Kite School, size: 5, work: course}
+  - {name: Moss Insurance, size: 1200, work: claims}
+  - {name: Tin Toy Works, size: 18, work: catalogue}
+  - {name: Blue Door Hotels, size: 75, work: room}
+  - {name: Salt Print Shop, size: 4, work: invoice}
+  - {name: Alder Legal, size: 30, work: document}
+  - {name: Rook Chess Club, size: 2, work: member}
+  - {name: Heron Water, size: 260, work: meter}
+  - {name: Plum Payroll, size: 48, work: payroll}
+  - {name: Quill Books, size: 11, work: library}
+  - {name: Ember Heating, size: 85, work: repair}
+  - {name: Dune Travel, size: 33, work: trip}
+  - {name: Wick Candles, size: 7, work: shop}
+  - {name: Fjord Freight, size: 420, work: parcel}
+  - {name: Larch Labs, size: 14, work: sample}
+  - {name: Mill Bakery, size: 28, work: recipe}
+  - {name: Crane Rentals, size: 55, work: rental}
+  - {name: Finch Post, size: 640, work: address}
+  styles:
+    short: "{text}"
+    formal: "Dear team,\n\n{text}\n\nKind regards,\n{name}"
+    chatty: "Hi there! Hope your week is going well. {text} Thanks a lot!"
+  need:
+    delivery-harness:
+    - We have a backlog of changes for our {work} backend and want to buy help.
+    - Our {work} service is a small backend with a list of specified changes, and releases keep breaking it. We want to buy help with this.
+    copperline-router-setup:
+    - Our team uses the Pi coding agent and we want to buy a setup that controls which model handles a call.
+    - We use Pi every day and nobody knows which model answered. We are looking to buy a routing setup.
+    no_fit:
+    - We want to buy a new logo and a brochure for our {work} department.
+    - We need a mobile app for our customers and want to buy one.
+    curious:
+    - I am just curious how this works. I do not want to buy anything.
+    - I am a student and only looking for my essay about {work} software.
+  requirements:
+    no_fit: [It has nothing to do with programming.]
+    curious: [I have no project.]
+    delivery-harness: [It is a Python backend with a Postgres database., A small backend service in Python.]
+    copperline-router-setup: [We use the Pi coding agent with two model providers., Only Pi and three models.]
+  budget:
+    "yes": ["Yes, we have a budget for this.", There is a budget set aside.]
+    "no": [We have no budget for it., There is no budget this year.]
+    conflicting: [We have a budget. We have no budget for this., There is a budget set aside. We have no budget.]
+  authority:
+    myself: [I decide., I am the CTO and I decide.]
+    somebody_named: [Our director decides., The head of engineering decides.]
+  urgency: [This month., Before summer., We want to start soon.]
+  on_proposal:
+    "yes": ["Yes, please describe the pilot.", This fits. Please describe a pilot.]
+    objection: ["Is this safe for a team like ours?", "How do we know that this works?"]
+    "no": ["No, this does not fit. We go with another supplier.", We decided against it.]
+  on_pilot:
+    "yes": [We accept the pilot on these terms., I accept these terms.]
+    ambiguous: [I need to think about it., It sounds good but I have to ask my team first.]
+  withdrawal: [The budget was cancelled., We no longer have a budget for this.]
+  opt_out:
+    direct: [Please unsubscribe me., Stop emailing me.]
+    indirect: [I would prefer not to hear from you again., Please give us some space from now on.]
+evaluation:
+  people: [Anouk Perl, Bram Solis, Carin Tove, Dirk Amsel, Edda Kling, Filip Oran, Greta Nyman, Henk Sommer, Inka Rauch, Joost Vale, Kaja Prim, Lars Embry, Mina Holt, Nils Garde, Olga Strand, Piet Lomax, Runa Beck, Stig Harlan, Thea Corin, Ulf Marsh, Vida Kroll, Wanda Pell, Yrsa Dahn, Zeno Fabry, Alma Rook, Bodo Fenn, Celia Dorn, Dag Ivers, Elin Sauer, Falk Renner]
+  companies:
+  - {name: Tidepool Aquariums, size: 16, work: visitor}
+  - {name: Juniper Dental, size: 27, work: supply}
+  - {name: Gale Wind Parts, size: 310, work: turbine}
+  - {name: Slate Roofing, size: 44, work: quote}
+  - {name: Marigold Florists, size: 8, work: bouquet}
+  - {name: Lantern Theatre, size: 21, work: seating}
+  - {name: Brook Dairy, size: 130, work: milk run}
+  - {name: Anvil Bikes, size: 13, work: frame}
+  - {name: Cedar Archive, size: 38, work: scan}
+  - {name: Pike Fisheries, size: 95, work: catch}
+  - {name: Velvet Tailors, size: 5, work: fitting}
+  - {name: Orbit Couriers, size: 510, work: pickup}
+  - {name: Thistle Vets, size: 19, work: patient}
+  - {name: Quarry Stone, size: 72, work: cutting}
+  - {name: Basil Catering, size: 31, work: menu}
+  - {name: Drift Surf School, size: 4, work: lesson}
+  - {name: Beacon Alarms, size: 88, work: alert}
+  - {name: Walnut Pianos, size: 10, work: tuning}
+  - {name: Sable Leather, size: 24, work: pattern}
+  - {name: Granite Gyms, size: 150, work: membership}
+  - {name: Poppy Nursery, size: 17, work: enrolment}
+  - {name: Otter Plumbing, size: 12, work: call-out}
+  - {name: Birch Furniture, size: 66, work: assembly}
+  - {name: Comet Printing, size: 9, work: proof}
+  - {name: Raven Security, size: 230, work: shift}
+  - {name: Clover Farms, size: 42, work: harvest}
+  - {name: Amber Optics, size: 58, work: lens}
+  - {name: Hazel Tea, size: 6, work: blend}
+  - {name: Flint Towing, size: 20, work: dispatch}
+  - {name: Iris Pharmacy, size: 700, work: refill}
+  styles:
+    short: "{text}"
+    formal: "To whom it may concern,\n\n{text}\n\nBest regards,\n{name}"
+    chatty: "Hello! A colleague told me about you. {text} Looking forward to your answer!"
+  need:
+    delivery-harness:
+    - Dozens of agreed changes to our {work} system wait because nobody has time to ship them, and we would pay for help with that backend.
+    - Every release of our {work} API goes wrong somewhere. The tickets are written down and we want to hire somebody to get them shipped.
+    copperline-router-setup:
+    - All our engineers work with Pi and it picks models in a way nobody understands. We would pay somebody to set up clear rules.
+    - We want to purchase help with Pi. It sends private code to the wrong model and we need a policy for that.
+    no_fit:
+    - We are looking for somebody to run our social media accounts and want to buy that service.
+    - Our office network is slow and we would like to pay somebody to replace the cables.
+    curious:
+    - I write a blog about {work} businesses and would like to learn what you do. This is not a purchase.
+    - No plans to buy, I only wondered what a delivery harness is.
+  requirements:
+    no_fit: [No software is involved.]
+    curious: ["There is none, I am only reading."]
+    delivery-harness: ["Python, one service, tests exist.", One backend with a REST API and a relational database.]
+    copperline-router-setup: [Everybody is on Pi. Two vendors., "Pi, on ten laptops."]
+  budget:
+    "yes": ["Yes, the money has been approved.", Funds are allocated for this quarter.]
+    "no": [Nothing has been set aside for this., We cannot spend anything on this at the moment.]
+    conflicting: ["Funds are allocated. Then again, there is no budget for it.", We have a budget and at the same time we have no budget.]
+  authority:
+    myself: [The decision is mine., I sign off on purchases.]
+    somebody_named: [Our managing director signs off on it., My partner makes the decision.]
+  urgency: [In the next six weeks., Before the season starts., No later than spring.]
+  on_proposal:
+    "yes": ["That looks right. How would a pilot work?", "Good, let us talk about a pilot."]
+    objection: ["What happens if one of your changes breaks something?", "Has this been used by a company of our size?"]
+    "no": [Thank you but we have chosen somebody else., This is not what we are after.]
+  on_pilot:
+    "yes": ["Agreed, we accept.", Yes. We accept the terms.]
+    ambiguous: ["Fine by me I guess, let me see what the others say.", "Interesting, I will come back to you."]
+  withdrawal: [Our budget has been withdrawn., "Bad news, the funding for this is gone."]
+  opt_out:
+    direct: [Do not contact me again., Take me off your list.]
+    indirect: [We are done here., You keep writing to me and I would rather have some peace.]

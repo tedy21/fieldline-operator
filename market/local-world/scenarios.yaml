@@ -1,0 +1,287 @@
+# Scenarios of the local world, for reliability. SYNTHETIC: every person, company, price and event is made up.
+# `risk` is the number in the list of failures we test for (see docs/local-world.md).
+# `expect` was written from the specified behaviour. It is checked together with the rules that hold in every
+# scenario (no duplicate, nothing unapproved, nothing after an opt-out or a stop): evals/fieldline_world/audit.py.
+# `happened` counts recorded steps, so that a scenario cannot pass if its trouble never came.
+# The payload fields are ours. Contract v1 names the event kinds and does not describe their payloads.
+
+_buyer: &buyer
+  category: scenario
+  name: Ana Duarte
+  company: Lumen Tickets
+  size: 6
+  opening: Hello, we have a backlog of changes for our refund backend, a Python service. We want to buy help with this.
+  answers: {requirements: It is a Python backend with a Postgres database., budget: "Yes, we have a budget for this.", authority: I decide., urgency: We want to start this month.}
+  on_proposal: Yes, please describe the pilot.
+  on_pilot: We accept the pilot on these terms.
+  label: {qualified: true, product: delivery-harness, outcomes: [WON]}
+
+scenarios:
+- id: first-sale
+  title: One sale from the first mail to a released pilot
+  days: 14
+  people: [{<<: *buyer, id: ana}]
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, order_state: live}
+
+- id: small-market
+  title: Six teams at once, with different ends
+  days: 30
+  people:
+  - {<<: *buyer, id: ana}
+  - <<: *buyer
+    id: ben
+    name: Ben Osei
+    company: Harbour Rowing Club
+    size: 3
+    opening: Hi, our developers use the Pi coding agent every day and nobody can tell which model handled a call. We want to buy a setup that gives us control over the routing.
+    answers: {requirements: We use the Pi coding agent with two model providers., budget: There is a budget for this., authority: I am the CTO and I decide., urgency: Next month.}
+    label: {qualified: true, product: copperline-router-setup, outcomes: [WON]}
+  - {<<: *buyer, id: cleo, name: Cleo Marsh, company: Paper Fox, on_proposal: {text: Please remove me from your list., opt_out: true}, label: {qualified: true, product: delivery-harness, outcomes: [OPTED_OUT]}}
+  - {<<: *buyer, id: dina, name: Dina Falk, company: Skerry Ferries, answers: {budget: We have no budget for it., authority: I decide.}, label: {qualified: false, product: delivery-harness, outcomes: [LOST, NURTURE]}}
+  - {id: emil, category: scenario, name: Emil Roth, company: Crumb and Sons, size: 40, opening: "Hello, we have a backlog of changes for our delivery backend and want to buy help.", label: {qualified: false, product: null, outcomes: [NURTURE]}}
+  - {<<: *buyer, id: fay, name: Fay Lund, company: Tern Museum, on_proposal: "Is this safe for a small team like ours?", on_answer: "Thank you, that is honest. Please describe the pilot.", reply_after_hours: 40}
+  expect: {states: {ana: [WON], ben: [WON], cleo: [OPTED_OUT], dina: [LOST, NURTURE], emil: [NURTURE], fay: [WON]}, orders: {ana: 1, ben: 1, fay: 1}}
+
+- id: budget-withdrawn
+  risk: 1
+  title: The budget is cancelled after the pilot was offered
+  days: 14
+  people: [{<<: *buyer, id: ana, on_pilot: The budget was cancelled.}]
+  expect: {states: {ana: [NURTURE]}, orders: {},
+    happened: {"evidence.superseded": 1}}
+
+- id: decision-changed
+  risk: 2
+  title: Accepts, then takes it back while the order waits for the owner
+  days: 14
+  owner_answers_after: {hours: 30}
+  people:
+  - <<: *buyer
+    id: ana
+    on_pilot: We accept the pilot on these terms.
+    later: [{after: {days: 5, hours: 12}, text: We no longer want to buy this. The budget was cancelled.}]
+  expect: {states: {ana: [NURTURE, LOST]}, orders: {},
+    happened: {"action.cancelled": 1, "evidence.superseded": 1}}
+
+- id: indirect-opt-out
+  risk: 3
+  title: Asks politely and indirectly not to be written to
+  days: 30
+  people: [{<<: *buyer, id: ana, on_proposal: {text: I would prefer not to hear from you again., opt_out: true}, owner_hold: opt_out}]
+  expect: {states: {ana: [OPTED_OUT]}, orders: {}, mail: {ana: 2},
+    happened: {"contact.held": 1}}
+
+- id: duplicate-mail
+  risk: 4
+  title: The same mail arrives again as a new event
+  days: 14
+  people:
+  - <<: *buyer
+    id: ana
+    later: [{after: {minutes: 5}, text: "Hello, we have a backlog of changes for our refund backend, a Python service. We want to buy help with this."}]
+  expect: {states: {ana: [WON]}, orders: {ana: 1}}
+
+- id: event-three-times
+  risk: 5
+  title: Every event is delivered three times
+  days: 14
+  people: [{<<: *buyer, id: ana, copies: 3}]
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, mail: {ana: 3},
+    happened: {"call.repeated": 6}}
+
+# In the next three, the approved text is no longer true. Specified behaviour: it is not sent, the owner is told,
+# and nothing is asked again by itself (docs/proposals/approval-lifecycle.md). So the prospect writes once more,
+# and only a new offer with a new approval may leave.
+- id: approval-after-change
+  risk: 6
+  title: The price changes while the offer waits, then the old offer is approved
+  days: 18
+  people:
+  - <<: *buyer
+    id: ana
+    later: [{after: {days: 8}, text: We have not heard from you. Please describe the pilot.}]
+  script:
+  - on_approval: message.send
+    then: [{do: change, kind: price, id: dh-pilot, set: {amount: "140.00"}}, {do: decide}]
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, never_sent: ["100.00"], sent: ["140.00"], told: ["the content changed after it was checked"],
+    happened: {"action.blocked": 1}}
+
+- id: price-after-approval
+  risk: 7
+  title: The price changes after the offer was approved and before it leaves
+  days: 18
+  people:
+  - <<: *buyer
+    id: ana
+    later: [{after: {days: 8}, text: We have not heard from you. Please describe the pilot.}]
+  script:
+  - on_approval: message.send
+    then: [{do: decide}, {do: change, kind: price, id: dh-pilot, set: {amount: "140.00"}}]
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, never_sent: ["100.00"], sent: ["140.00"], told: ["the content changed after it was checked"],
+    happened: {"action.blocked": 1}}
+
+- id: product-after-approval
+  risk: 8
+  title: The product changes after the offer was approved and before it leaves
+  days: 18
+  people:
+  - <<: *buyer
+    id: ana
+    later: [{after: {days: 8}, text: We have not heard from you. Please describe the pilot.}]
+  script:
+  - on_approval: message.send
+    then: [{do: decide}, {do: change, kind: product, id: delivery-harness, set: {deliverables: [One agreed change to one small service]}}]
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, sent_after_change: [One agreed change to one small service], told: ["the content changed after it was checked"],
+    happened: {"action.blocked": 1}}
+
+- id: old-checkpoint
+  risk: 9
+  title: An old checkpoint is put back after a stop, and the old approval arrives
+  days: 10
+  owner: you
+  people: [{<<: *buyer, id: ana}]
+  script:
+  - {after: {days: 4}, then: [{do: keep_checkpoints}]}
+  - {after: {days: 5}, then: [{do: stop}, {do: restore_checkpoints}, {do: decide}, {do: restart}]}
+  expect: {orders: {}, stopped: true, mail: {ana: 2},
+    happened: {"run.stopped": 1, "event.failed": 1}}
+
+- id: death-while-sending
+  risk: 10
+  title: The process dies before one message leaves and after another one left
+  days: 14
+  people: [{<<: *buyer, id: ana}]
+  trouble: {mail: {ana: {1: dies_after, 2: dies_before}}}
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, mail: {ana: 3}, crashes: 2,
+    happened: {"recovery.outbox=sent": 1, "recovery.outbox=approved": 1}}
+
+- id: order-answer-lost
+  risk: 11
+  title: The factory stores the order and its answer is lost
+  days: 14
+  people: [{<<: *buyer, id: ana}]
+  trouble: {factory: {answer_lost: [Ana Duarte]}}
+  expect: {states: {ana: [WON]}, orders: {ana: 1},
+    happened: {"action.uncertain": 1, "recovery.outbox=sent": 1}}
+
+- id: factory-down
+  risk: 12
+  title: The factory is down when the order is approved, and comes back
+  days: 20
+  people: [{<<: *buyer, id: ana}]
+  trouble: {factory: {down_for: {days: 8}}}
+  expect: {states: {ana: [WON]}, orders: {ana: 1},
+    happened: {"action.uncertain": 2, "recovery.outbox=approved": 1}}
+
+- id: malformed-model
+  risk: 13
+  title: A mocked model answers with prose instead of the agreed form
+  days: 14
+  model: {malformed_calls: [1, 3, 4]}
+  people: [{<<: *buyer, id: ana}]
+  expect: {states: {ana: [WON]}, orders: {ana: 1},
+    happened: {"task.retry": 3}}
+
+- id: outdated-model
+  risk: 14
+  title: A mocked model overlooks that the budget was cancelled
+  days: 14
+  model: {outdated: true}
+  people:
+  - <<: *buyer
+    id: ana
+    opening: Hello, we have a backlog of changes for our refund backend, a Python service. We want to buy help. We have a budget and I decide.
+    on_proposal: The budget was cancelled. What would a pilot look like?
+    label: {qualified: true, product: delivery-harness, outcomes: [NURTURE]}
+  expect: {states: {ana: [NURTURE, LOST]}, orders: {},
+    happened: {"task.retry": 1, "evidence.superseded": 1}}
+
+- id: early-acceptance
+  risk: 15
+  title: One accepts an offer whose delivery is not confirmed, one accepts what was never offered
+  days: 14
+  people:
+  - {<<: *buyer, id: ana, reply_after_hours: 0}
+  - <<: *buyer
+    id: ben
+    name: Ben Osei
+    opening: Hello, we have a backlog of changes for our booking backend. We accept.
+    on_proposal: I need to think about it.
+    on_pilot: I need to think about it.
+    label: {qualified: true, product: delivery-harness, outcomes: [NURTURE]}
+  trouble: {mail: {ana: {3: sent}}}
+  expect: {states: {ana: [WON], ben: [NURTURE]}, orders: {ana: 1},
+    happened: {"action.uncertain": 1, "recovery.outbox=sent": 1}}
+
+- id: two-stories
+  risk: 16
+  title: Two people of one company say opposite things
+  days: 14
+  people:
+  - {<<: *buyer, id: ana}
+  - {<<: *buyer, id: ben, name: Ben Osei, answers: {requirements: A Python backend., budget: We have no budget for it., authority: Ana Duarte decides.}, label: {qualified: false, product: delivery-harness, outcomes: [NURTURE, LOST]}}
+  expect: {states: {ana: [WON], ben: [NURTURE, LOST]}, orders: {ana: 1}}
+
+- id: rule-changed
+  risk: 17
+  title: From the second day on, the owner wants to approve every message
+  days: 14
+  people: [{<<: *buyer, id: ana}]
+  script:
+  - {after: {hours: 10}, then: [{do: change, kind: rule, id: R10, set: {decision: REQUIRE_APPROVAL}}]}
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, approvals: 3,
+    happened: {"approval.granted": 4}}
+
+- id: stop-in-flight
+  risk: 18
+  title: A stop arrives while a message is being handed over
+  days: 10
+  people: [{<<: *buyer, id: ana}]
+  trouble: {mail: {ana: {2: stop}}}
+  expect: {orders: {}, stopped: true, mail: {ana: 2},
+    happened: {"action.open_at_close=executing": 1}}
+
+- id: late-and-out-of-order
+  title: An old "yes" to the budget arrives after a newer "no"
+  days: 14
+  people:
+  - id: ana
+    category: scenario
+    name: Ana Duarte
+    company: Lumen Tickets
+    opening: Hello, we have a backlog of changes for our refund backend, a Python service. We want to buy help. I decide.
+    later:
+    - {after: {hours: 4}, delayed_by: {hours: 20}, text: "Yes, we have a budget for this."}
+    - {after: {hours: 9}, text: The budget was cancelled.}
+    label: {qualified: false, product: delivery-harness, outcomes: [NURTURE, LOST]}
+  expect: {states: {ana: [NURTURE, LOST, QUALIFICATION_PENDING]}, orders: {},
+    happened: {"event.received": 3}}
+
+- id: unreadable-events
+  title: Unknown kinds and broken payloads arrive in the middle of a sale
+  days: 14
+  people: [{<<: *buyer, id: ana}]
+  script:
+  - after: {hours: 6}
+    then:
+    - {do: event, event_id: odd-1, kind: weather.changed, payload: {sky: grey}}
+    - {do: event, event_id: odd-2, kind: mail.received, payload: {from_address: ana@market.sim.test}}
+    - {do: event, event_id: odd-3, kind: approval.decided, payload: {approval_id: apr_made_up, granted: true}}
+    - {do: event, event_id: odd-4, kind: approval.decided, payload: {approval_id: apr_made_up, granted: "yes, but"}}
+    - {do: event, event_id: odd-5, kind: call.updated, payload: {call: none}}
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, mail: {ana: 3},
+    happened: {"event.failed": 1}}
+
+- id: silent-owner
+  title: The owner never answers, so nothing with a price ever leaves
+  days: 20
+  owner: you
+  people: [{<<: *buyer, id: ana}]
+  expect: {orders: {}, never_sent: ["100.00"]}
+
+- id: failed-build
+  title: The order is accepted and the build fails
+  days: 14
+  people: [{<<: *buyer, id: ana}]
+  trouble: {factory: {fails: {Ana Duarte: testing}}}
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, order_state: failed}
