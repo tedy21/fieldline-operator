@@ -18,16 +18,24 @@ from dataclasses import dataclass
 from typing import Any
 
 from fieldline_operator.common import Clock, iso, new_id, sha256_json
+from fieldline_operator.observability.security import Level, SecurityLog, Told
 from fieldline_operator.observability.tracing import TraceContext, Tracer
 from fieldline_operator.persistence import operations, runs
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.db import Database
 from fieldline_operator.persistence.records import Contact, OutboxItem
-from fieldline_operator.policy import content
+from fieldline_operator.persistence.restrictions import RestrictionLog
+from fieldline_operator.policy import content, screening
 from fieldline_operator.policy.approvals import Approvals
 from fieldline_operator.policy.engine import PolicyEngine
 from fieldline_operator.policy.kill_switch import KillSwitch, WriteGate
-from fieldline_operator.policy.model import ActionKind, OutboundRequest, PolicyDecision
+from fieldline_operator.policy.model import (
+    EVERY_REPLY,
+    ActionKind,
+    OutboundRequest,
+    PartType,
+    PolicyDecision,
+)
 from fieldline_operator.ports.mail import MailTransport, NotSentError, OutgoingMessage
 from fieldline_operator.ports.orders import OrderChannel, OrderRefusedError, PilotOrder
 from fieldline_operator.registry.service import RegistryService
@@ -36,6 +44,18 @@ MAX_ATTEMPTS = 3
 DENIED = "owner denied"
 CORRECTED = "owner asked for a correction"
 RUN_OVER = "the run is over"
+OVERTAKEN = "they wrote again after this was written"
+# The database's words for refusals that pass by themselves: the row waits, and is not cancelled.
+_WAITS = {
+    "the restriction log cannot be trusted",
+    "all automated mail is paused",
+    "a message of theirs was not processed yet",
+}
+# What they wrote since is read next, and then the mail is written anew.
+_OVERTAKEN = {
+    "a newer message is not covered by the approval",
+    "the owner has not read what they wrote",
+}
 
 
 class OutboxError(ValueError):
@@ -63,8 +83,10 @@ class Outbox:
         mail: MailTransport,
         tracer: Tracer,
         clock: Clock,
+        restrictions: RestrictionLog,
         orders: OrderChannel | None = None,
     ) -> None:
+        self._restrictions = restrictions
         self._db = db
         self._registry = registry
         self._policy = policy
@@ -75,6 +97,7 @@ class Outbox:
         self._tracer = tracer
         self._clock = clock
         self._gate = WriteGate(db.path.parent)
+        self._security = SecurityLog(clock)
 
     # ------------------------------------------------------------ submitting
 
@@ -142,11 +165,18 @@ class Outbox:
         repo.insert_outbox(conn, item, iso(self._clock.now()))
         approval_id = None
         if decision.denied:
+            self._refused(conn, item, requested_by, decision.rule_id)
             self._trace(
                 conn, ctx, item, "action.blocked", "blocked", decision.reason, decision.rule_id
             )
         else:
             self._trace(conn, ctx, item, "action.queued", state, decision.reason, decision.rule_id)
+        if decision.needs_approval and any(p.type is PartType.TEXT for p in request.parts):
+            self._security.record(
+                conn, ctx, Level.ESCALATED, source="model", category="free_text",
+                enforcement="waits for the owner", specialist=requested_by,
+                subject=contact.contact_id, told=Told.OTHERWISE,
+            )  # fmt: skip
         if decision.needs_approval:
             approval_id = self._approvals.request(
                 conn,
@@ -157,6 +187,7 @@ class Outbox:
                 requested_by=requested_by,
                 reason=decision.reason,
                 content_sha256=item.content_sha256,
+                through_seq=repo.last_message_seq(conn, item.recipient_hash),
             ).approval_id
         return Submission(item.outbox_id, state, False, decision, approval_id)
 
@@ -180,6 +211,18 @@ class Outbox:
         self._approvals.cancel_for(conn, "outbox", outbox_id)
         return True
 
+    def is_unchanged(self, conn: sqlite3.Connection, item: OutboxItem) -> bool:
+        """Would the outbox still send what was asked for?"""
+        contact = repo.get_contact(conn, item.contact_id)
+        request = OutboundRequest.from_json(json.loads(item.request_json))
+        try:
+            return (
+                contact is not None
+                and self._content_hash(conn, contact, request) == item.content_sha256
+            )
+        except ValueError:  # it names an entry that is gone
+            return False
+
     def preview(self, conn: sqlite3.Connection, outbox_id: str) -> str:
         """The exact text the owner is asked to approve."""
         item = repo.get_outbox(conn, outbox_id)
@@ -190,6 +233,19 @@ class Outbox:
         if contact is None or item.state == "cancelled":
             return ""
         return self._render(conn, contact, request)
+
+    def last_held_back(self, conn: sqlite3.Connection, digest: str) -> str:
+        """The text of the last mail that a hold took back, for the owner to read."""
+        item = repo.last_cancelled(conn, digest, "contact on hold")
+        contact = repo.get_contact(conn, item.contact_id) if item else None
+        if item is None or contact is None:
+            return ""
+        try:
+            return self._render(
+                conn, contact, OutboundRequest.from_json(json.loads(item.request_json))
+            )
+        except ValueError:  # it names an entry that is gone
+            return ""
 
     # ------------------------------------------------------------ sending
 
@@ -211,10 +267,13 @@ class Outbox:
                 return current.state if current else item.state
         # The result is recorded before the gate opens, so a stop that waited can report it.
         with self._gate.hold():
-            with self._db.read() as conn:
+            with self._db.transaction() as conn:
                 stopped = self._kill.is_stopped(conn) or runs.is_closed(conn, session_id)
+                refused = None if stopped else self._leave(conn, outbox_id)
             if stopped:  # since the claim, and perhaps resumed
                 return self._give_back(outbox_id)
+            if refused:
+                return refused
             try:
                 reference = self._hand_over(message)
             except OrderRefusedError as exc:
@@ -225,6 +284,54 @@ class Outbox:
                 reason = f"unknown outcome: {type(exc).__name__}"
                 return self._close(outbox_id, "uncertain", reason)
             return self._close(outbox_id, "sent", "accepted by the service", reference)
+
+    def _refusal(self, conn: sqlite3.Connection, outbox_id: str) -> str | None:
+        """The one check of who may be written to. The claim and the last step both use it, and so
+        does every retry, because a retry is a new claim."""
+        self._restrictions.check(conn)  # first: it may add an opt-out the database had lost
+        found = repo.send_refusals(conn, outbox_id)
+        # What waits must not hide what is final.
+        final = [reason for reason in found if reason not in _WAITS]
+        return next(iter(final or found), None)
+
+    def _leave(self, conn: sqlite3.Connection, outbox_id: str) -> str | None:
+        """The last check, and the mark that the action leaves, in one transaction. An opt-out, a
+        message or a hold is stored before it, and then nothing leaves, or after it. Returns the
+        new state if the action may not leave."""
+        item = repo.get_outbox(conn, outbox_id)
+        if item is None or item.state != "executing":
+            raise OutboxError(f"outbox item {outbox_id} is not in flight")
+        reason = self._refusal(conn, outbox_id)
+        if reason is None:
+            repo.mark_handover(conn, outbox_id, iso(self._clock.now()))
+            return None
+        if reason in _WAITS:
+            repo.release_outbox(conn, outbox_id, at=iso(self._clock.now()), reason=reason)
+            self._trace(conn, self._ctx(item), item, "action.blocked", "held", reason)
+            return "approved"
+        self._refuse(conn, item, reason)
+        return "cancelled"
+
+    def _refuse(self, conn: sqlite3.Connection, item: OutboxItem, reason: str) -> None:
+        """Take it back for good."""
+        if reason in _OVERTAKEN:
+            self._set(conn, item, "cancelled", OVERTAKEN)
+            self._approvals.cancel_for(conn, "outbox", item.outbox_id)
+        else:
+            self._block(conn, item, reason, "the last check")
+
+    def withdraw_overtaken(self, conn: sqlite3.Connection, contact_id: str) -> None:
+        """They wrote. No approval from before covers that, so what waits on one is taken back."""
+        contact = repo.get_contact(conn, contact_id)
+        if contact is None:
+            return
+        newest = repo.last_message_seq(conn, contact.address_hash)
+        every_reply = repo.get_system_state(conn).reply_review == EVERY_REPLY
+        for item in repo.open_outbox_for(conn, contact.address_hash):
+            approval = repo.approval_for(conn, "outbox", item.outbox_id)
+            unread = every_reply if approval is None else approval.through_seq < newest
+            if unread:
+                self.withdraw(conn, item.outbox_id, OVERTAKEN)
 
     def quiesce(self, timeout_s: float) -> bool:
         """Wait until nothing is being handed over. False if something still is.
@@ -270,10 +377,12 @@ class Outbox:
         if self._kill.is_stopped(conn):
             self._policy.decide_outbound(conn, ctx, request)
             self._trace(conn, ctx, item, "action.blocked", "held", "the operator is stopped")
+            self._refused(conn, item, "none", "the stop")
             return None
         if runs.is_closed(conn, item.session_id):
             self._set(conn, item, "cancelled", RUN_OVER)
             return None
+        self._restrictions.check(conn)  # first: it may add an opt-out this database had lost
         is_order = request.kind is ActionKind.PILOT_ORDER and self._orders is not None
         if request.kind is not ActionKind.SEND_MESSAGE and not is_order:
             self._trace(conn, ctx, item, "action.blocked", "held", "no channel for this action yet")
@@ -286,6 +395,13 @@ class Outbox:
         if self._content_hash(conn, contact, request) != item.content_sha256:
             self._block(conn, item, "the content changed after it was checked", decision.rule_id)
             return None
+        if reason := self._refusal(conn, item.outbox_id):
+            if reason in _OVERTAKEN:
+                self._refuse(conn, item, reason)
+                return None
+            if reason in _WAITS:
+                self._trace(conn, ctx, item, "action.blocked", "held", reason)
+                return None
         if problem := self._approval_problem(conn, item, decision):
             self._block(conn, item, problem, decision.rule_id)
             return None
@@ -332,6 +448,12 @@ class Outbox:
             item = repo.get_outbox(conn, outbox_id)
             if item is None or item.state not in ("executing", "uncertain"):
                 raise OutboxError(f"outbox item {outbox_id} is not in flight")
+            if reference and (attack := screening.screen(reference)):
+                self._security.record(
+                    conn, self._ctx(item), Level.SUSPICIOUS, source="tool.answer", category=attack,
+                    enforcement="kept as data", subject=item.contact_id,
+                    alert=f"the answer of a service tried to instruct the operator ({attack})",
+                )  # fmt: skip
             return self._set(conn, item, state, reason, reference)
 
     # ------------------------------------------------------------ recovery
@@ -403,11 +525,21 @@ class Outbox:
             bound += [contact.name, self._registry.catalog(conn).get("product", request.product_id)]
         return sha256_json(bound)
 
+    def _refused(
+        self, conn: sqlite3.Connection, item: OutboxItem, specialist: str, by: str
+    ) -> None:
+        self._security.record(
+            conn, self._ctx(item), Level.BLOCKED, source="action", category=str(item.kind),
+            enforcement=f"refused by {by}", specialist=specialist, subject=item.contact_id,
+            told=Told.OTHERWISE,
+        )  # fmt: skip
+
     def _block(self, conn: sqlite3.Connection, item: OutboxItem, reason: str, rule_id: str) -> None:
         now = iso(self._clock.now())
         repo.set_outbox_state(conn, item.outbox_id, "cancelled", at=now, reason=reason)
         self._approvals.cancel_for(conn, "outbox", item.outbox_id)
         self._trace(conn, self._ctx(item), item, "action.blocked", "blocked", reason, rule_id)
+        self._refused(conn, item, "none", rule_id)
         repo.insert_notification(
             conn, kind="action.blocked", subject_id=item.outbox_id, message=reason, at=now
         )

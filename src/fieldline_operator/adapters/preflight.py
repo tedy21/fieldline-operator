@@ -11,6 +11,7 @@ from enum import StrEnum
 import yaml
 
 from fieldline_operator.adapters.simhours.mapping import MappingError, load_map
+from fieldline_operator.adapters.simhours.relay import check_key
 from fieldline_operator.adapters.vdh_factory_v1.client import FactoryHttpClient, load_world
 from fieldline_operator.adapters.wire import load_webhook
 from fieldline_operator.common import SystemClock
@@ -64,16 +65,28 @@ def _connection(settings: Settings) -> Iterator[Finding]:
                 yield Level.CHECK, f"tools taken from the map, not compared: {', '.join(tools)}"
             if mapping.find_message is None:
                 yield Level.LIMITS, "no lookup tool: each uncertain send waits for you"
-    try:
-        load_webhook(settings.endpoint_secret or "")
-        yield Level.OK, "the endpoint secret has the right form"
-    except ValueError as exc:
-        yield Level.BLOCKS, f"SIMHOURS_OPERATOR_SECRET: {exc}"
+    yield from _transport(settings)
     yield from _factory(settings)
     if settings.clock_file:
         yield Level.BLOCKS, "FIELDLINE_CLOCK_FILE is set: real tokens and signatures need real time"
     if settings.gateway.enabled:
-        yield Level.LIMITS, "models are enabled, but no provider is built: rules decide anyway"
+        yield Level.LIMITS, "models are enabled: each answer costs money, up to the budget"
+
+
+def _transport(settings: Settings) -> Iterator[Finding]:
+    """Either way in is enough. A key or secret with the wrong form is wrong in both cases."""
+    if settings.relay_key:
+        try:
+            check_key(settings.relay_key)
+            yield Level.CHECK, "the relay key has the right form: start with `serve-relay`"
+        except ValueError as exc:
+            yield Level.BLOCKS, f"SIMHOURS_RELAY_KEY: {exc}"
+    if settings.endpoint_secret or not settings.relay_key:
+        try:
+            load_webhook(settings.endpoint_secret or "")
+            yield Level.OK, "the endpoint secret has the right form"
+        except ValueError as exc:
+            yield Level.BLOCKS, f"SIMHOURS_OPERATOR_SECRET: {exc}"
 
 
 def _factory(settings: Settings) -> Iterator[Finding]:

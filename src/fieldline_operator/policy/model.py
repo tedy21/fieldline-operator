@@ -6,6 +6,11 @@ from typing import Any, Self
 
 from fieldline_operator.registry.catalog import Decision
 
+# Who has to read what a person wrote before an answer leaves. `every_reply`: the owner, always.
+# `unclear_only`: the rules decide when to ask, so a refusal in unknown words gets another
+# mail. It is there for simulations, and is refused for a world outside this machine.
+EVERY_REPLY, UNCLEAR_ONLY = "every_reply", "unclear_only"
+
 
 class ActionKind(StrEnum):
     SEND_MESSAGE = "message.send"

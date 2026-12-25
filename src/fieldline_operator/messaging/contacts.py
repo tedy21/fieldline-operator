@@ -3,13 +3,14 @@
 import re
 import sqlite3
 
-from fieldline_operator.common import Clock, iso, new_id, sha256_text
+from fieldline_operator.common import Clock, iso, new_id, sha256_json, sha256_text
 from fieldline_operator.messaging.listener import WorkflowListener
 from fieldline_operator.observability.tracing import TraceContext, Tracer
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.records import Contact
-from fieldline_operator.policy import content
-from fieldline_operator.policy.approvals import Approvals
+from fieldline_operator.persistence.restrictions import HOLD, OPT_OUT, RELEASE, RestrictionLog
+from fieldline_operator.policy import content, screening
+from fieldline_operator.policy.approvals import ApprovalError, Approvals
 from fieldline_operator.policy.engine import PolicyEngine
 from fieldline_operator.policy.model import ActionKind
 
@@ -17,12 +18,16 @@ _ADDRESS = re.compile(r"[a-z0-9._%+-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+")
 _NAME = re.compile(r"[^\W\d_](?:[^\W\d_]|[ .'\u2019-]){0,59}")
 
 
+def _ref(ctx: TraceContext) -> str:
+    return f"{ctx.session_id}/{ctx.event_id or ''}"
+
+
 class AddressError(ValueError):
     """Not a plain mail address."""
 
 
 def normalize_address(address: str) -> str:
-    cleaned = address.strip().lower()
+    cleaned = address.strip().lower().rstrip(".")  # a dot at the end names the same domain
     if not _ADDRESS.fullmatch(cleaned):
         raise AddressError("not a plain mail address")
     return cleaned
@@ -41,6 +46,7 @@ def _safe_name(name: str | None) -> str | None:
         content.mentions_money(cleaned)
         or content.mentions_discount(cleaned)
         or content.asserts_capability(cleaned)
+        or screening.screen_name(cleaned)
     ):
         return None
     return cleaned
@@ -64,6 +70,12 @@ class Contacts:
         return contact
 
 
+def messages_code(conn: sqlite3.Connection, digest: str) -> str:
+    """Names exactly the messages and blocks that exist now. Another message gives another code."""
+    messages = [[m.seq, m.sha256] for m in repo.contact_messages(conn, digest)]
+    return sha256_json([digest, messages, [b.ref for b in repo.open_blocks(conn, digest)]])[:12]
+
+
 class OptOuts:
     def __init__(
         self,
@@ -71,8 +83,10 @@ class OptOuts:
         approvals: Approvals,
         tracer: Tracer,
         clock: Clock,
+        restrictions: RestrictionLog,
         listener: WorkflowListener | None = None,
     ) -> None:
+        self._restrictions = restrictions
         self._listener = listener
         self._policy = policy
         self._approvals = approvals
@@ -92,13 +106,23 @@ class OptOuts:
         is_new = repo.insert_opt_out(
             conn, address_hash=contact.address_hash, event_id=ctx.event_id, reason=reason, at=now
         )
+        if is_new:
+            self._restrictions.record(conn, OPT_OUT, contact.address_hash, _ref(ctx))
         cancelled = self._cancel_waiting(conn, contact, "opted out")
+        for outbox_id in repo.leaving_now(conn, contact.address_hash) if is_new else ():
+            repo.insert_notification(
+                conn, kind="opt_out.too_late", subject_id=outbox_id, at=now,
+                message="this was already being handed over when they opted out",
+            )  # fmt: skip
+        # After a crash the log brings the opt-out back before this event is processed again.
+        source = repo.opt_out_event(conn, contact.address_hash)
+        first = is_new or (source is not None and source == ctx.event_id)
         self._tracer.record(
             conn,
             ctx,
             "opt_outs",
             "opt_out.recorded",
-            "recorded" if is_new else "already_recorded",
+            "recorded" if first else "already_recorded",
             reason,
             contact_id=contact.contact_id,
             cancelled=cancelled,
@@ -117,6 +141,8 @@ class OptOuts:
         is_new = repo.insert_hold(
             conn, contact, session_id=ctx.session_id, event_id=ctx.event_id, reason=reason, at=now
         )
+        if is_new:
+            self._restrictions.record(conn, HOLD, contact.address_hash, _ref(ctx))
         cancelled = self._cancel_waiting(conn, contact, "contact on hold")
         self._tracer.record(
             conn,
@@ -135,6 +161,20 @@ class OptOuts:
         if self._listener:
             self._listener.contact_held(conn, ctx, contact)
 
+    def block(
+        self, conn: sqlite3.Connection, ctx: TraceContext, contact: Contact, reason: str
+    ) -> None:
+        """The same where there is no session that a hold could belong to."""
+        if repo.is_opted_out(conn, contact.address_hash):
+            return
+        now = iso(self._clock.now())
+        repo.insert_block(conn, contact.address_hash, f"{HOLD}:{_ref(ctx)}", reason, now)
+        self._restrictions.record(conn, HOLD, contact.address_hash, _ref(ctx))
+        self._cancel_waiting(conn, contact, "contact on hold")
+        repo.insert_notification(
+            conn, kind="contact.held", subject_id=contact.contact_id, message=reason, at=now
+        )
+
     def review(
         self,
         conn: sqlite3.Connection,
@@ -143,13 +183,23 @@ class OptOuts:
         *,
         opt_out: bool,
         by: str,
+        seen: str | None,
     ) -> bool:
-        """The owner's answer to a hold. Returns False if there was no open hold."""
+        """The owner's answer to a hold. Returns False if there was no open hold.
+
+        To allow contact, `seen` has to be the code that was shown with the messages. It is another
+        one as soon as they write again. Allowing contact sends nothing: the next mail is written
+        after this, and needs its own approval.
+        """
         hold = repo.open_hold(conn, contact.address_hash)
-        if hold is None:
+        blocked = repo.open_blocks(conn, contact.address_hash)
+        if hold is None and not blocked:
             return False
+        if not opt_out and seen != messages_code(conn, contact.address_hash):
+            raise ApprovalError("this is not the code of the messages as they are now: read them")
         now = iso(self._clock.now())
         state = "opted_out" if opt_out else "cleared"
+        repo.lift_blocks(conn, contact.address_hash, by=by)
         repo.close_hold(conn, contact.address_hash, state=state, by=by, at=now)
         self._tracer.record(
             conn,
@@ -162,9 +212,28 @@ class OptOuts:
         )
         if opt_out:
             self.process(conn, ctx, contact, "the owner read it as an opt-out")
-        elif self._listener:
+            return True
+        self._restrictions.record(conn, RELEASE, contact.address_hash, _ref(ctx))
+        if self._listener and hold:
             source = TraceContext(ctx.trace_id, hold.session_id, hold.source_event_id)
             self._listener.contact_cleared(conn, source, contact)
+        return True
+
+    def review_address(
+        self, conn: sqlite3.Connection, digest: str, *, opt_out: bool, by: str, seen: str | None
+    ) -> bool:
+        """The same for somebody whom only the restriction log knows."""
+        if not repo.open_blocks(conn, digest):
+            return False
+        if not opt_out and seen != messages_code(conn, digest):
+            raise ApprovalError("this is not the code that was shown: look again")
+        repo.lift_blocks(conn, digest, by=by)
+        if opt_out:
+            now = iso(self._clock.now())
+            repo.insert_opt_out(
+                conn, address_hash=digest, event_id=None, reason="the owner said so", at=now
+            )
+        self._restrictions.record(conn, OPT_OUT if opt_out else RELEASE, digest, "owner")
         return True
 
     def _cancel_waiting(self, conn: sqlite3.Connection, contact: Contact, reason: str) -> list[str]:

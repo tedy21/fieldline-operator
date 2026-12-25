@@ -12,11 +12,12 @@ from jsonschema import Draft202012Validator
 from fieldline_operator import __version__
 from fieldline_operator.adapters.simhours import contract
 from fieldline_operator.adapters.simhours.world import WorldAccess, WorldTokens
-from fieldline_operator.adapters.wire import url_problem
+from fieldline_operator.adapters.wire import is_local, url_problem
 from fieldline_operator.common import new_id, sha256_json
 from fieldline_operator.executor.runs import RunOrder
 from fieldline_operator.messaging.inbox import EventRejected
 from fieldline_operator.observability.tracing import SYSTEM_SESSION, TraceContext
+from fieldline_operator.policy.model import EVERY_REPLY
 from fieldline_operator.runtime import NoRunError, Operator
 
 log = logging.getLogger("fieldline")
@@ -97,6 +98,8 @@ class OperatorEndpoint:
                 return answer
             # Name the place and the rule, never the value: it could be a secret.
             where = ".".join(str(p) for p in problem.absolute_path) or "arguments"
+            if tool == "deliver":
+                self._refuse_event(arguments, f"{where} fails {problem.validator}")
             raise CallRefusedError(f"invalid arguments: {where} fails {problem.validator}")
         self._note_unknown_fields(tool, arguments)
         try:
@@ -137,6 +140,13 @@ class OperatorEndpoint:
         )
         if problem := url_problem(access.mcp_url, "world.mcp_url"):
             raise CallRefusedError(problem)
+        settings = self._operator.settings
+        if (
+            settings.mode == "simhours"
+            and settings.reply_review != EVERY_REPLY
+            and not is_local(access.mcp_url)
+        ):
+            raise CallRefusedError("this operator only answers a world outside with every_reply")
         run_id = arguments["run_id"]
         deadline = arguments.get("deadline_at")
         order = RunOrder(
@@ -163,7 +173,11 @@ class OperatorEndpoint:
 
     def _deliver(self, arguments: Json) -> Json:
         kind = arguments["kind"]
-        moment = parse_time(arguments["virtual_now"])
+        try:
+            moment = parse_time(arguments["virtual_now"])
+        except CallRefusedError:
+            self._refuse_event(arguments, "virtual_now is not a time")
+            raise
         with self._intake:
             answer = self._operator.run_event(
                 arguments["event_id"],
@@ -176,6 +190,14 @@ class OperatorEndpoint:
         # Every event moves the time. A tick or a delivery update is a reason to look at everything.
         self._wake(look=kind in ("tick", "delivery.updated"))
         return answer
+
+    def _refuse_event(self, arguments: Json, code: str) -> None:
+        """The caller is told no in any case. What came is kept, since it may be an opt-out."""
+        try:
+            self._operator.refuse_event(arguments, code)
+        except Exception as exc:
+            log.error("endpoint.refusal_not_kept", extra={"fields": {"error": type(exc).__name__}})
+            raise CallRefusedError("the operator could not complete this call") from exc
 
     def _status(self, arguments: Json) -> Json:
         return self._operator.run_status(ready=self._ready())

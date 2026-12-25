@@ -95,7 +95,8 @@ def statements(message: Message) -> list[str]:
 
 
 def standing(messages: Sequence[Message]) -> dict[str, Standing]:
-    found = {topic: _resolve(messages, read) for topic, read in READERS.items()}
+    stated = [(m, statements(m)) for m in messages]  # split once: this is the slow part
+    found = {topic: _resolve(stated, read) for topic, read in READERS.items()}
     return {topic: result for topic, result in found.items() if result}
 
 
@@ -103,12 +104,12 @@ def unclear(messages: Sequence[Message]) -> list[str]:
     return [t for t, s in standing(messages).items() if s.stance is Stance.UNCLEAR]
 
 
-def _resolve(messages: Sequence[Message], read: Callable[[str], Stance | None]) -> Standing | None:
+def _resolve(
+    stated: Sequence[tuple[Message, list[str]]], read: Callable[[str], Stance | None]
+) -> Standing | None:
     speaking = []
-    for message in messages:
-        said = [
-            Statement(stance, s, message.id) for s in statements(message) if (stance := read(s))
-        ]
+    for message, lines in stated:
+        said = [Statement(stance, s, message.id) for s in lines if (stance := read(s))]
         if said:
             speaking.append((message, said))
     if not speaking:

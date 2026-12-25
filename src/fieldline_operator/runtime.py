@@ -8,8 +8,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import IO, Any
 
-from fieldline_operator.agents.brain import FallbackBrain, GatewayBrain
-from fieldline_operator.agents.checks import check
+from fieldline_operator.agents.brain import FallbackBrain, GatewayBrain, wire_text
+from fieldline_operator.agents.checks import check, check_quoted
 from fieldline_operator.agents.model import Brain
 from fieldline_operator.agents.rules import RuleBrain
 from fieldline_operator.common import (
@@ -20,7 +20,7 @@ from fieldline_operator.common import (
     iso,
     new_id,
 )
-from fieldline_operator.config import Settings
+from fieldline_operator.config import QUOTED, Settings
 from fieldline_operator.context.assembler import ContextAssembler
 from fieldline_operator.context.retrieval import ContextRetriever
 from fieldline_operator.delivery.pilots import PilotTracker
@@ -37,7 +37,7 @@ from fieldline_operator.executor.tasks import TaskBoard
 from fieldline_operator.gateway.gateway import ModelGateway
 from fieldline_operator.memory import lessons
 from fieldline_operator.memory.service import Memory, Scope, Source
-from fieldline_operator.messaging.contacts import Contacts, OptOuts
+from fieldline_operator.messaging.contacts import Contacts, OptOuts, messages_code
 from fieldline_operator.messaging.fields import DEFAULT_FIELDS, FieldPaths
 from fieldline_operator.messaging.handlers import OWNER_CHANGED, EventHandlers
 from fieldline_operator.messaging.inbox import (
@@ -46,8 +46,15 @@ from fieldline_operator.messaging.inbox import (
     IncomingEvent,
     Receipt,
 )
+from fieldline_operator.messaging.intake import Intake
 from fieldline_operator.messaging.outbox import RUN_OVER, Outbox, OutboxError, Submission
 from fieldline_operator.messaging.scheduler import Scheduler
+from fieldline_operator.observability.security import (
+    Level,
+    SecurityLog,
+    screen_brief,
+    screen_entry,
+)
 from fieldline_operator.observability.tracing import SYSTEM_SESSION, TraceContext, Tracer
 from fieldline_operator.persistence import operations, workflow
 from fieldline_operator.persistence import repositories as repo
@@ -55,6 +62,9 @@ from fieldline_operator.persistence import runs as run_store
 from fieldline_operator.persistence.checkpoints import Checkpoints
 from fieldline_operator.persistence.db import Database
 from fieldline_operator.persistence.records import Approval
+from fieldline_operator.persistence.restrictions import FILE as RESTRICTIONS
+from fieldline_operator.persistence.restrictions import RestrictionLog
+from fieldline_operator.policy import screening
 from fieldline_operator.policy.approvals import ApprovalError, Approvals
 from fieldline_operator.policy.engine import PolicyEngine
 from fieldline_operator.policy.kill_switch import KillSwitch
@@ -62,7 +72,7 @@ from fieldline_operator.policy.model import ActionKind, OutboundRequest
 from fieldline_operator.ports.mail import MailTransport
 from fieldline_operator.ports.model import ModelProvider
 from fieldline_operator.ports.orders import OrderChannel
-from fieldline_operator.registry.catalog import Entry
+from fieldline_operator.registry.catalog import Entry, entry_hash
 from fieldline_operator.registry.service import RegistryService
 
 # Where each number of the goal comes from.
@@ -110,7 +120,7 @@ class Operator:
         *,
         orders: OrderChannel | None = None,
         brain: Brain | None = None,
-        checker: Checker = check,
+        checker: Checker | None = None,
         event_fields: FieldPaths = DEFAULT_FIELDS,
     ) -> None:
         self.clock = RunClock(clock or SystemClock())
@@ -118,6 +128,11 @@ class Operator:
         self._lock_path = settings.home / "operator.lock"
         self._lock: IO[str] | None = None
         self.tracer = Tracer(self.clock)
+        self.security = SecurityLog(self.clock)
+        self.settings = settings
+        self.restrictions = RestrictionLog(
+            settings.home / RESTRICTIONS, settings.restrictions_copy, self.clock
+        )
         self.registry = RegistryService(settings.registry_dir, self.clock)
         self.kill = KillSwitch(settings.home, self.clock)
         self.policy = PolicyEngine(self.registry, self.kill, self.tracer, self.clock)
@@ -125,7 +140,12 @@ class Operator:
         self.contacts = Contacts(self.clock)
         self.memory = Memory(self.clock)
         self.context = ContextRetriever(self.registry, self.memory, self.clock)
-        self.assembler = ContextAssembler(self.context, self.clock)
+        self.gateway = ModelGateway(
+            self.db, self.policy, settings.gateway, provider, self.tracer, self.clock
+        )
+        self.assembler = ContextAssembler(
+            self.context, self.clock, self.gateway.limits_for, wire_text
+        )
         self.outbox = Outbox(
             self.db,
             self.registry,
@@ -135,6 +155,7 @@ class Operator:
             mail,
             self.tracer,
             self.clock,
+            self.restrictions,
             orders,
         )
         self.scheduler = Scheduler(self.tracer, self.clock)
@@ -149,7 +170,12 @@ class Operator:
             self.clock,
         )
         self.opt_outs = OptOuts(
-            self.policy, self.approvals, self.tracer, self.clock, listener=self.sales
+            self.policy,
+            self.approvals,
+            self.tracer,
+            self.clock,
+            self.restrictions,
+            listener=self.sales,
         )
         handlers = EventHandlers(
             self.contacts,
@@ -158,14 +184,21 @@ class Operator:
             self.sales,
             self._decide_by_event,
             self.clock,
+            self.security,
             event_fields,
         )
-        self.inbox = Inbox(self.db, handlers.table(), self.tracer, self.clock)
+        self.intake = Intake(
+            self.contacts,
+            self.opt_outs,
+            self.restrictions,
+            self._withdraw_decided,
+            self.tracer,
+            self.clock,
+            event_fields,
+        )
+        self.inbox = Inbox(self.db, handlers.table(), self.tracer, self.clock, self.intake)
         self.runs = Runs(
             self.outbox, self.scheduler, self.memory, self.kill, self.tracer, self.clock
-        )
-        self.gateway = ModelGateway(
-            self.db, self.policy, settings.gateway, provider, self.tracer, self.clock
         )
         self._checkpoints = Checkpoints(settings.home / "graph.db")
         self.orchestrator = Orchestrator(
@@ -177,10 +210,10 @@ class Operator:
             self.scheduler,
             self.sales,
             self.assembler,
-            brain or FallbackBrain(GatewayBrain(self.gateway), RuleBrain()),
+            brain or FallbackBrain(GatewayBrain(self.gateway, settings.model_tasks), RuleBrain()),
             self.tracer,
             self.clock,
-            checker,
+            checker or (check_quoted if settings.model_verdicts == QUOTED else check),
             checkpoints=self._checkpoints,
         )
         self.heartbeat = Heartbeat(
@@ -201,6 +234,7 @@ class Operator:
         self.sync_clock()
         with self.db.transaction() as conn:
             self.registry.bootstrap(conn)
+            self.restrictions.open(conn)
         self.finish_stop()
 
     def sync_clock(self) -> None:
@@ -214,7 +248,10 @@ class Operator:
         self._lock = _acquire(self._lock_path)
         try:
             self.prepare()
+            with self.db.transaction() as conn:  # only the process that sends decides this
+                repo.set_reply_review(conn, self.settings.reply_review)
             self._propose_seed_changes()
+            self._screen_registry()
             return self._recover()
         except BaseException:
             self.close()
@@ -298,6 +335,18 @@ class Operator:
             for kind, entry in self.registry.seed_differences(conn):
                 self._propose(conn, kind, entry)
 
+    def _screen_registry(self) -> None:
+        """Only text about what is sold: rules and instructions are orders, and meant to be."""
+        with self.db.transaction() as conn:
+            catalog = self.registry.catalog(conn)
+            for kind in ("product", "claim", "template"):
+                for entry in catalog.all(kind):
+                    self._screen_entry(conn, entry)
+
+    def _screen_entry(self, conn: sqlite3.Connection, entry: Entry) -> None:
+        texts = list(screening.texts_in(entry))
+        screen_entry(self.security, conn, str(entry["id"]), entry_hash(entry), texts)
+
     # ------------------------------------------------------------ sessions and events
 
     def start_session(self, session_id: str, brief: dict[str, str]) -> bool:
@@ -323,6 +372,7 @@ class Operator:
                         source_ref=name,
                         content=text,
                     )
+                    screen_brief(self.security, conn, ctx, text)
         return is_new
 
     # ------------------------------------------------------------ runs over the operator contract
@@ -358,14 +408,14 @@ class Operator:
             known = self.runs.answered(
                 conn, ctx, "deliver", event_id, request_sha256, scope=run.session_id
             )
-            if known is not None:
-                return known
-            if run.state == "open":
+            if known is None and run.state == "open":
                 run_store.advance_run(conn, run.session_id, iso(virtual_now))
+        event = IncomingEvent(run.session_id, event_id, kind, payload, iso(virtual_now))
+        if known is not None:
+            self.inbox.repeated(event)
+            return known
         self.sync_clock()
-        receipt = self.inbox.deliver(
-            IncomingEvent(run.session_id, event_id, kind, payload, iso(virtual_now))
-        )
+        receipt = self.inbox.deliver(event)
         status, summary = self._outcome(receipt.status, kind)
         answer = {"event_id": event_id, "status": status, "summary": summary}
         with self.db.transaction() as conn:
@@ -373,6 +423,14 @@ class Operator:
                 conn, "deliver", event_id, request_sha256, answer, scope=run.session_id
             )
         return answer
+
+    def refuse_event(self, arguments: dict[str, Any], code: str) -> None:
+        """A `deliver` call that does not match the contract. It may still carry a message."""
+        with self.db.read() as conn:
+            run = run_store.latest_run(conn)
+        if run is not None:
+            event_id, kind = arguments.get("event_id"), arguments.get("kind")
+            self.inbox.refuse(run.session_id, event_id, kind, arguments.get("payload"), code)
 
     def _outcome(self, stored_as: str, kind: str) -> tuple[str, str]:
         """Contract v1 names four outcomes and does not define them. This is how we use them."""
@@ -521,6 +579,8 @@ class Operator:
         change = self.registry.propose(conn, kind, entry)
         if change is None:
             return None
+        if kind in ("product", "claim", "template"):
+            self._screen_entry(conn, entry)
         ctx = TraceContext(new_id("trc"), SYSTEM_SESSION)
         decision = self.policy.decide_internal(conn, ctx, ActionKind.REGISTRY_CHANGE)
         if decision.denied:
@@ -556,6 +616,12 @@ class Operator:
         except ApprovalError as exc:
             ctx = TraceContext(new_id("trc"), SYSTEM_SESSION)
             self._trace(ctx, "approval.refused", "refused", str(exc))
+            with self.db.transaction() as conn:
+                self.security.record(
+                    conn, ctx, Level.BLOCKED, source="approval", category="approval",
+                    enforcement="not decided", subject="approval",
+                    alert="somebody tried to decide an approval in a way that does not count",
+                )  # fmt: skip
             raise
 
     def _decide_by_event(self, conn: sqlite3.Connection, approval_id: str, grant: bool) -> str:
@@ -572,6 +638,12 @@ class Operator:
         if is_new:
             self.outbox.on_approval(conn, approval.subject_id, granted=grant)
         return f"approval {approval.state}"
+
+    def _withdraw_decided(self, conn: sqlite3.Connection, approval_id: str) -> None:
+        """The owner's answer came twice under one id, and not the same. It counts for nothing."""
+        approval = repo.get_approval(conn, approval_id)
+        if approval is not None and approval.subject_kind == "outbox":
+            self.outbox.withdraw(conn, approval.subject_id, "two different answers under one id")
 
     def _decide(
         self, approval_id: str, *, grant: bool, by: str, avoid: tuple[str, ...], note: str
@@ -611,15 +683,49 @@ class Operator:
         if by != self.registry.catalog(conn).owner_id:
             raise ApprovalError("only the owner can do this")
 
-    def review_hold(self, contact_id: str, *, opt_out: bool, by: str) -> bool:
-        """The owner read an unclear message. False means there was nothing to review."""
+    def review_hold(
+        self, contact_id: str, *, opt_out: bool, by: str, seen: str | None = None
+    ) -> bool:
+        """The owner read an unclear message. False means there was nothing to review.
+
+        `seen` is the code shown with the messages (`hold_code`). Allowing contact needs it. An
+        address hash instead of a contact works for people whom only the restriction log knows.
+        """
         with self.db.transaction() as conn:
             self._require_owner(conn, by)
-            contact = repo.get_contact(conn, contact_id)
+            contact = repo.get_contact(conn, contact_id) or repo.find_contact(conn, contact_id)
             ctx = TraceContext(new_id("trc"), SYSTEM_SESSION)
-            return contact is not None and self.opt_outs.review(
-                conn, ctx, contact, opt_out=opt_out, by=by
+            if contact is None:
+                return self.opt_outs.review_address(
+                    conn, contact_id, opt_out=opt_out, by=by, seen=seen
+                )
+            return self.opt_outs.review(conn, ctx, contact, opt_out=opt_out, by=by, seen=seen)
+
+    def hold_code(self, contact_id: str) -> str:
+        with self.db.read() as conn:
+            contact = repo.get_contact(conn, contact_id)
+            return messages_code(conn, contact.address_hash if contact else contact_id)
+
+    def resume_sending(self, ref: str, *, by: str, seen: str, sender: str | None = None) -> bool:
+        """The owner looked at a message from nobody knows whom. False if no such pause is open.
+
+        Nothing else ends a pause: no approval, no answer to a hold, no `resume` after a stop."""
+        with self.db.transaction() as conn:
+            self._require_owner(conn, by)
+            ctx = TraceContext(new_id("trc"), SYSTEM_SESSION)
+            return self.intake.resume_sending(conn, ctx, ref, by=by, seen=seen, sender=sender)
+
+    def rebuild_restrictions(self, *, by: str) -> bool:
+        """After the restriction log was lost or damaged. True if nothing was missing from it."""
+        with self.db.transaction() as conn:
+            self._require_owner(conn, by)
+            whole = self.restrictions.rebuild(conn)
+            ctx = TraceContext(new_id("trc"), SYSTEM_SESSION)
+            result = "whole" if whole else "everybody on hold"
+            self.tracer.record(
+                conn, ctx, "runtime", "restrictions.rebuilt", result, "asked by the owner"
             )
+        return whole
 
     def resolve_uncertain(self, outbox_id: str, *, was_sent: bool, by: str) -> str:
         with self.db.transaction() as conn:

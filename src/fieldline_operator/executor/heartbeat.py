@@ -15,8 +15,11 @@ from fieldline_operator.persistence.db import Database
 from fieldline_operator.policy.kill_switch import KillSwitch
 
 REMIND_AFTER = timedelta(hours=24)
-_UNHEALTHY = ("pending_events", "failed_events", "uncertain_actions", "running_tasks")
-_FOR_OWNER = ("approvals_waiting", "holds_waiting", "blocked_prospects")
+_UNHEALTHY = (
+    "pending_events", "failed_events", "uncertain_actions", "running_tasks", "restriction_problems",
+    "unanswered_messages",
+)  # fmt: skip
+_FOR_OWNER = ("approvals_waiting", "holds_waiting", "sending_paused", "blocked_prospects")
 
 
 @dataclass
@@ -58,6 +61,7 @@ class Heartbeat:
             tasks, actions = self._orchestrator.tend()
             settled = sum(state != "uncertain" for state in actions.values())
             repaired |= {"tasks": tasks, "actions": settled, "pilots": len(self._pilots.track())}
+            repaired["messages"] = self._orchestrator.reopen_unanswered()
         with self._db.transaction() as conn:
             beat = self._look(conn)
             beat.repaired = {name: count for name, count in repaired.items() if count}

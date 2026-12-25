@@ -5,7 +5,17 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from fieldline_operator.gateway.gateway import DEFAULT_BUDGET_USD, GatewayConfig
+from fieldline_operator.gateway.gateway import (
+    DEFAULT_BUDGET_USD,
+    GatewayConfig,
+    ModelPrice,
+)
+from fieldline_operator.policy.model import EVERY_REPLY, UNCLEAR_ONLY
+
+AGENTS = ("qualification", "product", "conversation")
+CONFIRMED, QUOTED = "confirmed", "quoted"
+MODEL_TASKS = ("read", "qualify")
+OPENROUTER_URL = "https://openrouter.ai/api/v1"
 
 
 class ConfigError(ValueError):
@@ -23,12 +33,25 @@ class Settings:
     mode: str = "sim"
     map_file: Path | None = None
     endpoint_secret: str | None = field(default=None, repr=False)
+    relay_key: str | None = field(default=None, repr=False)
+    relay_record: Path | None = None
     repo_url: str | None = None
     factory: str = "simulated"
     factory_url: str = ""
     factory_secret: str = field(default="", repr=False)
     factory_world_file: Path | None = None
     gateway: GatewayConfig = field(default_factory=GatewayConfig)
+    reply_review: str = EVERY_REPLY
+    restrictions_copy: Path | None = None
+    model_url: str = OPENROUTER_URL
+    model_key: str = field(default="", repr=False)
+    # What a model may do. The rules do the rest, so texts and solutions never come from a model.
+    model_tasks: tuple[str, ...] | None = None
+    # confirmed = our patterns must know the wording too. quoted = whole quoted sentences do.
+    model_verdicts: str = CONFIRMED
+    weekly_usd: Decimal = Decimal(0)
+    call_max_usd: Decimal = Decimal("0.01")
+    spend_file: Path | None = None
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> "Settings":
@@ -62,6 +85,17 @@ class Settings:
         if factory == "vdh" and missing:
             raise ConfigError(f"FIELDLINE_FACTORY=vdh needs {', '.join(missing)}")
         world_file = env.get("VDH_WORLD_FILE")
+        review = env.get("FIELDLINE_REPLY_REVIEW") or EVERY_REPLY
+        if review not in (EVERY_REPLY, UNCLEAR_ONLY):
+            raise ConfigError(
+                f"FIELDLINE_REPLY_REVIEW={review} is not known: use every_reply or unclear_only"
+            )
+        copy = env.get("FIELDLINE_RESTRICTIONS_COPY")
+        record = env.get("FIELDLINE_RELAY_RECORD")
+        spend = env.get("FIELDLINE_MODEL_SPEND_FILE")
+        verdicts = env.get("FIELDLINE_MODEL_VERDICTS") or CONFIRMED
+        if verdicts not in (CONFIRMED, QUOTED):
+            raise ConfigError("FIELDLINE_MODEL_VERDICTS must be confirmed or quoted")
         return cls(
             home=Path(env.get("FIELDLINE_HOME") or "./var"),
             registry_dir=Path(env.get("FIELDLINE_REGISTRY") or "./registry"),
@@ -72,13 +106,62 @@ class Settings:
             mode=mode,
             map_file=Path(map_file) if map_file else None,
             endpoint_secret=env.get("SIMHOURS_OPERATOR_SECRET") or None,
+            relay_key=env.get("SIMHOURS_RELAY_KEY") or None,
+            relay_record=Path(record) if record else None,
             repo_url=env.get("FIELDLINE_REPO_URL") or None,
             factory=factory,
             factory_url=env.get("VDH_FRONTDOOR_URL") or "",
             factory_secret=env.get("VDH_WEBHOOK_SECRET") or "",
             factory_world_file=Path(world_file) if world_file else None,
-            gateway=GatewayConfig(enabled=enabled == "true", budget_usd=budget),
+            gateway=_gateway(env, enabled=enabled == "true", budget=budget),
+            model_url=env.get("OPENROUTER_BASE_URL") or OPENROUTER_URL,
+            model_key=env.get("OPENROUTER_API_KEY") or "",
+            model_tasks=MODEL_TASKS,
+            model_verdicts=verdicts,
+            weekly_usd=_usd(env, "FIELDLINE_MODEL_WEEKLY_USD", "0"),
+            call_max_usd=_usd(env, "FIELDLINE_MODEL_CALL_USD", "0.01"),
+            spend_file=Path(spend) if spend else None,
+            reply_review=review,
+            restrictions_copy=Path(copy) if copy else None,
         )
+
+
+def _usd(env: Mapping[str, str], name: str, default: str) -> Decimal:
+    try:
+        value = Decimal(env.get(name) or default)
+    except InvalidOperation as exc:
+        raise ConfigError(f"{name} is not a number") from exc
+    if not value.is_finite() or value < 0:
+        raise ConfigError(f"{name} must be zero or more")
+    return value
+
+
+def _gateway(env: Mapping[str, str], *, enabled: bool, budget: Decimal) -> GatewayConfig:
+    """One model for all three specialists. Without its price it is not used: see the gateway."""
+    model, price = env.get("FIELDLINE_MODEL"), env.get("FIELDLINE_MODEL_PRICE")
+    if enabled and not (model and price and env.get("OPENROUTER_API_KEY")):
+        raise ConfigError(
+            "FIELDLINE_MODELS_ENABLED=true needs FIELDLINE_MODEL, FIELDLINE_MODEL_PRICE and "
+            "OPENROUTER_API_KEY"
+        )
+    if not model or not price:
+        return GatewayConfig(enabled=enabled, budget_usd=budget, finish_reason_required=True)
+    try:
+        paid_in, paid_out = (Decimal(part) for part in price.split("/"))
+        known = ModelPrice(paid_in, paid_out)
+        if not (paid_in.is_finite() and paid_out.is_finite()) or paid_in + paid_out == 0:
+            raise ValueError
+    except (InvalidOperation, ValueError):
+        raise ConfigError(
+            "FIELDLINE_MODEL_PRICE must be USD per million tokens, input/output, as in 0.10/0.50"
+        ) from None
+    return GatewayConfig(
+        enabled=enabled,
+        budget_usd=budget,
+        models=dict.fromkeys(AGENTS, model),
+        prices={model: known},
+        finish_reason_required=True,
+    )
 
 
 def _seconds(env: Mapping[str, str], name: str, default: str) -> float:

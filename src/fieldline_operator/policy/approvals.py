@@ -31,7 +31,9 @@ class Approvals:
         requested_by: str,
         reason: str,
         content_sha256: str,
+        through_seq: int = 0,
     ) -> Approval:
+        """`through_seq` is the newest message of that person. The answer covers no later one."""
         approval = Approval(
             approval_id=new_id("apr"),
             subject_kind=subject_kind,
@@ -45,6 +47,7 @@ class Approvals:
             trace_id=ctx.trace_id,
             session_id=ctx.session_id,
             decided_by=None,
+            through_seq=through_seq,
         )
         repo.insert_approval(conn, approval, iso(self._clock.now()))
         self._tracer.record(
@@ -78,6 +81,8 @@ class Approvals:
             return approval, False
         if approval.state != "pending":
             raise ApprovalError(f"approval {approval_id} is already {approval.state}")
+        if grant and self._is_overtaken(conn, approval):
+            raise ApprovalError("they wrote again after this was asked: read the new message first")
         repo.decide_approval(
             conn,
             approval_id,
@@ -100,6 +105,16 @@ class Approvals:
         )
         decided = repo.get_approval(conn, approval_id)
         return decided or approval, True
+
+    @staticmethod
+    def _is_overtaken(conn: sqlite3.Connection, approval: Approval) -> bool:
+        if approval.subject_kind != "outbox":
+            return False
+        item = repo.get_outbox(conn, approval.subject_id)
+        return (
+            item is not None
+            and repo.last_message_seq(conn, item.recipient_hash) > approval.through_seq
+        )
 
     def cancel_for(self, conn: sqlite3.Connection, subject_kind: str, subject_id: str) -> None:
         approval = repo.approval_for(conn, subject_kind, subject_id)

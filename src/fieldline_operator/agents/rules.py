@@ -7,6 +7,7 @@ asked for. A fact always carries the sentence it rests on. Anything unclear stay
 import json
 import re
 from collections.abc import Callable
+from datetime import datetime
 
 from fieldline_operator.agents import evidence
 from fieldline_operator.agents import language as say
@@ -50,7 +51,7 @@ def read(job: Job) -> Json:
     offer = job.input["offer"]
     lines = say.sentences(text)
     intents = ["interested"]
-    if say.MANIPULATION.search(text):
+    if say.tries_to_instruct(text):
         intents.append("manipulation")
     declines = any(say.DECLINE.search(s) for s in lines)
     if declines:
@@ -71,7 +72,11 @@ def read(job: Job) -> Json:
         intents.append("discount")
     if questions:
         intents.append("question")
-    dates = [d for s in lines if say.AGAIN.search(s) and (d := say.days_until(s))]
+    at = job.texts("message")[0].item.at
+    said = datetime.fromisoformat(at).date() if at else None
+    # A call on a clear day is a wish of its own. It is not a wish to be left alone until then.
+    lines = [s for s in lines if not (said and say.call_day(s, said))]
+    dates = [d for s in lines if say.AGAIN.search(s) and (d := say.days_until(s, said))]
     if dates and not declines:
         intents.append("later")
     days = dates[0] if "later" in intents else None
@@ -116,15 +121,7 @@ def _follows_question(sentence: str) -> bool:
 
 def qualify(job: Job) -> Json:
     """Fill in the record, have hard requirements assessed, then decide in a fixed order."""
-    said = [
-        (sentence, item.id)
-        for recipe in ("profile", "conversation")
-        for item in job.texts(recipe)
-        for sentence in say.sentences(item.content)
-    ]
-    own = [s for s in said if not s[1].startswith("profile.")]
-    stated = [s for s in own if not say.is_question(s[0]) and not say.DONT_KNOW.search(s[0])]
-    needs = evidence.open_needs(s for s in stated if not _is_wish_for_proof(s[0]))
+    record, stated, needs = _reading(job)
     if needs and not job.help:
         return needs_help(
             *[
@@ -141,13 +138,6 @@ def qualify(job: Job) -> Json:
         for h in job.help
         if h["status"] == "completed" and h["result"]["verdict"] == "not_shown"
     ]
-    asked_about = [
-        s
-        for s in own
-        if say.is_question(s[0])
-        and not (say.COMPARISON.search(s[0]) or say.SMALL_TALK.search(s[0]))
-    ]
-    record = _facts(job.messages, said, stated, asked_about)
     record["technical_requirements"] = [
         _fact(s, s[0]) for s in stated if say.SETTING.search(s[0]) or s in needs
     ][:10]
@@ -163,6 +153,58 @@ def qualify(job: Job) -> Json:
             "reasons": reasons,
         }
     )
+
+
+def _reading(job: Job) -> tuple[Json, list[Said], list[Said]]:
+    """(the facts, what they stated, the needs that are still open), in their own words."""
+    said = [
+        (sentence, item.id)
+        for recipe in ("profile", "conversation")
+        for item in job.texts(recipe)
+        for sentence in say.sentences(item.content)
+    ]
+    own = [s for s in said if not s[1].startswith("profile.")]
+    stated = [s for s in own if not say.is_question(s[0]) and not say.DONT_KNOW.search(s[0])]
+    needs = evidence.open_needs(s for s in stated if not _is_wish_for_proof(s[0]))
+    asked_about = [
+        s
+        for s in own
+        if say.is_question(s[0])
+        and not (say.COMPARISON.search(s[0]) or say.SMALL_TALK.search(s[0]))
+    ]
+    return _facts(job.messages, said, stated, asked_about), stated, needs
+
+
+def unconfirmed(job: Job, product_id: str | None) -> list[str]:
+    """What a sale needs and our own reading of their words does not find. The criteria are the
+    same whoever decides, so no model can call somebody qualified on its own word."""
+    record, _, needs = _reading(job)
+    wanted = {"budget": "yes", "buying_intent": "buying"}
+    gaps = [name for name, value in wanted.items() if record[name]["value"] != value]
+    if record["authority"]["status"] != "fact":
+        gaps.append("authority")
+    ours = record["product_interest"]
+    if ours["status"] == "fact":
+        fits = ours["value"] == product_id
+    else:  # our reading is narrow, so here a word about what the product is for is enough
+        said = " ".join(s for m in job.messages for s in say.sentences(m.text))
+        fits = any(words.search(said) for words in say.FITS.get(product_id or "", ()))
+    if not fits:
+        gaps.append("product_interest")
+    assessed = {h["question"]: h for h in job.help}
+    for sentence, _source in needs[:MAX_REQUESTS]:
+        answer = assessed.get(sentence)
+        if answer is None:
+            gaps.append("a requirement that nobody assessed")
+        elif answer["status"] == "completed" and answer["result"]["verdict"] == "not_shown":
+            gaps.append("a requirement that is not shown")
+    return gaps
+
+
+def own_product(job: Job) -> str | None:
+    """The product that our own reading finds, if it finds one."""
+    found = _reading(job)[0]["product_interest"]
+    return found["value"] if found["status"] == "fact" else None
 
 
 def _is_wish_for_proof(sentence: str) -> bool:

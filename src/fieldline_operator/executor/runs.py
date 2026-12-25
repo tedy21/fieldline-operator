@@ -14,6 +14,7 @@ from fieldline_operator.common import RunClock, canonical_json, iso
 from fieldline_operator.memory.service import Memory, Scope, Source
 from fieldline_operator.messaging.outbox import RUN_OVER, Outbox
 from fieldline_operator.messaging.scheduler import Scheduler
+from fieldline_operator.observability.security import SecurityLog, screen_brief
 from fieldline_operator.observability.tracing import TraceContext, Tracer
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence import runs, workflow
@@ -121,6 +122,7 @@ class Runs:
                 source_ref=name,
                 content=text,
             )
+        screen_brief(SecurityLog(self._clock), conn, ctx, order.brief)
         self._tracer.record(conn, ctx, "runs", "run.opened", "open", "start_session")
         return None
 

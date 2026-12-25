@@ -7,12 +7,16 @@ from dataclasses import dataclass, field
 from decimal import ROUND_CEILING, Decimal
 
 from fieldline_operator.common import Clock, iso, new_id
+from fieldline_operator.context.tokens import ModelLimits
 from fieldline_operator.observability.tracing import SYSTEM_SESSION, TraceContext, Tracer
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.db import Database
 from fieldline_operator.policy.engine import PolicyEngine
 from fieldline_operator.policy.model import ActionKind
 from fieldline_operator.ports.model import (
+    CUT_OFF_FINISH,
+    NORMAL_FINISH,
+    NOT_REPORTED,
     ModelProvider,
     ModelRequest,
     ModelResponse,
@@ -39,8 +43,20 @@ class BudgetExceededError(GatewayError):
     pass
 
 
+class ContextTooLargeError(GatewayError):
+    """This request would not fit. Nothing was sent, and nothing was reserved."""
+
+
 class ProviderFailedError(GatewayError):
     pass
+
+
+class UnfinishedAnswerError(GatewayError):
+    """The call succeeded and was charged, but the provider did not finish the answer."""
+
+
+class AnswerCutOffError(UnfinishedAnswerError):
+    """It reached the output limit. A higher limit can help."""
 
 
 @dataclass(frozen=True)
@@ -68,6 +84,11 @@ class GatewayConfig:
     # Agent role -> model id. There is no default model.
     models: Mapping[str, str] = field(default_factory=dict)
     prices: Mapping[str, ModelPrice] = field(default_factory=dict)
+    # Model id -> its window and tokenizer. Without an entry, a small window and an estimate count.
+    limits: Mapping[str, ModelLimits] = field(default_factory=dict)
+    # Settings from the environment always demand it. Only the scripted models of tests and evals
+    # may leave it out.
+    finish_reason_required: bool = False
 
     @property
     def budget_microusd(self) -> int:
@@ -98,6 +119,10 @@ class ModelGateway:
     def model_for(self, agent: str) -> str | None:
         return self._config.models.get(agent)
 
+    def limits_for(self, agent: str) -> tuple[str | None, ModelLimits]:
+        model = self.model_for(agent)
+        return model, self._config.limits.get(model or "", ModelLimits())
+
     def complete(
         self,
         agent: str,
@@ -107,6 +132,8 @@ class ModelGateway:
         max_output_tokens: int,
         ctx: TraceContext | None = None,
         task_id: str | None = None,
+        context_id: str | None = None,
+        max_input_tokens: int | None = None,
     ) -> ModelResponse:
         """One attempt. Raises a GatewayError subclass if there is no usable answer."""
         ctx = ctx or TraceContext(new_id("trc"), SYSTEM_SESSION)
@@ -123,7 +150,14 @@ class ModelGateway:
             raise ValueError("max_output_tokens must be positive")
 
         request = ModelRequest(model, system, prompt, max_output_tokens)
-        call_id = self._reserve(ctx, agent, request, price, task_id)
+        # The one door to a model: whoever calls, an oversized request ends here.
+        limits = self.limits_for(agent)[1]
+        needed = limits.needed(system + prompt)
+        room = limits.room(max_output_tokens, max_input_tokens)
+        if needed > room:
+            self._refuse(ctx, agent, f"the context is too large: {needed} of {room} tokens")
+            raise ContextTooLargeError(f"{needed} of {room} tokens")
+        call_id = self._reserve(ctx, agent, request, price, task_id, context_id, needed)
         try:
             response = self._call(provider, request)
         except ProviderRejectedError as exc:
@@ -146,7 +180,30 @@ class ModelGateway:
             stopped = self._policy.decide_internal(conn, ctx, ActionKind.MODEL_CALL).denied
         if stopped:
             raise GatewayStoppedError("stopped during the call; the answer is discarded")
+        self._check_finished(ctx, call_id, response)
         return response
+
+    def _check_finished(self, ctx: TraceContext, call_id: str, response: ModelResponse) -> None:
+        """Only a normal finish is an answer, however good the text looks."""
+        if response.finish_reason is None and not self._config.finish_reason_required:
+            return
+        finish = (response.finish_reason or NOT_REPORTED).lower()
+        if finish in NORMAL_FINISH:
+            return
+        cut_off = finish in CUT_OFF_FINISH
+        with self._db.transaction() as conn:
+            self._tracer.record(
+                conn,
+                ctx,
+                "gateway",
+                "model.unfinished",
+                "cut_off" if cut_off else "refused",
+                f"finish reason: {finish[:40]}",
+                call_id=call_id,
+            )
+        if cut_off:
+            raise AnswerCutOffError("the answer reached the output limit")
+        raise UnfinishedAnswerError("the provider did not finish the answer normally")
 
     def _reserve(
         self,
@@ -155,6 +212,8 @@ class ModelGateway:
         request: ModelRequest,
         price: ModelPrice,
         task_id: str | None,
+        context_id: str | None,
+        estimated: int,
     ) -> str:
         # A token is at least one byte, so the byte count is an upper bound for the input.
         # The allowance covers the few tokens a provider adds around each message.
@@ -181,6 +240,9 @@ class ModelGateway:
                     reserved_microusd=reserve,
                     trace_id=ctx.trace_id,
                     task_id=task_id,
+                    context_id=context_id,
+                    estimated_input_tokens=estimated,
+                    reserved_output_tokens=request.max_output_tokens,
                     at=iso(self._clock.now()),
                 )
         if refusal:
@@ -240,6 +302,8 @@ class ModelGateway:
                 reason,
                 call_id=call_id,
                 cost_microusd=cost_microusd,
+                input_tokens=response.input_tokens if response else None,
+                output_tokens=response.output_tokens if response else None,
             )
 
     def _refuse(self, ctx: TraceContext, agent: str, reason: str) -> None:

@@ -4,11 +4,13 @@ the action kind, the opt-out state, the claims and the prices are all looked up 
 import sqlite3
 
 from fieldline_operator.common import Clock, iso
+from fieldline_operator.observability.redaction import redact
 from fieldline_operator.observability.tracing import TraceContext, Tracer
 from fieldline_operator.persistence import repositories as repo
-from fieldline_operator.policy import content
+from fieldline_operator.policy import content, display
 from fieldline_operator.policy.kill_switch import KillSwitch
 from fieldline_operator.policy.model import (
+    EVERY_REPLY,
     OUTBOUND,
     ActionKind,
     OutboundRequest,
@@ -22,6 +24,7 @@ from fieldline_operator.registry.service import RegistryService
 Finding = tuple[Check, str]
 MAX_DISCOUNT_PERCENT = 100
 FALLBACK_RULE = "built-in"
+REVIEW_RULE = "reply-review"  # a setting, not an entry of the registry
 
 
 class PolicyEngine:
@@ -51,7 +54,18 @@ class PolicyEngine:
             findings.append((Check.PILOT_ORDER, "a pilot order needs the owner"))
             if request.parts:
                 findings += self._message(catalog, request.parts)
-        return self._conclude(conn, ctx, request.kind, catalog, findings)
+        unread = self._unread(conn, request.contact_id)
+        return self._conclude(conn, ctx, request.kind, catalog, findings, unread=unread)
+
+    @staticmethod
+    def _unread(conn: sqlite3.Connection, contact_id: str) -> bool:
+        """Has this person written, in a mode in which the owner reads every reply?"""
+        contact = repo.get_contact(conn, contact_id)
+        return (
+            contact is not None
+            and repo.get_system_state(conn).reply_review == EVERY_REPLY
+            and repo.last_message_seq(conn, contact.address_hash) > 0
+        )
 
     def decide_internal(
         self, conn: sqlite3.Connection, ctx: TraceContext, kind: str
@@ -147,6 +161,10 @@ class PolicyEngine:
         findings: list[Finding] = []
         if not text.strip():
             findings.append((Check.DEFAULT_DENY, "a text part is empty"))
+        if display.hides_something(text) or display.mixes_alphabets(text):
+            findings.append((Check.DEFAULT_DENY, "free text holds characters a reader cannot see"))
+        if redact(text) != text:
+            findings.append((Check.DEFAULT_DENY, "free text holds an address or a credential"))
         if content.mentions_money(text):
             findings.append((Check.UNAPPROVED_PRICE, "free text mentions an amount or a price"))
         if content.asserts_capability(text):
@@ -162,6 +180,8 @@ class PolicyEngine:
         kind: str,
         catalog: Catalog,
         findings: list[Finding],
+        *,
+        unread: bool = False,
     ) -> PolicyDecision:
         """The strictest finding wins. A check without a rule is a refusal."""
         if not findings:
@@ -173,6 +193,9 @@ class PolicyEngine:
                 judged.append((Decision.DENY, FALLBACK_RULE, f"{reason}; no rule for {check}"))
             else:
                 judged.append((rule.decision, rule.id, reason))
+        if unread:  # only ever stricter: it turns "allowed" into "ask the owner"
+            reason = "the owner reads what they wrote before an answer leaves"
+            judged.append((Decision.REQUIRE_APPROVAL, REVIEW_RULE, reason))
         decision, rule_id, reason = max(judged, key=lambda j: j[0].strictness)
         required = "owner" if decision is Decision.REQUIRE_APPROVAL else None
         matched = tuple(dict.fromkeys(j[1] for j in judged))

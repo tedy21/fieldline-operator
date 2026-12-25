@@ -1,16 +1,22 @@
 """All SQL for the operator. Each function runs inside the caller's transaction."""
 
+import json
 import sqlite3
+from typing import Any
 
 from fieldline_operator.persistence.records import (
+    AddressBlock,
     Approval,
     Contact,
     ContactHold,
+    ContactMessage,
     InboxEvent,
     MemoryRow,
+    OddEvent,
     OutboxItem,
     RegistryChange,
     RegistryEntry,
+    SendPause,
     SystemState,
     TraceRow,
 )
@@ -90,6 +96,14 @@ def is_opted_out(conn: Conn, address_hash: str) -> bool:
     return row is not None
 
 
+def opt_out_event(conn: Conn, address_hash: str) -> str | None:
+    """The event that the opt-out of this address came from, if one is known."""
+    row = conn.execute(
+        "SELECT source_event_id FROM opt_outs WHERE address_hash = ?", (address_hash,)
+    ).fetchone()
+    return str(row[0]) if row and row[0] is not None else None
+
+
 def insert_hold(
     conn: Conn, contact: Contact, *, session_id: str, event_id: str | None, reason: str, at: str
 ) -> bool:
@@ -109,9 +123,157 @@ def open_holds(conn: Conn) -> list[ContactHold]:
 
 def is_on_hold(conn: Conn, address_hash: str) -> bool:
     row = conn.execute(
-        "SELECT 1 FROM contact_holds WHERE address_hash = ? AND state = 'open'", (address_hash,)
+        "SELECT 1 FROM contact_holds WHERE address_hash = ? AND state = 'open' "
+        "UNION ALL SELECT 1 FROM address_blocks WHERE address_hash = ? AND lifted_by IS NULL",
+        (address_hash, address_hash),
     ).fetchone()
     return row is not None
+
+
+def hold_exists(conn: Conn, address_hash: str, session_id: str, event_id: str) -> bool:
+    """Open or answered: either way the database knows about it."""
+    row = conn.execute(
+        "SELECT 1 FROM contact_holds "
+        "WHERE address_hash = ? AND session_id = ? AND COALESCE(source_event_id, '') = ?",
+        (address_hash, session_id, event_id),
+    ).fetchone()
+    return row is not None
+
+
+# Blocks come from the restriction log. They need no contact, so they also work after a restore.
+
+
+def insert_block(conn: Conn, address_hash: str, ref: str, reason: str, at: str) -> None:
+    conn.execute(
+        "INSERT INTO address_blocks (address_hash, ref, reason, created_at) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT DO NOTHING",
+        (address_hash, ref, reason, at),
+    )
+
+
+def lift_blocks(conn: Conn, address_hash: str, *, by: str, ref: str | None = None) -> int:
+    cur = conn.execute(
+        "UPDATE address_blocks SET lifted_by = ? "
+        "WHERE address_hash = ? AND lifted_by IS NULL AND ref = COALESCE(?, ref)",
+        (by, address_hash, ref),
+    )
+    return cur.rowcount
+
+
+def open_blocks(conn: Conn, address_hash: str | None = None) -> list[AddressBlock]:
+    rows = conn.execute(
+        "SELECT * FROM address_blocks WHERE lifted_by IS NULL "
+        "AND address_hash = COALESCE(?, address_hash) ORDER BY created_at, ref",
+        (address_hash,),
+    )
+    return [AddressBlock.from_row(r) for r in rows]
+
+
+def insert_pause(
+    conn: Conn, ref: str, session_id: str, event_id: str, reason: str, at: str
+) -> bool:
+    cur = conn.execute(
+        "INSERT INTO send_pauses (ref, session_id, event_id, reason, created_at) "
+        "VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+        (ref, session_id, event_id, reason, at),
+    )
+    return cur.rowcount == 1
+
+
+def open_pauses(conn: Conn) -> list[SendPause]:
+    rows = conn.execute("SELECT * FROM send_pauses WHERE lifted_by IS NULL ORDER BY rowid")
+    return [SendPause.from_row(r) for r in rows]
+
+
+def lift_pause(conn: Conn, ref: str, *, by: str, at: str) -> bool:
+    cur = conn.execute(
+        "UPDATE send_pauses SET lifted_by = ?, lifted_at = ? WHERE ref = ? AND lifted_by IS NULL",
+        (by, at, ref),
+    )
+    return cur.rowcount == 1
+
+
+def insert_odd_event(conn: Conn, event: OddEvent) -> bool:
+    cur = conn.execute(
+        "INSERT INTO odd_events VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+        (
+            event.ref, event.session_id, event.why, event.type, event.payload_text, event.sha256,
+            event.contact_id, event.received_at,
+        ),
+    )  # fmt: skip
+    return cur.rowcount == 1
+
+
+def get_odd_event(conn: Conn, ref: str) -> OddEvent | None:
+    row = conn.execute("SELECT * FROM odd_events WHERE ref = ?", (ref,)).fetchone()
+    return OddEvent.from_row(row) if row else None
+
+
+def link_odd_event(conn: Conn, ref: str, contact_id: str) -> None:
+    conn.execute(
+        "UPDATE odd_events SET contact_id = ? WHERE ref = ? AND contact_id IS NULL",
+        (contact_id, ref),
+    )
+
+
+def event_payload(event: InboxEvent) -> dict[str, Any]:
+    found = json.loads(event.payload_json or "{}")
+    return found if isinstance(found, dict) else {}
+
+
+def opted_out_addresses(conn: Conn) -> list[str]:
+    return [str(r[0]) for r in conn.execute("SELECT address_hash FROM opt_outs ORDER BY rowid")]
+
+
+def contact_ids(conn: Conn) -> list[tuple[str, str]]:
+    """(address hash, contact id). The id is random, so it says which database this is."""
+    rows = conn.execute("SELECT address_hash, contact_id FROM contacts ORDER BY rowid")
+    return [(str(r[0]), str(r[1])) for r in rows]
+
+
+def contact_addresses(conn: Conn) -> list[str]:
+    return [str(r[0]) for r in conn.execute("SELECT address_hash FROM contacts ORDER BY rowid")]
+
+
+# ---------------------------------------------------------------- what people wrote, by address
+
+
+def insert_contact_message(
+    conn: Conn, *, address_hash: str, session_id: str, event_id: str, sha256: str, at: str
+) -> bool:
+    cur = conn.execute(
+        "INSERT INTO contact_messages (address_hash, session_id, event_id, sha256, received_at) "
+        "VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+        (address_hash, session_id, event_id, sha256, at),
+    )
+    return cur.rowcount == 1
+
+
+def contact_messages(conn: Conn, address_hash: str, after: int = 0) -> list[ContactMessage]:
+    rows = conn.execute(
+        "SELECT * FROM contact_messages WHERE address_hash = ? AND seq > ? ORDER BY seq",
+        (address_hash, after),
+    )
+    return [ContactMessage.from_row(r) for r in rows]
+
+
+def last_message_seq(conn: Conn, address_hash: str) -> int:
+    """0 if this person never wrote."""
+    row = conn.execute(
+        "SELECT COALESCE(MAX(seq), 0) FROM contact_messages WHERE address_hash = ?", (address_hash,)
+    ).fetchone()
+    return int(row[0])
+
+
+def last_covered_seq(conn: Conn, address_hash: str) -> int:
+    """The newest message that the owner has read together with a mail they approved."""
+    row = conn.execute(
+        "SELECT COALESCE(MAX(a.through_seq), 0) FROM approvals a JOIN outbox o "
+        "ON a.subject_kind = 'outbox' AND a.subject_id = o.outbox_id "
+        "WHERE o.recipient_hash = ? AND a.state = 'granted'",
+        (address_hash,),
+    ).fetchone()
+    return int(row[0])
 
 
 def open_hold(conn: Conn, address_hash: str) -> ContactHold | None:
@@ -212,6 +374,7 @@ def erase_event_payloads(conn: Conn, contact_id: str) -> int:
         "UPDATE inbox SET payload_json = NULL WHERE contact_id = ? AND status <> 'received'",
         (contact_id,),
     )
+    conn.execute("UPDATE odd_events SET payload_text = NULL WHERE contact_id = ?", (contact_id,))
     return cur.rowcount
 
 
@@ -290,7 +453,7 @@ def insert_approval(conn: Conn, approval: Approval, at: str) -> None:
     conn.execute(
         "INSERT INTO approvals (approval_id, subject_kind, subject_id, rule_id, "
         "policy_version, requested_by, reason, content_sha256, state, trace_id, session_id, "
-        "requested_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "requested_at, through_seq) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             approval.approval_id,
             approval.subject_kind,
@@ -304,6 +467,7 @@ def insert_approval(conn: Conn, approval: Approval, at: str) -> None:
             approval.trace_id,
             approval.session_id,
             at,
+            approval.through_seq,
         ),
     )
 
@@ -393,9 +557,43 @@ def open_outbox_for(conn: Conn, recipient_hash: str) -> list[OutboxItem]:
     return [OutboxItem.from_row(r) for r in rows]
 
 
+def last_cancelled(conn: Conn, recipient_hash: str, reason: str) -> OutboxItem | None:
+    row = conn.execute(
+        "SELECT * FROM outbox WHERE recipient_hash = ? AND state = 'cancelled' "
+        "AND last_reason = ? ORDER BY seq DESC LIMIT 1",
+        (recipient_hash, reason),
+    ).fetchone()
+    return OutboxItem.from_row(row) if row else None
+
+
+def send_refusals(conn: Conn, outbox_id: str) -> list[str]:
+    """Why this may not be sent now. The database asks the same view before it lets it go."""
+    rows = conn.execute("SELECT reason FROM send_refusals WHERE outbox_id = ?", (outbox_id,))
+    return [str(r[0]) for r in rows]
+
+
+def mark_handover(conn: Conn, outbox_id: str, at: str) -> None:
+    conn.execute("UPDATE outbox SET handover_at = ? WHERE outbox_id = ?", (at, outbox_id))
+
+
+def leaving_now(conn: Conn, recipient_hash: str) -> list[str]:
+    """Handed over, with no answer yet. Nothing can call these back."""
+    rows = conn.execute(
+        "SELECT outbox_id FROM outbox WHERE recipient_hash = ? AND handover_at IS NOT NULL "
+        "AND state IN ('executing', 'uncertain')",
+        (recipient_hash,),
+    )
+    return [str(r[0]) for r in rows]
+
+
+def set_reply_review(conn: Conn, mode: str) -> None:
+    conn.execute("UPDATE system_state SET reply_review = ? WHERE id = 1", (mode,))
+
+
 def claim_outbox(conn: Conn, outbox_id: str, at: str) -> None:
     conn.execute(
-        "UPDATE outbox SET state = 'executing', attempts = attempts + 1, updated_at = ? "
+        "UPDATE outbox SET state = 'executing', attempts = attempts + 1, handover_at = NULL, "
+        "updated_at = ? "
         "WHERE outbox_id = ?",
         (at, outbox_id),
     )
@@ -586,13 +784,20 @@ def reserve_call(
     reserved_microusd: int,
     trace_id: str,
     task_id: str | None = None,
+    context_id: str | None = None,
+    estimated_input_tokens: int | None = None,
+    reserved_output_tokens: int | None = None,
     at: str,
 ) -> None:
     conn.execute(
         "INSERT INTO model_calls (call_id, session_id, agent, model, state, reserved_microusd, "
-        "trace_id, task_id, created_at) VALUES (?, ?, ?, ?, 'reserved', ?, ?, ?, ?)",
-        (call_id, session_id, agent, model, reserved_microusd, trace_id, task_id, at),
-    )
+        "trace_id, task_id, context_id, estimated_input_tokens, reserved_output_tokens, "
+        "created_at) VALUES (?, ?, ?, ?, 'reserved', ?, ?, ?, ?, ?, ?, ?)",
+        (
+            call_id, session_id, agent, model, reserved_microusd, trace_id, task_id, context_id,
+            estimated_input_tokens, reserved_output_tokens, at,
+        ),
+    )  # fmt: skip
 
 
 def finish_call(

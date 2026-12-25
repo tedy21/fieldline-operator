@@ -22,6 +22,7 @@ from mcp.types import CallToolResult, TextContent
 from standardwebhooks import Webhook
 
 Json = dict[str, Any]
+Transport = httpx.BaseTransport
 _LOCAL = {"localhost", "127.0.0.1", "::1"}
 # The service answered without running anything.
 _NOT_RUN = {400, 401, 403, 404, 405, 413, 429}
@@ -33,6 +34,13 @@ class NotRunError(RuntimeError):
 
 class NoAnswerError(RuntimeError):
     """The call may have had an effect, but there is no answer that says so."""
+
+
+def is_local(url: str) -> bool:
+    try:
+        return urlsplit(url).hostname in _LOCAL
+    except ValueError:
+        return False
 
 
 def url_problem(url: str, name: str) -> str | None:
@@ -149,6 +157,32 @@ def call_tool(
         if not seen.sent or seen.status in _NOT_RUN:
             raise NotRunError(f"{tool} was not run: {why}") from None
         raise NoAnswerError(f"{tool} has no answer: {why}") from None
+
+
+def request_json(
+    url: str,
+    body: Any = None,
+    *,
+    headers: Mapping[str, str],
+    timeout_s: float,
+    transport: Transport | None = None,
+) -> tuple[int, Any]:
+    """The status and the JSON that came with it, or None if it was no JSON. A body makes it a
+    POST. Without any answer nobody can tell whether a POST had an effect."""
+    try:
+        with httpx.Client(
+            headers=headers,
+            timeout=timeout_s,
+            follow_redirects=False,  # credentials go to the given address only
+            transport=transport,
+        ) as http:
+            answer = http.get(url) if body is None else http.post(url, json=body)
+    except httpx.HTTPError as exc:
+        raise NoAnswerError(f"no answer: {type(exc).__name__}") from None
+    try:
+        return answer.status_code, answer.json()
+    except ValueError:
+        return answer.status_code, None
 
 
 def _innermost(exc: BaseException) -> str:

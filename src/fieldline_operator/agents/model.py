@@ -9,7 +9,9 @@ from typing import Any, Protocol
 from jsonschema import Draft202012Validator
 
 from fieldline_operator.agents.evidence import Message
+from fieldline_operator.agents.retry import problem_before
 from fieldline_operator.context.assembler import Assembled, SuppliedItem
+from fieldline_operator.persistence.workflow import Task
 
 Json = dict[str, Any]
 
@@ -228,7 +230,18 @@ def _validator(kind: TaskKind, direction: str) -> Draft202012Validator:
 def schema_problem(kind: TaskKind, direction: str, value: Any) -> str | None:
     """Where and which rule, never the value: it may hold a prospect's words."""
     error = next(iter(_validator(kind, direction).iter_errors(value)), None)
-    return f"{error.json_path} fails {error.validator}" if error else None
+    if error is None:
+        return None
+    if error.validator == "oneOf" and isinstance(value, dict):
+        # Say what is wrong with the kind of answer it tried to be, so that a retry can mend it.
+        tried = int(value.get("status") == "needs_help")
+        error = next((e for e in error.context or () if e.schema_path[0] == tried), error)
+    problem = f"{error.json_path} fails {error.validator}"
+    if error.validator == "required":
+        needed: Any = error.validator_value
+        given: Any = error.instance
+        problem += f": {', '.join(name for name in needed if name not in given)}"
+    return problem
 
 
 def completed(result: Json) -> Json:
@@ -252,6 +265,8 @@ class Job:
     session_id: str
     trace_id: str
     event_id: str | None
+    # Why the last attempt was refused. It can quote an answer, so it is data, not an instruction.
+    problem: str | None = None
 
     @property
     def messages(self) -> list[Message]:
@@ -259,6 +274,21 @@ class Job:
         return [
             Message(i.id, i.content, i.item.at, i.item.said_in) for i in self.texts("conversation")
         ]
+
+    @classmethod
+    def of(cls, task: Task, context: Assembled) -> "Job":
+        return cls(
+            task_id=task.task_id,
+            agent=Agent(task.agent),
+            kind=TaskKind(task.kind),
+            input=json.loads(task.input_json or "{}"),
+            context=context,
+            attempt=task.attempts,
+            session_id=task.session_id,
+            trace_id=task.trace_id,
+            event_id=task.event_id,
+            problem=problem_before(task),
+        )
 
     def texts(self, recipe: str) -> tuple[SuppliedItem, ...]:
         return self.context.of(recipe)
@@ -283,6 +313,10 @@ class Answer:
 
 class BrainError(Exception):
     """No usable answer this time. Trying again is safe."""
+
+
+class UnusableAnswerError(BrainError):
+    """The model answered, but not with something to work on. The text says why, in our words."""
 
 
 class BrainStoppedError(BrainError):

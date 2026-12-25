@@ -7,9 +7,11 @@ was really delivered: a proposal counts once the outbox says it was sent, not wh
 import json
 import sqlite3
 from collections.abc import Callable
+from datetime import UTC, datetime, time
 from typing import Any
 
 from fieldline_operator.agents import evidence
+from fieldline_operator.agents import language as say
 from fieldline_operator.agents.checks import usable_price
 from fieldline_operator.agents.model import Json, Purpose, Qualification, TaskKind
 from fieldline_operator.common import Clock, canonical_json, iso, new_id, sha256_json, sha256_text
@@ -23,8 +25,8 @@ from fieldline_operator.executor.states import (
 from fieldline_operator.executor.tasks import TaskBoard, TaskLimitError
 from fieldline_operator.memory import worklog
 from fieldline_operator.memory.service import Memory
-from fieldline_operator.messaging.outbox import CORRECTED, RUN_OVER, Outbox, Submission
-from fieldline_operator.messaging.scheduler import Scheduler
+from fieldline_operator.messaging.outbox import CORRECTED, OVERTAKEN, RUN_OVER, Outbox, Submission
+from fieldline_operator.messaging.scheduler import CALL, MESSAGES, Scheduler
 from fieldline_operator.observability.tracing import TraceContext, Tracer
 from fieldline_operator.persistence import operations, runs, workflow
 from fieldline_operator.persistence import repositories as repo
@@ -38,12 +40,15 @@ SILENCE_DAYS = 3
 MAX_FOLLOW_UPS = 2
 MAX_TIMES_ASKED = 2
 ORDER = "order"
+REOPENED = ":reopened"  # ends the key of a second reading, so that there is no third
 SUPERSEDED = "superseded by a newer message"
 TAKEN_BACK = "the prospect took back what it rested on"
 # Intents that answer our last message. Out of a late one, they may answer an older message.
 _DECISIONS = {"accept", "decline", "later", "wants_pilot"}
 # Cancellations the workflow already knows about. Any other one is news for the owner.
-_EXPECTED_CANCELS = {SUPERSEDED, TAKEN_BACK, RUN_OVER, "opted out", "contact on hold"}
+_EXPECTED_CANCELS = {
+    SUPERSEDED, TAKEN_BACK, RUN_OVER, OVERTAKEN, "opted out", "contact on hold",
+}  # fmt: skip
 _WAITING_FOR_REPLY = {
     State.CONTACTED,
     State.QUALIFICATION_PENDING,
@@ -129,7 +134,9 @@ class SalesWorkflow:
         prospect = self._ensure(conn, ctx, contact)
         if prospect.state == State.OPTED_OUT or repo.is_on_hold(conn, contact.address_hash):
             return
-        self._scheduler.cancel_for(conn, ctx, prospect.prospect_id, "the prospect wrote")
+        self._scheduler.cancel_for(
+            conn, ctx, prospect.prospect_id, "the prospect wrote", only=MESSAGES
+        )
         self._update(conn, prospect, follow_ups=0)
         if prospect.state == State.WON:
             self._escalate(conn, ctx, prospect, "a won customer wrote")
@@ -217,7 +224,7 @@ class SalesWorkflow:
 
     def contact_held(self, conn: sqlite3.Connection, ctx: TraceContext, contact: Contact) -> None:
         self._ensure(conn, ctx, contact)
-        self._halt(conn, ctx, contact, "contact on hold")
+        self._halt(conn, ctx, contact, "contact on hold", only=MESSAGES)  # the owner may still call
 
     def contact_cleared(
         self, conn: sqlite3.Connection, ctx: TraceContext, contact: Contact
@@ -248,11 +255,17 @@ class SalesWorkflow:
                 self._move(conn, ctx, prospect, State.OPTED_OUT, "opted out")
 
     def _halt(
-        self, conn: sqlite3.Connection, ctx: TraceContext, contact: Contact, reason: str
+        self,
+        conn: sqlite3.Connection,
+        ctx: TraceContext,
+        contact: Contact,
+        reason: str,
+        *,
+        only: tuple[str, ...] = (*MESSAGES, CALL),
     ) -> None:
         for prospect in workflow.prospects_of_contact(conn, contact.contact_id):
             workflow.cancel_tasks(conn, prospect.prospect_id, reason, self._now())
-            self._scheduler.cancel_for(conn, ctx, prospect.prospect_id, reason)
+            self._scheduler.cancel_for(conn, ctx, prospect.prospect_id, reason, only=only)
 
     # ------------------------------------------------------------ what agents answered
 
@@ -284,7 +297,19 @@ class SalesWorkflow:
         result: Json,
     ) -> Submission | None:
         intents = set(result["intents"])
-        if self._is_late(conn, task, prospect):
+        late = self._is_late(conn, task, prospect)
+        if "decline" in intents and not late:
+            self._withdraw_orders(conn, prospect, SUPERSEDED)  # for good, not to be asked again
+        # Since this message came, nobody could approve these any more. Now they are taken back.
+        self._outbox.withdraw_overtaken(conn, prospect.contact_id)
+        # Code has looked at every message already, so this only adds what an agent noticed itself.
+        if "manipulation" in intents and not operations.message_was_flagged(
+            conn, task.session_id, task.event_id
+        ):
+            self._escalate(conn, ctx, prospect, "a message tried to instruct the operator")
+        if "wants_call" in intents and "decline" not in intents:
+            self._note_call_day(conn, ctx, task, prospect, late=late)
+        if late:
             if decisions := sorted(intents & _DECISIONS):
                 reason = f"a message arrived late, after newer ones: {', '.join(decisions)}"
                 self._escalate(conn, ctx, prospect, reason)
@@ -296,8 +321,6 @@ class SalesWorkflow:
         self._drop_unfinished(conn, prospect)
         for item in workflow.waiting_messages(conn, prospect.prospect_id):
             self._outbox.withdraw(conn, item.outbox_id, SUPERSEDED)
-        if "manipulation" in intents:
-            self._escalate(conn, ctx, prospect, "a message tried to instruct the operator")
         if "discount" in intents:
             self._escalate(conn, ctx, prospect, "asked for a discount: only you can offer one")
         known = json.loads(prospect.open_questions_json)
@@ -315,6 +338,7 @@ class SalesWorkflow:
         agrees = _agrees(intents)
         if "decline" in intents:
             self._withdraw_orders(conn, prospect, SUPERSEDED)
+            self._scheduler.cancel_for(conn, ctx, prospect.prospect_id, "declined")
             self._move(conn, ctx, prospect, State.LOST, "the prospect declined")
         elif "later" in intents:
             days = result["contact_after_days"]
@@ -344,9 +368,49 @@ class SalesWorkflow:
             self._qualify(conn, ctx, prospect)
         elif questions or intents & {"discount", "wants_call"}:
             self._compose(conn, ctx, prospect, Purpose.ANSWER)
+            if "discount" not in intents:
+                return self._order_again(conn, ctx, prospect)
+        elif again := self._order_again(conn, ctx, prospect):
+            return again
         else:
             self._rest(conn, ctx, prospect, f"rest:{_at(ctx)}")
         return None
+
+    @staticmethod
+    def _overtaken(
+        conn: sqlite3.Connection, prospect: Prospect, *, orders: bool
+    ) -> list[ProspectAction]:
+        """What was taken back only because they wrote again, and have not declined since."""
+        declined = {
+            task.event_id
+            for task in workflow.list_tasks(conn, prospect.prospect_id)
+            if task.kind == TaskKind.READ
+            and "decline" in json.loads(task.output_json or "{}").get("intents", [])
+        }
+        contact = repo.get_contact(conn, prospect.contact_id)
+        messages = repo.contact_messages(conn, contact.address_hash) if contact else []
+        last_no = max((m.seq for m in messages if m.event_id in declined), default=0)
+        return [
+            action
+            for action in workflow.actions_of(conn, prospect.prospect_id)
+            if (action.purpose == ORDER) is orders
+            and (item := repo.get_outbox(conn, action.outbox_id)) is not None
+            and item.state == "cancelled"
+            and item.last_reason == OVERTAKEN
+            and (approval := repo.approval_for(conn, "outbox", item.outbox_id)) is not None
+            and approval.through_seq >= last_no
+        ]
+
+    def _order_again(
+        self, conn: sqlite3.Connection, ctx: TraceContext, prospect: Prospect
+    ) -> Submission | None:
+        """They had accepted, and wrote something else before the owner decided. The acceptance
+        stands, so the owner is asked again, now with the new message."""
+        if prospect.offer != "pilot" or not self._overtaken(conn, prospect, orders=True):
+            return None
+        if self._order_under_way(conn, prospect):
+            return None
+        return self._submit_order(conn, ctx, prospect)
 
     def _is_late(self, conn: sqlite3.Connection, task: Task, prospect: Prospect) -> bool:
         """Did we already read something that this person said after this message?"""
@@ -365,11 +429,42 @@ class SalesWorkflow:
         known = json.loads(prospect.open_questions_json)
         new = [q for q in result["questions"] if q not in known]
         self._update(conn, prospect, open_questions_json=canonical_json(known + new))
+        if self._order_again(conn, ctx, prospect):
+            return
+        actions = workflow.actions_of(conn, prospect.prospect_id)
+        lost = self._overtaken(conn, prospect, orders=False)
+        if lost and lost[-1].outbox_id == actions[-1].outbox_id:
+            # The owner has to see this message too, so the same mail is written and shown again.
+            purpose, details = Purpose(lost[-1].purpose), json.loads(lost[-1].details_json)
+            key = f"rewrite:{lost[-1].outbox_id}"
+            self._compose(conn, ctx, prospect, purpose, topics=details["topics"], key=key)
+            return
         if prospect.state in _WAITING_FOR_REPLY:
             if new:
                 self._compose(conn, ctx, prospect, Purpose.ANSWER)
             else:
                 self._rest(conn, ctx, prospect, f"rest:{_at(ctx)}")
+        elif new:
+            # No reply is planned that could still take them up.
+            reason = f"a late message asks {len(new)} question(s), and the sale is {prospect.state}"
+            self._escalate(conn, ctx, prospect, reason)
+        else:
+            reason = "a late message without a question changes nothing"
+            self._trace(
+                conn, ctx, "message.no_reply_needed", prospect.state, reason, prospect.prospect_id
+            )
+
+    def reopen(self, conn: sqlite3.Connection, task: Task) -> bool:
+        """A message was read and led to nothing. Read it once more, then ask the owner."""
+        ctx, prospect = self._board.ctx(task), self._get(conn, task.prospect_id)
+        if task.dedup_key.endswith(REOPENED):
+            reason = "a message was read twice and led to nothing: please answer it yourself"
+            self._escalate(conn, ctx, prospect, reason)
+            return False
+        reason = "read, but no reply, open work or reason followed"
+        self._trace(conn, ctx, "message.reopened", "pending", reason, prospect.prospect_id)
+        self._read(conn, ctx, prospect, f"read:{_at(ctx)}{REOPENED}")
+        return True
 
     def _qualify(self, conn: sqlite3.Connection, ctx: TraceContext, prospect: Prospect) -> None:
         asked = json.loads(prospect.asked_json)
@@ -534,12 +629,84 @@ class SalesWorkflow:
             if t.kind == TaskKind.READ and t.state == "done" and t.output_json
         )
 
+    def _note_call_day(
+        self,
+        conn: sqlite3.Connection,
+        ctx: TraceContext,
+        task: Task,
+        prospect: Prospect,
+        *,
+        late: bool,
+    ) -> None:
+        """Keep the day of a call that this message asks for, whatever else happens to the sale.
+
+        Code reads the day, not the agent, so no agent can invent one. A newer day replaces an
+        older one. Without a clear day the owner still hears of the wish, only without a date.
+        """
+        message = next(
+            (m for m in reversed(self._said(conn, prospect))
+             if m.id == task.event_id and m.said_in == task.session_id), None,
+        )  # fmt: skip
+        if message is None or message.at is None:
+            return
+        day = say.call_day(message.text, datetime.fromisoformat(message.at).date())
+        if day is None or (late and self._call_day(conn, prospect)):
+            return
+        self._scheduler.cancel_for(
+            conn, ctx, prospect.prospect_id, "a newer day was asked for", only=(CALL,)
+        )
+        self._scheduler.add_at(
+            conn,
+            ctx,
+            prospect.prospect_id,
+            kind=CALL,
+            due=datetime.combine(day, time(), UTC),
+            dedup_key=f"call:{prospect.prospect_id}:{_at(ctx)}",
+            reason="asked for a call on this day",
+        )
+
+    @staticmethod
+    def _call_day(conn: sqlite3.Connection, prospect: Prospect) -> str | None:
+        return next(
+            (
+                s.due_at[:10]
+                for s in workflow.list_schedule(conn, prospect.prospect_id)
+                if s.kind == CALL and s.state == "scheduled"
+            ),
+            None,
+        )
+
+    def _call_is_due(
+        self, conn: sqlite3.Connection, ctx: TraceContext, prospect: Prospect, item: Scheduled
+    ) -> None:
+        """The day has come. Only the owner hears of it: nothing goes to the person."""
+        missed = self._scheduler.is_missed(item)
+        state, reason = ("missed", "far too late") if missed else ("done", "due")
+        if not self._scheduler.finish(conn, ctx, item, state, reason):
+            return
+        when = "was missed: it was wanted on" if missed else "is due: it was wanted on"
+        contact = repo.get_contact(conn, prospect.contact_id)
+        held = contact is not None and repo.is_on_hold(conn, contact.address_hash)
+        hold = ", read the held message first" if held else ""
+        repo.insert_notification(
+            conn,
+            kind=f"call.{'missed' if missed else 'due'}",
+            subject_id=prospect.prospect_id,
+            message=(
+                f"a call {when} {item.due_at[:10]} "
+                f"(nothing is booked, sale: {prospect.state}{hold})"
+            ),
+            at=self._now(),
+        )
+
     def _hand_over_call(self, conn: sqlite3.Connection, prospect: Prospect) -> None:
+        day = self._call_day(conn, prospect)
+        when = f" on {day}" if day else ""
         repo.insert_notification(
             conn,
             kind="call.requested",
             subject_id=prospect.prospect_id,
-            message="a qualified prospect asked for a call (simulated: nothing is booked)",
+            message=f"a qualified prospect asked for a call{when} (simulated: nothing is booked)",
             at=self._now(),
         )
 
@@ -591,10 +758,13 @@ class SalesWorkflow:
             reason = "accepted a pilot, but its terms changed after the offer was sent"
             self._escalate(conn, ctx, prospect, reason)
             return None
+        # An order that was taken back unread is certainly not placed, so asking again is safe.
+        tries = len(self._overtaken(conn, prospect, orders=True))
+        intent = f"order:{accepted[-1].outbox_id}" + (f":{tries}" if tries else "")
         request = OutboundRequest(
             ActionKind.PILOT_ORDER,
             prospect.contact_id,
-            f"order:{accepted[-1].outbox_id}",
+            intent,
             (Part.price(price),),
             prospect.product_id or "",
         )
@@ -651,7 +821,7 @@ class SalesWorkflow:
             self._try_move(
                 conn, ctx, prospect, State.WON, "the simulated order was placed", order_placed=True
             )
-            self._scheduler.cancel_for(conn, ctx, prospect.prospect_id, "won")
+            self._scheduler.cancel_for(conn, ctx, prospect.prospect_id, "won", only=MESSAGES)
             return
         details = json.loads(action.details_json)
         changes: dict[str, Any] = {
@@ -716,6 +886,9 @@ class SalesWorkflow:
         contact = repo.get_contact(conn, prospect.contact_id)
         if contact is None or repo.is_opted_out(conn, contact.address_hash):
             self._scheduler.finish(conn, ctx, item, "cancelled", "opted out")
+            return
+        if item.kind == CALL:
+            self._call_is_due(conn, ctx, prospect, item)
             return
         if repo.is_on_hold(conn, contact.address_hash):
             self._scheduler.finish(conn, ctx, item, "cancelled", "contact on hold")

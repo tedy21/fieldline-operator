@@ -12,7 +12,7 @@ import sqlite3
 import threading
 from collections.abc import Callable
 
-from fieldline_operator.agents.checks import check
+from fieldline_operator.agents.checks import UNCONFIRMED, check
 from fieldline_operator.agents.model import (
     Agent,
     Answer,
@@ -20,9 +20,10 @@ from fieldline_operator.agents.model import (
     BrainStoppedError,
     Job,
     Json,
-    TaskKind,
+    UnusableAnswerError,
     schema_problem,
 )
+from fieldline_operator.agents.retry import INTERRUPTED
 from fieldline_operator.common import Clock, canonical_json, iso
 from fieldline_operator.context.assembler import ContextAssembler, ContextError
 from fieldline_operator.executor.flow import SalesFlow, Turn, WorkReport
@@ -30,6 +31,7 @@ from fieldline_operator.executor.sales import SalesWorkflow, follow_up_trace
 from fieldline_operator.executor.tasks import MAX_HELP_ROUNDS, TaskBoard
 from fieldline_operator.messaging.outbox import Outbox, Submission
 from fieldline_operator.messaging.scheduler import Scheduler
+from fieldline_operator.observability.security import Level, SecurityLog
 from fieldline_operator.observability.tracing import TraceContext, Tracer
 from fieldline_operator.persistence import operations, workflow
 from fieldline_operator.persistence import repositories as repo
@@ -76,6 +78,7 @@ class Orchestrator:
         self._tracer = tracer
         self._clock = clock
         self._check = checker
+        self._security = SecurityLog(clock)
         self._one_at_a_time = threading.Lock()
         self.flow = SalesFlow(
             db, checkpoints, self, sales, scheduler, outbox, registry, kill, clock
@@ -166,6 +169,14 @@ class Orchestrator:
                 return 0, {}
             return self.recover(), self._outbox.recover()
 
+    def reopen_unanswered(self) -> int:
+        """Read again what somebody wrote last, if it was read and led to nothing at all."""
+        with self._one_at_a_time, self._db.transaction() as conn:
+            if self._kill.is_stopped(conn):
+                return 0
+            tasks = [workflow.get_task(conn, i) for i in operations.unanswered(conn)]
+            return sum(self._sales.reopen(conn, task) for task in tasks if task)
+
     def recover(self) -> int:
         """After a restart: a task that was running has no stored answer, so it runs again."""
         with self._db.transaction() as conn:
@@ -173,7 +184,7 @@ class Orchestrator:
             for task in interrupted:
                 self._trace(conn, task, "recovery.task", "resumed", "interrupted before an answer")
         for task in interrupted:
-            self._attempt_failed(task, "interrupted")
+            self._attempt_failed(task, INTERRUPTED)
         return len(interrupted)
 
     def _stopped(self) -> bool:
@@ -220,6 +231,9 @@ class Orchestrator:
             with self._db.transaction() as conn:
                 workflow.release_task(conn, task.task_id, iso(self._clock.now()))
             return
+        except UnusableAnswerError as exc:
+            self._attempt_failed(task, str(exc))
+            return
         except Exception as exc:  # whatever an agent does, it costs only this attempt
             self._attempt_failed(task, f"no answer: {type(exc).__name__}")
             return
@@ -251,29 +265,26 @@ class Orchestrator:
                     f"{len(context.items)} items, {len(context.dropped)} left out",
                     task_id=claimed.task_id,
                     context_id=context.context_id,
+                    prospect_id=claimed.prospect_id,
+                    agent=claimed.agent,
+                    kind=claimed.kind,
+                    **context.report,
                 )
         except ContextError as exc:  # the same facts would refuse again
+            with self._db.transaction() as conn:
+                self._trace(conn, task, "context.refused", "refused", str(exc))
             self._attempt_failed(task, f"no context: {exc}", final=True)
             return None
         except Exception as exc:  # a fault of ours: it costs this attempt, not the operator
             self._attempt_failed(task, f"no context: {type(exc).__name__}")
             return None
-        return Job(
-            task_id=claimed.task_id,
-            agent=Agent(claimed.agent),
-            kind=TaskKind(claimed.kind),
-            input=json.loads(claimed.input_json or "{}"),
-            context=context,
-            attempt=claimed.attempts,
-            session_id=claimed.session_id,
-            trace_id=claimed.trace_id,
-            event_id=claimed.event_id,
-        )
+        return Job.of(claimed, context)
 
     def _accept(self, task: Task, job: Job, answer: Answer) -> None:
         """Check the answer and store it. Nothing has happened yet when this returns."""
         problem = schema_problem(job.kind, "output", answer.value)
         if problem:
+            self._refused(task, answer, "invalid_answer", "refused by the schema")
             self._attempt_failed(task, f"invalid answer: {problem}")
             return
         value: Json = answer.value
@@ -291,6 +302,9 @@ class Orchestrator:
             catalog = self._registry.catalog(conn)
         problems = self._check(job, value["result"], catalog, iso(self._clock.now())[:10])
         if problems:
+            self._refused(task, answer, "unsupported_answer", "refused by the checks")
+            if any(p.startswith(UNCONFIRMED) for p in problems):
+                self._not_confirmed(task)
             self._attempt_failed(task, f"unsupported answer: {'; '.join(problems[:3])}")
             return
         with self._db.transaction() as conn:
@@ -304,6 +318,27 @@ class Orchestrator:
                 "stored" if stored else "discarded",
                 f"decided by {answer.decided_by}, from context {job.context.context_id}",
             )
+
+    def _refused(self, task: Task, answer: Answer, category: str, enforcement: str) -> None:
+        """An answer that was not accepted. Most are mistakes, so the owner is not told of each."""
+        source = "model" if answer.decided_by != "rules" else "rules"
+        with self._db.transaction() as conn:
+            self._security.record(
+                conn, self._board.ctx(task), Level.BLOCKED, source=source, category=category,
+                enforcement=enforcement, specialist=task.agent,
+            )  # fmt: skip
+
+    def _not_confirmed(self, task: Task) -> None:
+        """A model says qualified and our criteria are not met: uncertain, so the owner may look.
+        The sale goes on with a question, not with an offer."""
+        with self._db.transaction() as conn:
+            prospect = workflow.get_prospect(conn, task.prospect_id)
+            self._security.record(
+                conn, self._board.ctx(task), Level.ESCALATED, source="model",
+                category="unconfirmed_verdict", enforcement="not qualified", specialist=task.agent,
+                subject=prospect.contact_id if prospect else "",
+                alert="an agent called somebody qualified, but their own words do not confirm it",
+            )  # fmt: skip
 
     def _apply(self, task: Task) -> Submission | None:
         """The action that the answer proposed, if it did, with what policy said about it."""

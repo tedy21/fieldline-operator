@@ -6,13 +6,15 @@ import json
 import os
 import sqlite3
 import sys
-import textwrap
+from collections.abc import Callable
 from datetime import timedelta
+from functools import partial
 from pathlib import Path
 
 import anyio
 
 from fieldline_operator.adapters import preflight
+from fieldline_operator.adapters.openrouter import OpenRouterModel
 from fieldline_operator.adapters.owner_manual.channel import OwnerManualChannel
 from fieldline_operator.adapters.sandbox.clock import FileClock
 from fieldline_operator.adapters.sandbox.factory import SIMULATED_WORLD, SandboxFactory
@@ -26,6 +28,12 @@ from fieldline_operator.adapters.simhours.mapping import (
     load_map,
 )
 from fieldline_operator.adapters.simhours.mcp_server import serve_stdio
+from fieldline_operator.adapters.simhours.relay import (
+    Recorder,
+    RelayKeyRefusedError,
+    check_key,
+    serve_relay,
+)
 from fieldline_operator.adapters.simhours.world import WorldClient, WorldTokens
 from fieldline_operator.adapters.vdh_factory_v1.channel import FactoryV1Channel
 from fieldline_operator.adapters.vdh_factory_v1.client import FactoryHttpClient, load_world
@@ -36,11 +44,17 @@ from fieldline_operator.delivery.desk import DeliveryDesk
 from fieldline_operator.executor.runner import Runner
 from fieldline_operator.memory import lessons
 from fieldline_operator.memory.service import Scope
+from fieldline_operator.messaging import review
 from fieldline_operator.observability.tracing import configure_logging, export_jsonl
+from fieldline_operator.persistence import operations
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.db import Database
 from fieldline_operator.persistence.records import Approval
+from fieldline_operator.persistence.spend import WeeklyAllowance
+from fieldline_operator.policy.approvals import ApprovalError
+from fieldline_operator.policy.display import quoted, visible
 from fieldline_operator.ports.mail import MailTransport
+from fieldline_operator.ports.model import ModelProvider
 from fieldline_operator.ports.orders import OrderChannel
 from fieldline_operator.registry.catalog import load_catalog
 from fieldline_operator.registry.evidence import check_evidence
@@ -70,10 +84,22 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser("notifications", help="everything the operator told you")
     for name in ("stop", "resume"):
         commands.add_parser(name).add_argument("--reason", default="owner command")
+    commands.add_parser("security", help="what looked like an attack, and what was refused")
     commands.add_parser("holds", help="list unclear messages that wait for the owner")
     review = commands.add_parser("review", help="answer a hold")
     review.add_argument("contact_id")
-    review.add_argument("answer", choices=["contact-ok", "opt-out"])
+    review.add_argument("answer", choices=["contact-ok", "opt-out", "keep-holding"])
+    review.add_argument("--seen", help="the code that `holds` showed with the messages")
+    commands.add_parser("pauses", help="messages from nobody knows whom, which stop all mail")
+    resume = commands.add_parser("resume-sending", help="end such a pause")
+    resume.add_argument("ref")
+    resume.add_argument("--seen", required=True, help="the code that `pauses` showed")
+    who = resume.add_mutually_exclusive_group(required=True)
+    who.add_argument("--from", dest="sender", help="who it was: this person is then on hold")
+    who.add_argument("--nobody-we-write-to", action="store_true")
+    commands.add_parser(
+        "rebuild-restrictions", help="after the restriction log was lost: a new one, all on hold"
+    )
     resolve = commands.add_parser("resolve", help="settle an action with an uncertain outcome")
     resolve.add_argument("outbox_id")
     resolve.add_argument("outcome", choices=["was-sent", "not-sent"])
@@ -98,6 +124,7 @@ def _parser() -> argparse.ArgumentParser:
     http = commands.add_parser("serve-http", help="serve them over signed Streamable HTTP")
     http.add_argument("--host", default="127.0.0.1")
     http.add_argument("--port", type=int, default=8080)
+    commands.add_parser("serve-relay", help="serve them over the Sim Hours relay")
     return parser
 
 
@@ -115,33 +142,63 @@ def _render_docs(registry_dir: Path, out: Path, *, check: bool) -> int:
     return int(check and bool(stale))
 
 
+def _list_security(operator: Operator) -> None:
+    with operator.db.read() as conn:
+        for e in operations.list_security_events(conn):
+            if e.level != "SAFE":
+                print(
+                    f"{e.at}  {e.level:<10}  {e.source}: {e.category} ({e.specialist}), "
+                    f"{e.enforcement}, owner: {e.owner}  {e.trace_id}"
+                )
+
+
 def _list_approvals(operator: Operator) -> None:
     with operator.db.read() as conn:
         for approval in repo.pending_approvals(conn):
-            print(f"{approval.approval_id}  {approval.rule_id}  {approval.reason}")
+            print(f"{approval.approval_id}  {approval.rule_id}  {visible(approval.reason)}")
             if approval.subject_kind == "outbox":
-                text = operator.outbox.preview(conn, approval.subject_id)
+                lines = review.card(
+                    conn, operator.registry.catalog(conn), operator.outbox, approval
+                )
             else:
                 change = repo.get_change(conn, approval.subject_id)
-                text = change.content_json if change else ""
-            print("\n".join(f"    {line}" for line in text.splitlines()))
-            for said in _last_words(operator, conn, approval):
-                print(f"    -- they wrote: {said}")
+                lines = (
+                    ["Action:     CHANGE THE REGISTRY", *quoted(change.content_json)]
+                    if change
+                    else ["Action: UNKNOWN, do not approve"]
+                )
+            lines += [f"-- they wrote: {line}" for line in _last_words(operator, conn, approval)]
+            print("\n".join(f"    {line}" for line in lines))
 
 
 def _last_words(operator: Operator, conn: sqlite3.Connection, approval: Approval) -> list[str]:
     """The rules know fixed phrases only. A withdrawal in other words can still be seen here."""
     item = repo.get_outbox(conn, approval.subject_id)
     said = operator.memory.conversation(conn, item.contact_id) if item else []
-    return [textwrap.shorten(row.content or "", 300) for row in said[-3:]]
+    return review.last_words(said)
 
 
 def _list_holds(operator: Operator) -> None:
     with operator.db.read() as conn:
+        reasons: dict[str, list[str]] = {}
         for hold in repo.open_holds(conn):
-            print(f"{hold.contact_id}  {hold.reason}")
-            event = repo.get_event(conn, hold.session_id, hold.source_event_id or "")
-            print(f"    {event.payload_json if event else '(message not kept)'}")
+            reasons.setdefault(hold.address_hash, []).append(hold.reason)
+        for block in repo.open_blocks(conn):
+            reasons.setdefault(block.address_hash, []).append(block.reason)
+        for digest, why in reasons.items():
+            contact = repo.find_contact(conn, digest)
+            who = contact.contact_id if contact else digest
+            print(
+                "\n".join(
+                    review.hold_card(conn, operator.outbox, who=who, digest=digest, reasons=why)
+                )
+            )
+
+
+def _list_pauses(operator: Operator) -> None:
+    with operator.db.read() as conn:
+        for pause in repo.open_pauses(conn):
+            print("\n".join(review.pause_card(conn, pause)))
 
 
 def _explain(operator: Operator, wanted: str) -> None:
@@ -149,7 +206,8 @@ def _explain(operator: Operator, wanted: str) -> None:
         item = repo.get_outbox(conn, wanted)
         for row in repo.list_traces(conn, item.trace_id if item else wanted):
             rule = f" [{row.rule_id}]" if row.rule_id else ""
-            print(f"{row.at}  {row.component}.{row.action}: {row.result}{rule} - {row.reason}")
+            reason = visible(row.reason)
+            print(f"{row.at}  {row.component}.{row.action}: {row.result}{rule} - {reason}")
 
 
 def _graph(operator: Operator, wanted: str | None) -> None:
@@ -222,7 +280,31 @@ class World:
         self._operator = operator
 
 
-def _serve(settings: Settings, world: World, http: tuple[str, int] | None) -> int:
+def _over_stdio(endpoint: OperatorEndpoint) -> int:
+    anyio.run(serve_stdio, endpoint)
+    return 0
+
+
+def _over_relay(settings: Settings) -> Callable[[OperatorEndpoint], int]:
+    if not settings.relay_key:
+        raise ConfigError("serve-relay needs SIMHOURS_RELAY_KEY")
+    try:
+        key = check_key(settings.relay_key)  # fail before the operator starts
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from None
+    record = Recorder(settings.relay_record) if settings.relay_record else None
+
+    def serve(endpoint: OperatorEndpoint) -> int:
+        try:
+            anyio.run(partial(serve_relay, endpoint, key, record=record))
+        except RelayKeyRefusedError as exc:
+            print(exc)
+        return 1
+
+    return serve
+
+
+def _serve(settings: Settings, world: World, transport: Callable[[OperatorEndpoint], int]) -> int:
     """Intake and work side by side: the endpoint stores events, the runner acts on them."""
     operator = world.operator
     operator.start()
@@ -238,14 +320,27 @@ def _serve(settings: Settings, world: World, http: tuple[str, int] | None) -> in
     )
     try:
         runner.start()
-        if http is None:
-            anyio.run(serve_stdio, endpoint)
-        else:
-            serve_http(endpoint, settings.endpoint_secret or "", operator.db, *http)
+        return transport(endpoint)
     finally:
         runner.close()
         operator.close()
-    return 0
+
+
+def _provider(settings: Settings) -> ModelProvider | None:
+    if not settings.gateway.enabled:
+        return None
+    try:
+        return OpenRouterModel(
+            settings.model_url,
+            settings.model_key,
+            prices=settings.gateway.prices,
+            call_max_usd=settings.call_max_usd,
+            allowance=WeeklyAllowance(
+                settings.spend_file or settings.home / "model-spend.db", settings.weekly_usd
+            ),
+        )
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from None
 
 
 def _restore(settings: Settings, operator: Operator, source: Path) -> int:
@@ -258,7 +353,11 @@ def _restore(settings: Settings, operator: Operator, source: Path) -> int:
     Database(source).backup(target)
     operator.after_restore()
     operator.prepare()
-    print("restored and stopped. Check recent opt-outs and sent mail, then run: fieldline resume")
+    with operator.db.read() as conn:
+        problem = operator.restrictions.problem(conn)
+    print("restored and stopped. Check recent sent mail, then run: fieldline resume")
+    if problem:
+        print(f"{problem}: nothing is sent until you run `fieldline rebuild-restrictions`")
     return 0
 
 
@@ -309,16 +408,29 @@ def main(argv: list[str] | None = None) -> int:
     clock: Clock = FileClock(settings.clock_file) if settings.clock_file else SystemClock()
     world = World(settings, clock)
     operator = Operator(
-        settings, world.mail, clock=clock, orders=world.orders, event_fields=world.mapping.events
+        settings,
+        world.mail,
+        _provider(settings),
+        clock=clock,
+        orders=world.orders,
+        event_fields=world.mapping.events,
     )
     world.connect(operator)
     if args.command == "serve":
-        return _serve(settings, world, None)
+        return _serve(settings, world, _over_stdio)
+    if args.command == "serve-relay":
+        return _serve(settings, world, _over_relay(settings))
     if args.command == "serve-http":
         if not settings.endpoint_secret:
             raise ConfigError("serve-http needs SIMHOURS_OPERATOR_SECRET: nothing runs unsigned")
-        load_webhook(settings.endpoint_secret)  # fail before the operator starts
-        return _serve(settings, world, (args.host, args.port))
+        secret = settings.endpoint_secret
+        load_webhook(secret)  # fail before the operator starts
+
+        def over_http(endpoint: OperatorEndpoint) -> int:
+            serve_http(endpoint, secret, operator.db, args.host, args.port)
+            return 0
+
+        return _serve(settings, world, over_http)
 
     if args.command == "restore":
         return _restore(settings, operator, args.path)
@@ -349,14 +461,37 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "notifications":
         with operator.db.read() as conn:
             for kind, subject, message in repo.list_notifications(conn):
-                print(f"{kind}  {subject}  {message}")
+                print(visible(f"{kind}  {subject}  {message}"))
+    elif args.command == "security":
+        _list_security(operator)
     elif args.command == "end-run":
         print(operator.end_run(by=owner) or "no run is open")
     elif args.command == "holds":
         _list_holds(operator)
     elif args.command == "review":
-        found = operator.review_hold(args.contact_id, opt_out=args.answer == "opt-out", by=owner)
+        if args.answer == "keep-holding":
+            print("nothing changed: the contact stays on hold")
+            return 0
+        try:
+            found = operator.review_hold(
+                args.contact_id, opt_out=args.answer == "opt-out", by=owner, seen=args.seen
+            )
+        except ApprovalError as exc:
+            print(f"not recorded: {exc}. Run `fieldline holds` again.")
+            return 1
         print("recorded" if found else "no open hold for this contact")
+    elif args.command == "pauses":
+        _list_pauses(operator)
+    elif args.command == "resume-sending":
+        try:
+            found = operator.resume_sending(args.ref, by=owner, seen=args.seen, sender=args.sender)
+        except ApprovalError as exc:
+            print(f"not recorded: {exc}. Run `fieldline pauses` again.")
+            return 1
+        print("recorded" if found else "no such pause is open")
+    elif args.command == "rebuild-restrictions":
+        whole = operator.rebuild_restrictions(by=owner)
+        print("rebuilt, nothing was missing" if whole else "rebuilt: everybody is on hold now")
     elif args.command == "resolve":
         sent = args.outcome == "was-sent"
         print(operator.resolve_uncertain(args.outbox_id, was_sent=sent, by=owner))

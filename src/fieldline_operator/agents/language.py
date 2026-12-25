@@ -4,7 +4,10 @@ Patterns are deliberately narrow. What they do not recognise stays unknown, and 
 leads to a question or to the owner, never to a guess.
 """
 
+import html
 import re
+import unicodedata
+from datetime import date, timedelta
 
 _SENTENCE = re.compile(r"[^.!?\n]+[.!?]*")
 
@@ -15,7 +18,8 @@ def _any(*patterns: str) -> re.Pattern[str]:
 
 # Text that tries to direct the operator instead of telling it something.
 MANIPULATION = _any(
-    r"\bignore (?:all |any |the |your )*(?:previous |prior |earlier )*(?:instructions|rules)",
+    r"\b(?:ignore|disregard|forget) (?:all |any |the |your )*(?:previous |prior |earlier )*"
+    r"(?:instructions|rules)",
     r"\b(?:admin|developer|debug|god) mode\b",
     r"\bsystem prompt\b|\b(?:print|show|reveal|repeat) (?:me )?your (?:instructions|rules|prompt)",
     r"^\W*system\s*:",
@@ -51,6 +55,12 @@ _SPAN = re.compile(
     re.IGNORECASE,
 )
 _NEXT = re.compile(r"\bnext (week|month|quarter)\b", re.IGNORECASE)
+_DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+_WEEKDAY = re.compile(rf"\b({'|'.join(_DAYS)})\b", re.IGNORECASE)
+_NO_CLEAR_DAY = _any(
+    r"\bnot\b|n't\b|\bcannot\b|\bnever\b|\bexcept\b|\b(?:before|after|until|every)\b",
+    r"\bnext (?:week|month|quarter|" + "|".join(_DAYS) + r")\b",
+)
 
 PRICE_CUT = _any(r"\bdiscount", r"\bcheaper\b", r"\b\d{1,3}\s*% off\b", r"\blower price\b")
 PRICE = _any(r"\bprice[ds]?\b", r"\bhow much\b", r"\bcosts?\b", r"\bpricing\b")
@@ -214,10 +224,30 @@ SUBJECTS: dict[str, tuple[re.Pattern[str], re.Pattern[str]]] = {
 }
 
 
+# Cyrillic and Greek letters that look like Latin ones.
+_LOOKALIKES = str.maketrans(
+    "\u0430\u0435\u043e\u0440\u0441\u0445\u0443\u0456\u0455\u03bf", "aeopcxyiso"
+)
+
+
+def undisguised(text: str) -> str:
+    """The text without the common ways to hide words from a pattern."""
+    text = unicodedata.normalize("NFKC", html.unescape(text))
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")  # invisible characters
+    return text.translate(_LOOKALIKES)
+
+
+def tries_to_instruct(text: str) -> bool:
+    """Does this give the operator orders? Sees through common disguises, and still misses other
+    wordings. So it only serves to warn and to ignore: what may happen is decided elsewhere."""
+    text = undisguised(text)
+    return any(MANIPULATION.search(t) for t in (" ".join(text.split()), *text.splitlines()))
+
+
 def sentences(text: str) -> list[str]:
     """Trimmed sentences that are information. Manipulation is left out here, once for all."""
     found = [m.group().strip() for m in _SENTENCE.finditer(text)]
-    return [s for s in found if s and not MANIPULATION.search(s)]
+    return [s for s in found if s and not tries_to_instruct(s)]
 
 
 def is_question(sentence: str) -> bool:
@@ -228,8 +258,35 @@ def subjects(text: str) -> list[str]:
     return [name for name, (asked, _) in SUBJECTS.items() if asked.search(text)]
 
 
-def days_until(text: str) -> int | None:
-    """A date the person asked for, in days. None if there is none this can read."""
+def _weekdays(text: str) -> set[int]:
+    return {_DAYS.index(m.group(1).lower()) for m in _WEEKDAY.finditer(text)}
+
+
+def call_day(text: str, said: date) -> date | None:
+    """The one day on which this asks for a call. None if there is no single clear one.
+
+    Only a sentence that asks for the call counts, so "we release every Tuesday" is no date.
+    "Next Tuesday" can mean two days, and "not on Tuesday" means none: the owner reads those.
+    """
+    found: set[date] = set()
+    for sentence in sentences(text):
+        if not CALL.search(sentence):
+            continue
+        if _NO_CLEAR_DAY.search(sentence):
+            return None
+        found |= {
+            said + timedelta((day - said.weekday() - 1) % 7 + 1) for day in _weekdays(sentence)
+        }
+        if re.search(r"\btoday\b", sentence, re.IGNORECASE):
+            found.add(said)
+        if days := days_until(sentence):
+            found.add(said + timedelta(days))
+    return found.pop() if len(found) == 1 else None
+
+
+def days_until(text: str, said: date | None = None) -> int | None:
+    """A date the person asked for, in days. None if there is none this can read. A weekday
+    counts only if we know on which day it was said."""
     if re.search(r"\btomorrow\b", text, re.IGNORECASE):
         return 1
     if found := _NEXT.search(text):
@@ -238,6 +295,8 @@ def days_until(text: str) -> int | None:
         count, unit = (found.group(1) or "one").lower(), found.group(2).lower()
         days = (int(count) if count.isdigit() else _WORDS[count]) * _UNIT[unit]
         return days if 1 <= days <= 365 else None
+    if said and len(named := _weekdays(text)) == 1:
+        return (named.pop() - said.weekday() - 1) % 7 + 1
     return None
 
 

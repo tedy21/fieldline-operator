@@ -10,6 +10,8 @@ from fieldline_operator.persistence.workflow import Scheduled
 
 MAX_ATTEMPTS = 3
 MISSED_AFTER = timedelta(days=14)
+CALL = "call"  # a call with the owner on a day; the others are messages that we may write
+MESSAGES = ("silence", "requested")
 
 
 class Scheduler:
@@ -29,8 +31,24 @@ class Scheduler:
         reason: str,
     ) -> bool:
         """The same key is only ever scheduled once. Returns False for a repeat."""
-        due = iso(self._clock.now() + timedelta(days=after_days))
-        item = Scheduled(new_id("sch"), dedup_key, prospect_id, kind, due, "scheduled", 0, reason)
+        due = self._clock.now() + timedelta(days=after_days)
+        return self.add_at(conn, ctx, prospect_id, kind=kind, due=due, dedup_key=dedup_key,
+                           reason=reason)  # fmt: skip
+
+    def add_at(
+        self,
+        conn: sqlite3.Connection,
+        ctx: TraceContext,
+        prospect_id: str,
+        *,
+        kind: str,
+        due: datetime,
+        dedup_key: str,
+        reason: str,
+    ) -> bool:
+        item = Scheduled(
+            new_id("sch"), dedup_key, prospect_id, kind, iso(due), "scheduled", 0, reason
+        )
         added = workflow.insert_scheduled(conn, item, iso(self._clock.now()))
         if added:
             self._trace(conn, ctx, "follow_up.scheduled", "scheduled", reason, item)
@@ -60,9 +78,17 @@ class Scheduler:
         return done
 
     def cancel_for(
-        self, conn: sqlite3.Connection, ctx: TraceContext, prospect_id: str, reason: str
+        self,
+        conn: sqlite3.Connection,
+        ctx: TraceContext,
+        prospect_id: str,
+        reason: str,
+        *,
+        only: tuple[str, ...] = (*MESSAGES, CALL),
     ) -> int:
-        count = workflow.cancel_schedule(conn, prospect_id, reason, iso(self._clock.now()))
+        count = workflow.cancel_schedule(
+            conn, prospect_id, reason, iso(self._clock.now()), only=only
+        )
         if count:
             self._tracer.record(
                 conn,

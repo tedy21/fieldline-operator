@@ -1,6 +1,7 @@
 """The task board: durable tasks, and the only way work passes from one agent to another."""
 
 import json
+import re
 import sqlite3
 
 from fieldline_operator.agents.model import (
@@ -12,6 +13,7 @@ from fieldline_operator.agents.model import (
     schema_problem,
 )
 from fieldline_operator.common import Clock, canonical_json, iso, new_id, sha256_json
+from fieldline_operator.observability.security import Level, SecurityLog
 from fieldline_operator.observability.tracing import TraceContext, Tracer
 from fieldline_operator.persistence import workflow
 from fieldline_operator.persistence.workflow import Task
@@ -26,8 +28,12 @@ class TaskLimitError(RuntimeError):
     """This prospect or this trigger caused too much work: a person should look."""
 
 
+_PLAIN_NAME = re.compile(r"[a-z]{1,20}(?:_[a-z]{1,20}){0,4}")
+
+
 class TaskBoard:
     def __init__(self, tracer: Tracer, clock: Clock) -> None:
+        self._security = SecurityLog(clock)
         self._tracer = tracer
         self._clock = clock
 
@@ -116,9 +122,16 @@ class TaskBoard:
                     conn, task, task.agent, child.agent, "delegated", capability, child.task_id
                 )
             else:
+                # The name comes from a model, so only a plain one is repeated.
+                name = capability if _PLAIN_NAME.fullmatch(capability) else "unreadable name"
                 self.handoff(
-                    conn, task, Agent.ORCHESTRATOR, task.agent, "refused", f"{capability}: {reason}"
+                    conn, task, Agent.ORCHESTRATOR, task.agent, "refused", f"{name}: {reason}"
                 )
+                if capability not in may_request:
+                    self._security.record(
+                        conn, self.ctx(task), Level.BLOCKED, source="model", category="tool",
+                        enforcement=f"refused: {reason}", specialist=task.agent,
+                    )  # fmt: skip
                 results.append(_help(request, "refused", None, reason))
         workflow.add_help(conn, task.task_id, canonical_json(results), now, wake=opened == 0)
 

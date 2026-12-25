@@ -37,6 +37,28 @@
         ]
       }
     },
+    "context_tokens": {
+      "type": "object",
+      "description": "Tokens for one request of this agent. The model's window can lower the first.",
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "conversation"
+      ],
+      "properties": {
+        "input": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 200000
+        },
+        "conversation": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 100000,
+          "description": "A longer conversation is shortened to the sentences that state something."
+        }
+      }
+    },
     "section_budgets": {
       "type": "object",
       "description": "Characters per section. Nothing is borrowed between sections.",
@@ -104,6 +126,10 @@
               "enum": [
                 "brief",
                 "work",
+                "commitments",
+                "decisions",
+                "recent",
+                "summary",
                 "message",
                 "conversation",
                 "profile",

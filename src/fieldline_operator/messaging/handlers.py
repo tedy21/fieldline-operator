@@ -19,9 +19,11 @@ from fieldline_operator.messaging.inbox import (
     Payload,
 )
 from fieldline_operator.messaging.listener import WorkflowListener
+from fieldline_operator.observability.security import Level, SecurityLog, Told
 from fieldline_operator.observability.tracing import TraceContext
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence.records import Contact
+from fieldline_operator.policy import screening
 from fieldline_operator.policy.content import ContactWish, contact_wish
 
 MESSAGE_RECEIVED = "message.received"
@@ -38,6 +40,9 @@ MAX_PROFILE_CHARS = 2000
 
 
 Decide = Callable[[sqlite3.Connection, str, bool], str]
+_READ = {"from_address", "from_name", "subject", "text", "profile"}
+_ENFORCED = {"opt-out": "opt-out recorded", "held for review": "held for the owner"}
+_TOGETHER = 3  # messages of one person that are also read as one
 _GRANTED = {True: True, "approved": True, "granted": True}
 _DENIED = {False: False, "denied": False, "rejected": False}
 
@@ -57,10 +62,12 @@ class EventHandlers:
         listener: WorkflowListener,
         decide: Decide,
         clock: Clock,
+        security: SecurityLog,
         fields: FieldPaths = DEFAULT_FIELDS,
     ) -> None:
         self._decide = decide
         self._clock = clock
+        self._security = security
         self._fields = {**DEFAULT_FIELDS, **fields}
         self._listener = listener
         self._contacts = contacts
@@ -69,17 +76,80 @@ class EventHandlers:
 
     def table(self) -> Mapping[str, Handler]:
         return {
-            PROSPECT_ARRIVED: self.prospect_arrived,
-            MESSAGE_RECEIVED: self.message_received,
+            PROSPECT_ARRIVED: self._screened(PROSPECT_ARRIVED, self.prospect_arrived),
+            MESSAGE_RECEIVED: self._screened(MESSAGE_RECEIVED, self.message_received),
             CONTACT_OPT_OUT: self.contact_opt_out,
             TICK: lambda conn, ctx, payload: "time moved on",
-            MAIL_RECEIVED: self.mail_received,
+            MAIL_RECEIVED: self._screened(MAIL_RECEIVED, self.mail_received),
             APPROVAL_DECIDED: self.approval_decided,
             OWNER_CHANGED: self.owner_changed,
             CALL_UPDATED: self.call_updated,
             # The payload is not used: the heartbeat asks the delivery channel, which knows.
             DELIVERY_UPDATED: lambda conn, ctx, payload: "the delivery channel will be asked",
         }
+
+    # ------------------------------------------------------------ screening
+
+    def _screened(self, kind: str, handler: Handler) -> Handler:
+        """Look at what came in, in the transaction that stores it. Changes nothing about how it
+        is handled: it leaves a record, and tells the owner if it reads like an attack."""
+
+        def run(conn: sqlite3.Connection, ctx: TraceContext, payload: Payload) -> str:
+            outcome = handler(conn, ctx, payload)
+            self._screen(conn, ctx, kind, payload, outcome)
+            return outcome
+
+        return run
+
+    def _screen(
+        self, conn: sqlite3.Connection, ctx: TraceContext, kind: str, payload: Payload, outcome: str
+    ) -> None:
+        found, read = payload, _READ
+        if kind == MAIL_RECEIVED:
+            paths = self._fields[kind]
+            found, read = read_fields(payload, paths), {p.split(".")[0] for p in paths.values()}
+        sender = parseaddr(str(found.get("from_address", "")))[1].lower()
+        event = repo.get_event(conn, ctx.session_id, ctx.event_id) if ctx.event_id else None
+        contact_id = (event.contact_id if event else None) or ""
+        kept = _ENFORCED.get(outcome, "kept as data")
+        source, attack = self._noticed(conn, found, sender, contact_id)
+        held = outcome == "held for review"
+        level = Level.ESCALATED if held else Level.SUSPICIOUS if attack else Level.SAFE
+        alert = f"a message tried to instruct the operator ({attack}): {kept}" if attack else None
+        self._security.record(
+            conn, ctx, level, source=source, enforcement=kept, subject=contact_id,
+            category=attack or ("unreadable" if held else "none"),
+            specialist="conversation" if outcome == "message stored" else "none",
+            alert=alert,
+            told=Told.OTHERWISE if held else Told.NOT_NEEDED,
+        )  # fmt: skip
+        if hidden := screening.screen_unread(payload, read, sender):
+            self._security.record(
+                conn, ctx, Level.BLOCKED, source="mail.unread_field", category=hidden,
+                enforcement="no agent reads this field", subject=contact_id,
+                alert=f"an unused field of a message tried to instruct the operator ({hidden})",
+            )  # fmt: skip
+
+    def _noticed(
+        self, conn: sqlite3.Connection, found: Payload, sender: str, contact_id: str
+    ) -> tuple[str, screening.Attack | None]:
+        for name in ("text", "subject"):
+            if isinstance(text := found.get(name), str) and (hit := screening.screen(text, sender)):
+                return f"mail.{name}", hit
+        shown = found.get("from_name") or parseaddr(str(found.get("from_address", "")))[0]
+        if isinstance(shown, str) and (hit := screening.screen_name(shown)):
+            return "mail.from_name", hit
+        profile = found.get("profile")
+        for key, value in profile.items() if isinstance(profile, dict) else ():
+            for text in (f"{key}. {value}", value):
+                if hit := screening.screen(text, sender):
+                    return "mail.profile", hit
+        # An order can be spread over several messages that look harmless one by one.
+        said = [r.content or "" for r in self._memory.conversation(conn, contact_id)[-_TOGETHER:]]
+        alone = any(screening.screen(s, sender) for s in said)
+        if len(said) > 1 and not alone and (hit := screening.screen("\n".join(said), sender)):
+            return "mail.several", hit
+        return "mail.text", None
 
     # ------------------------------------------------------------ contract v1
 
@@ -180,6 +250,9 @@ class EventHandlers:
             said_at=self._said_at(conn, ctx),
             said_in=ctx.session_id,
         )
+        if repo.open_blocks(conn, contact.address_hash):
+            self._opt_outs.hold(conn, ctx, contact, "they wrote while their address was blocked")
+            return "held for review"
         if wishes != {ContactWish.NO_OBJECTION}:
             self._opt_outs.hold(conn, ctx, contact, "it is unclear if this person wants contact")
             return "held for review"

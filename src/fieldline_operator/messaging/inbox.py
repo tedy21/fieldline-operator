@@ -10,7 +10,7 @@ import sqlite3
 import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Protocol
 
 from fieldline_operator.common import Clock, canonical_json, iso, new_id, sha256_json
 from fieldline_operator.observability.tracing import SYSTEM_SESSION, TraceContext, Tracer
@@ -24,6 +24,23 @@ _ID = re.compile(r"[\x21-\x7e]{1,200}")  # the contract gives ids no format: any
 
 Payload = dict[str, Any]
 Handler = Callable[[sqlite3.Connection, TraceContext, Payload], str]
+
+
+class Watcher(Protocol):
+    """Told about every event before anything reads it, and about each one that nobody could use.
+    Always in the transaction that records the same. See `intake.py`."""
+
+    def stored(self, conn: sqlite3.Connection, event: InboxEvent, payload: Any) -> None: ...
+
+    def unusable(self, conn: sqlite3.Connection, event: InboxEvent, payload: Any) -> None: ...
+
+    def conflict(
+        self, conn: sqlite3.Connection, first: InboxEvent, type_: str, payload: Any, sha256: str
+    ) -> bool: ...
+
+    def refused(
+        self, conn: sqlite3.Connection, session_id: Any, type_: Any, payload: Any, code: str
+    ) -> None: ...
 
 
 class EventRejected(ValueError):
@@ -57,8 +74,14 @@ class Receipt:
 
 class Inbox:
     def __init__(
-        self, db: Database, handlers: Mapping[str, Handler], tracer: Tracer, clock: Clock
+        self,
+        db: Database,
+        handlers: Mapping[str, Handler],
+        tracer: Tracer,
+        clock: Clock,
+        watcher: Watcher,
     ) -> None:
+        self._watcher = watcher
         self._db = db
         self._handlers = handlers
         self._tracer = tracer
@@ -116,7 +139,7 @@ class Inbox:
         try:
             payload_json = self._validate(event)
         except EventRejected as exc:
-            self._reject(event, exc.code)
+            self.refuse(event.session_id, event.event_id, event.type, event.payload, exc.code)
             raise
         digest = sha256_json([event.type, event.payload])
         conflict = False
@@ -136,6 +159,7 @@ class Inbox:
             if stored is None:
                 raise RuntimeError("the event was not stored")
             if inserted:
+                self._watcher.stored(conn, stored, event.payload)
                 self._tracer.record(
                     conn, ctx, "inbox", "event.received", "stored", "new event", type=event.type
                 )
@@ -143,21 +167,37 @@ class Inbox:
                     conn, ctx, "inbox", "event.validated", "valid", "the envelope is well formed"
                 )
             else:
-                conflict = stored.payload_sha256 != digest
-                self._tracer.record(
-                    conn,
-                    self._ctx(stored),
-                    "inbox",
-                    "event.duplicate",
-                    "conflict" if conflict else "ignored",
-                    "same id with different content" if conflict else "already stored",
-                    stored_status=stored.status,
-                )
-                if conflict:
-                    self._notify(conn, event.event_id, "an event id came back with new content")
+                conflict = self._came_again(conn, stored, event, digest)
         if conflict:
             raise EventRejected("event_id_conflict")
         return stored, not inserted
+
+    def _came_again(
+        self, conn: sqlite3.Connection, stored: InboxEvent, event: IncomingEvent, digest: str
+    ) -> bool:
+        """True if it is not the same event, only the same id."""
+        conflict = stored.payload_sha256 != digest
+        self._tracer.record(
+            conn,
+            self._ctx(stored),
+            "inbox",
+            "event.duplicate",
+            "conflict" if conflict else "ignored",
+            "same id with different content" if conflict else "already stored",
+            stored_status=stored.status,
+        )
+        if conflict and self._watcher.conflict(conn, stored, event.type, event.payload, digest):
+            self._notify(conn, event.event_id, "an event id came back with new content")
+        return conflict
+
+    def repeated(self, event: IncomingEvent) -> None:
+        """The caller asked again about an event that has its answer. The answer stays, but other
+        content under the same id must not go unnoticed."""
+        with self._one_at_a_time, self._db.transaction() as conn:
+            stored = repo.get_event(conn, event.session_id, event.event_id)
+            digest = sha256_json([event.type, event.payload])
+            if stored is not None and stored.payload_sha256 != digest:
+                self._came_again(conn, stored, event, digest)
 
     def _validate(self, event: IncomingEvent) -> str:
         if not isinstance(event.event_id, str) or not _ID.fullmatch(event.event_id):
@@ -178,7 +218,7 @@ class Inbox:
                 raise EventRejected("unknown_session")
         return text
 
-    def _reject(self, event: IncomingEvent, code: str) -> None:
+    def refuse(self, session_id: Any, event_id: Any, type_: Any, payload: Any, code: str) -> None:
         """Leave a trace without copying any of the malformed input into it."""
         with self._db.transaction() as conn:
             self._tracer.record(
@@ -188,9 +228,10 @@ class Inbox:
                 "event.rejected",
                 "rejected",
                 code,
-                event_id_sha256=sha256_json(repr(event.event_id)),
+                event_id_sha256=sha256_json(repr(event_id)),
             )
             self._notify(conn, "unidentified", f"an event was rejected: {code}")
+            self._watcher.refused(conn, session_id, type_, payload, code)
 
     def _process(self, event: InboxEvent) -> str:
         ctx = self._ctx(event)
@@ -209,6 +250,7 @@ class Inbox:
                 if handler is None:
                     status, reason = "ignored", "no handler for this event type"
                     self._notify(conn, event.event_id, reason)
+                    self._watcher.unusable(conn, current, repo.event_payload(current))
                 else:
                     reason = handler(conn, ctx, json.loads(current.payload_json or "{}"))
                     status = "processed"
@@ -236,6 +278,7 @@ class Inbox:
         with self._db.transaction() as conn:
             self._finish(conn, ctx, event, status, error, error=error)
             self._notify(conn, event.event_id, f"event {status}: {error}")
+            self._watcher.unusable(conn, event, repo.event_payload(event))
         return status
 
     def _finish(

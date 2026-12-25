@@ -488,11 +488,14 @@ def count_schedule_attempt(conn: Conn, schedule_id: str, at: str) -> int:
     return int(row["attempts"])
 
 
-def cancel_schedule(conn: Conn, prospect_id: str, reason: str, at: str) -> int:
+def cancel_schedule(
+    conn: Conn, prospect_id: str, reason: str, at: str, *, only: tuple[str, ...]
+) -> int:
     cur = conn.execute(
         "UPDATE schedule SET state = 'cancelled', reason = ?, updated_at = ? "
-        "WHERE prospect_id = ? AND state = 'scheduled'",
-        (reason, at, prospect_id),
+        "WHERE prospect_id = ? AND state = 'scheduled' "
+        "AND kind IN (SELECT value FROM json_each(?))",
+        (reason, at, prospect_id, json.dumps(only)),
     )
     return cur.rowcount
 
@@ -529,6 +532,66 @@ def actions_of(conn: Conn, prospect_id: str) -> list[ProspectAction]:
     return [ProspectAction.from_row(r) for r in rows]
 
 
+def commitments_of(conn: Conn, prospect_id: str) -> list[tuple[str, str, str, str, str]]:
+    """(outbox id, purpose, state, request, time) of what left or may have left, newest first."""
+    rows = conn.execute(
+        "SELECT o.outbox_id, a.purpose, o.state, o.request_json, o.updated_at "
+        "FROM outbox o JOIN prospect_actions a USING (outbox_id) "
+        "WHERE a.prospect_id = ? AND o.state IN ('sent', 'executing', 'uncertain') "
+        "ORDER BY o.seq DESC",
+        (prospect_id,),
+    )
+    return [(r[0], r[1], r[2], r[3], r[4]) for r in rows]
+
+
+def owner_decisions(conn: Conn, prospect_id: str) -> list[dict[str, str]]:
+    """What the owner decided about actions for this prospect, newest first."""
+    rows = conn.execute(
+        "SELECT p.approval_id, p.state, p.decided_by, p.decided_at, a.purpose, o.outbox_id, "
+        "o.request_json, o.state AS action_state FROM approvals p "
+        "JOIN outbox o ON p.subject_kind = 'outbox' AND p.subject_id = o.outbox_id "
+        "JOIN prospect_actions a USING (outbox_id) "
+        "WHERE a.prospect_id = ? AND p.state IN ('granted', 'denied') "
+        "ORDER BY p.decided_at DESC, p.rowid DESC",
+        (prospect_id,),
+    )
+    return [dict(r) for r in rows]
+
+
+def find_summary(conn: Conn, contact_id: str, sources_sha256: str) -> tuple[str, str] | None:
+    """(id, content) of the summary of exactly these messages."""
+    row = conn.execute(
+        "SELECT summary_id, content FROM conversation_summaries "
+        "WHERE contact_id = ? AND sources_sha256 = ? AND content IS NOT NULL",
+        (contact_id, sources_sha256),
+    ).fetchone()
+    return (row["summary_id"], row["content"]) if row else None
+
+
+def insert_summary(
+    conn: Conn,
+    *,
+    summary_id: str,
+    contact_id: str,
+    version: int,
+    first_entry: str,
+    last_entry: str,
+    messages: int,
+    sources_sha256: str,
+    content: str,
+    at: str,
+) -> None:
+    conn.execute(
+        "INSERT INTO conversation_summaries (summary_id, contact_id, version, first_entry, "
+        "last_entry, messages, sources_sha256, content, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            summary_id, contact_id, version, first_entry, last_entry, messages, sources_sha256,
+            content, at,
+        ),
+    )  # fmt: skip
+
+
 def settle_action(conn: Conn, outbox_id: str) -> bool:
     cur = conn.execute(
         "UPDATE prospect_actions SET settled = 1 WHERE outbox_id = ? AND settled = 0", (outbox_id,)
@@ -562,6 +625,8 @@ def erase_contact_texts(conn: Conn, contact_id: str) -> None:
         "WHERE prospect_id IN (SELECT prospect_id FROM prospects WHERE contact_id = ?)",
         "UPDATE task_contexts SET manifest_json = '{\"erased\":true}', manifest_sha256 = '' "
         "WHERE prospect_id IN (SELECT prospect_id FROM prospects WHERE contact_id = ?)",
+        "UPDATE conversation_summaries SET content = NULL, sources_sha256 = summary_id "
+        "WHERE contact_id = ?",
         "UPDATE prospects SET profile_json = NULL, qualification_json = NULL, "
         "solution_json = NULL, open_questions_json = '[]' WHERE contact_id = ?",
     ):

@@ -4,6 +4,8 @@ import sqlite3
 from dataclasses import dataclass, fields
 from typing import Any, Self
 
+from fieldline_operator.common import sha256_json
+
 
 @dataclass(frozen=True)
 class Record:
@@ -19,6 +21,7 @@ class SystemState(Record):
     changed_at: str | None
     changed_by: str | None
     reason: str | None
+    reply_review: str
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,51 @@ class ContactHold(Record):
     session_id: str
     source_event_id: str | None
     reason: str
+
+
+@dataclass(frozen=True)
+class AddressBlock(Record):
+    address_hash: str
+    ref: str
+    reason: str
+    created_at: str
+
+
+@dataclass(frozen=True)
+class ContactMessage(Record):
+    seq: int
+    address_hash: str
+    session_id: str
+    event_id: str
+    sha256: str
+    received_at: str
+
+
+@dataclass(frozen=True)
+class SendPause(Record):
+    ref: str
+    session_id: str
+    event_id: str
+    reason: str
+    created_at: str
+    lifted_by: str | None
+    lifted_at: str | None
+
+    def code(self) -> str:
+        """Shown with the message. The owner's answer has to repeat it."""
+        return sha256_json([self.ref, self.reason, self.created_at])[:12]
+
+
+@dataclass(frozen=True)
+class OddEvent(Record):
+    ref: str
+    session_id: str
+    why: str
+    type: str
+    payload_text: str | None
+    sha256: str
+    contact_id: str | None
+    received_at: str
 
 
 @dataclass(frozen=True)
@@ -90,6 +138,7 @@ class Approval(Record):
     session_id: str
     decided_by: str | None
     decided_policy_version: str | None = None
+    through_seq: int = 0
 
 
 @dataclass(frozen=True)
