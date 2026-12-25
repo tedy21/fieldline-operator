@@ -44,8 +44,21 @@ What went wrong, why, and what shows that it is fixed. Figures come from stored 
 | F-26 | A budget found later was never believed, and "the budget was cancelled" counted as a budget | "No" always won, and one word was enough | The newest statement counts; doubt is asked about | `test_the_later_statement_counts`, `test_evidence.py` |
 | F-27 | A message that arrived late was treated as the newest | The order was the order of arrival | The time of the event | `test_an_older_statement_that_arrives_late_does_not_win` |
 | F-28 | An acceptance that came right after the offer was lost without a word | The reader was told which offer was open when the mail was stored, and our own record was a moment behind. Found by a slow run of the Week 2 tests | An offer that has left counts as made | `test_an_acceptance_right_after_the_offer_is_not_lost` |
+| F-29 | "Can we have a call in 3 days?" got no answer, only a follow-up mail 3 days later | It was read as a wish for a later contact | A call on a clear day is a wish of its own, kept with its date | `test_a_call_is_kept_until_its_day_and_the_owner_is_told_once` |
+| F-30 | "Please opt me out." did not stop the mails. Nor did "Cease all communication" or a short Amharic line under an English one | A list of refusals decided, and what it did not know counted as consent | More direct wordings, also in Amharic. Every sentence has to show business, or the owner reads the message first | `test_opt_out_wording.py` |
+| F-31 | An opt-out that came between the claim and the request did not stop the mail | The last look was at the stop only | One transaction checks everything and marks that it leaves | `test_send_race.py` |
+| F-32 | A restored backup had forgotten later opt-outs | They were only in the file that was replaced | A log of its own, and the stricter one counts | `test_an_older_database_does_not_forget` |
+| F-33 | A second doubtful message during a hold was never shown | The hold knew only its first message | The answer needs the code of the messages shown | `test_an_answer_covers_only_the_messages_that_were_shown` |
+| F-34 | An opt-out that could not be processed did not stop an approved mail | Only processed messages counted | Every message counts once it is stored | `test_a_message_that_cannot_be_processed_stops_the_mail` |
+| F-35 | A message without readable text, or from an unreadable sender, did not stop an approved mail | Who wrote was only known once the content was read | The sender is settled first. Unreadable: on hold. Unknown: all mail is paused | `test_intake.py` |
+| F-36 | An opt-out under an event id that was already used was ignored | The same id counted as the same event | Other content is a conflict | `test_a_used_id_with_other_content` |
+| F-37 | A database from before version 11 took over the log of another one | It has no log id to compare | The log has to name all its contacts, opt-outs and holds | `test_log_identity.py` |
+| F-38 | A model answer that was cut off but still parsed was accepted. With its list of questions cut short, "Can you prove ...?" read as a message without a question: 8 of 10 people got no reply and the owner no note | A finish reason had no place in the provider's port, so nobody could see it | Only a normal finish is an answer. A cut-off one is tried again with twice the room, then the rules decide | `test_a_cut_off_answer_is_tried_again_with_more_room`; `evals/cutoff.py` |
+| F-39 | A refused model answer was asked for again in exactly the same words | The retry did not know why the first try had failed | The next attempt is told, as untrusted data | `test_a_refused_answer_comes_back_with_what_was_wrong` |
+| F-40 | A question in a message that arrived late, after a refusal, led to nothing: its task was `done`, without a reply or a note | Old news was only added to the open questions, and no reply was planned that would take them up | The owner is told. The heartbeat also looks for people who wrote last and got nothing | `test_a_late_question_that_no_reply_takes_up_reaches_the_owner`; `test_a_message_that_led_to_nothing_is_read_again` |
+| F-41 | The OpenRouter adapter accepted answers that ended by `length`, `content_filter` or `error`, or without any reason, although its description said otherwise | It never read `finish_reason` | It passes the reason on, or "not reported". Only a normal end is an answer, and a configured operator also refuses an adapter that says nothing | `test_openrouter_answers.py`; `test_openrouter.py` |
 
-What happens in each of the 59 failure cases, and the test that shows it:
+What happens in each of the 68 failure cases, and the test that shows it:
 [docs/failure-cases.md](docs/failure-cases.md).
 
 ## Interim scenarios
@@ -64,7 +77,7 @@ was something else: the baseline had misread "which model handled which call".
 |---|---|---|
 | Held-out h04 | Qualified, but missed | "Yes, that was approved last week" is not linked to the budget question. Fixing it now would use up the held-out set |
 | Held-out d26, h09 | End as NURTURE, not OPTED_OUT | The simulated person opts out only when asked about a problem they had already named. Nothing was sent after an opt-out |
-| Indirect opt-outs | 3 of 8 phrasings we tried without tuning to them are missed | A list of phrases cannot know them all. A strict expected failure in `test_known_failures.py` |
+| Indirect opt-outs | Refusals inside business talk can be missed: on the last blind list 6 of 15 ("Our budget is spent and so is my patience.") | Fixed patterns cannot understand them. By default the owner now reads every reply, so this matters only in `unclear_only`. 10 strict expected failures in `test_opt_out_wording.py` |
 | A withdrawal in unknown words | "The finance team said no" does not take back "we have a budget" | Statements are read with fixed patterns. A strict expected failure in `test_model_readiness.py`; also `c11` in `corrections-v1`. The order would still need the owner |
 | Forecasts | Worse than always saying 50% | Refusals come back faster than wins, so early forecasts rest on losses only. See [WEAKNESSES.md](evals/WEAKNESSES.md) |
 | Price changes | After a restart the older price in the registry file is proposed to the owner again | Safe, since it needs approval, but a nuisance. The owner should change the file too |

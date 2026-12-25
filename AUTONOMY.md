@@ -32,7 +32,7 @@ Trace ids are in `traces/events.jsonl`; the sales weeks used fictional approvals
 | The three agents | Deterministic rules (`agents/rules.py`). They are functions behind graph nodes, not three independent agents |
 | Model gateway | Ready: budget, time limit, answer schema and checks, and the rules as a fallback |
 | Tested with a mocked model | Good, malformed, wrong and contradictory answers, refusal, timeout, outage, empty budget, unsupported claim, tool calls, obeyed injections, missing context (`test_model_readiness.py`). an outdated statement. One known gap: a withdrawal in words that our patterns do not know |
-| Tested with a real model | **Nothing.** No provider client is built |
+| Tested with a real model | **Nothing.** The OpenRouter client is built, off by default, and was tested against a fake server only |
 
 The owner is also told when a question has no approved answer, a message tries to instruct the
 operator, a follow-up was missed, an agent fails for good, a pilot changes state or goes quiet, or

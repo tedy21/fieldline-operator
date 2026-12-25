@@ -62,7 +62,7 @@ Sim Hours cannot decide on an approval that it never heard of.
 | 5 | The addresses that people in the world have | Sending; rule R01 allows only `.sim.test` |
 | 6 | How the operator asks for an approval, books a call and records a pipeline, if the world has tools for them | Approvals decided in their world |
 | 6a | Whether a pilot goes to our Week 2 factory or to a tool of the world, and **where `factory_token` and `app_token` come from** | Ordering a pilot in a real run |
-| 7 | The endpoint secret, and a public address with TLS; **or** the relay's address, messages, acknowledgement and reply | Being called at all |
+| 7 | The endpoint secret, and a public address with TLS; **or** a relay key, for the client that is built (`fieldline serve-relay`) | Being called at all |
 | 8 | How a run ends without a stop | Opening the next run |
 
 ## Steps once they are here
@@ -81,8 +81,8 @@ Each step ends with a check. Do not start the next one before it passes.
 6. **Orders.** If a pilot goes to our own factory, set `FIELDLINE_FACTORY=vdh` ([vdh.md](vdh.md)); that is built. If the
    world has a tool for it, add a channel beside `WorldMail`, with `place`, `find_placed` and `progress`. Until one of the
    two, `simhours` mode refuses orders, on purpose. *Check:* the cases of `test_week2_harness.py` on the new channel.
-7. **Transport.** Either a tunnel with TLS before `fieldline serve-http`, or a relay loop around
-   `OperatorEndpoint.call`. The relay loop keeps the order: store, answer, then acknowledge. *Check:* the acceptance
+7. **Transport.** Either a tunnel with TLS before `fieldline serve-http`, or `fieldline serve-relay`. It is
+   built and keeps the order: store, answer, then acknowledge. The real relay may differ from our mock. *Check:* the acceptance
    tests over that transport, killed between each two steps.
 8. **Owner's decisions:** [owner-decisions.md](../owner-decisions.md), at least the recipient domain and a price.
 9. **First contact, with the owner's permission:** register, run their contract check, then one practice run in a

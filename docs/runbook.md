@@ -7,7 +7,7 @@ To practise without any real setting: [local-world.md](local-world.md).
 
 ## 1. Before anything starts
 
-1. **You:** get the world's tool list, one example of each event, and the endpoint secret or the relay details. With
+1. **You:** get the world's tool list, one example of each event, and the endpoint secret or a relay key. With
    them, follow [the plan](integrations/simhours-plan.md). Without the tool list, stop here.
 2. **You:** decide, in `registry/`. What each decision means: [owner-decisions.md](owner-decisions.md).
 
@@ -50,7 +50,8 @@ Then do one practice run, with its own home folder. Only then the graded one.
 | How often | Command | Do |
 |---|---|---|
 | Every few minutes | `fl approvals` | Read the exact text **and what they wrote last**: the rules miss a withdrawal in unusual words. Then `fl approve <id>` or `fl deny <id>` |
-| The same | `fl holds` | `fl review <contact> contact-ok` or `opt-out` |
+| The same | `fl holds` | Read every message shown, then `fl review <contact> contact-ok --seen <code>`, `opt-out` or `keep-holding` |
+| The same | `fl pauses` | **All mail waits.** Read the message, then `fl resume-sending <ref> --seen <code>` with `--from <address>` or, if you are sure, `--nobody-we-write-to` |
 | The same | `fl notifications` | See below |
 | Now and then | `fl status`, `fl progress` | Look for events that failed, and at the goal |
 
@@ -62,6 +63,8 @@ Then do one practice run, with its own home folder. Only then the graded one.
 | An uncertain order | The factory cannot be reached | Nothing: it is looked up at every heartbeat. If it lasts, check the harness |
 | An uncertain message | It may have arrived | Look in the world first, then `fl resolve <id> was-sent` or `not-sent` |
 | "accepted a pilot", but no order | No factory is connected ([vdh.md](integrations/vdh.md)) | You place it by hand, or not at all |
+| "restriction log" in a notification | Nothing is sent any more | Look for the file or its copy first. Then `fl rebuild-restrictions`, and answer `fl holds` |
+| "an event id came back with new content" | Two contents under one id. The people in both are on hold | `fl holds` shows both. Answer as usual |
 | Anything you cannot explain | | `fl explain <id>`; if in doubt, stop |
 
 **Stop:** `fl stop`. It ends that run for good. If the program does not answer, create the file `KILL` in the home folder.

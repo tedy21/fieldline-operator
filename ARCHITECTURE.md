@@ -17,7 +17,7 @@ owner's decisions, due follow-ups ----------------------------------------------
       +------------------ each node stores its effect ---+----------+          v
                                                               mail, world client, delivery desk
   graph.db: where each thread is. Ids and verdicts only; safe to delete while the operator is off
-  heartbeat: retries stored events, picks up abandoned tasks, looks up uncertain sends,
+  heartbeat: retries stored events, picks up abandoned tasks and unanswered people, looks up uncertain sends,
              follows pilots, reminds the owner once
 ```
 
@@ -35,8 +35,9 @@ owner's decisions, due follow-ups ----------------------------------------------
 
 The agents are not three systems talking to each other. Each is a graph node, a registry record
 (instructions, context recipe, what it may ask for) and a function that answers one task. Today that function is
-**rules** (`agents/rules.py`). A model takes over through the gateway if a provider is configured;
-none is built. What each agent sees: [CONTEXT.md](CONTEXT.md).
+**rules** (`agents/rules.py`). A model takes over reading and qualifying
+through the gateway if the owner switches one on (`adapters/openrouter.py`, off by default). None has run yet, and
+only an answer with a normal finish reason counts. What each agent sees: [CONTEXT.md](CONTEXT.md).
 
 **Why several roles in one graph.** Each role gets a smaller context: the agent that judges evidence
 never reads a prospect's instructions, and the one that writes never sees another person's words. One
@@ -100,5 +101,8 @@ factory or the owner's own job list. A new kind of agent task needs code, and a 
 
 ## Not built
 
-A model provider, real mail and calendar, the Sim Hours relay, and messages that keep a customer informed about
+Real mail and calendar, and messages that keep a customer informed about
 their pilot: only the owner is told. The client for the Week 2 factory is built, off by default, and saw no build.
+
+Built, but never used with the real service: the OpenRouter client, the signed endpoint, the relay client and the world
+client. See [CLAIMS.md](CLAIMS.md).

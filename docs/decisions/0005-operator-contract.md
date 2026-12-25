@@ -17,7 +17,8 @@ the relay's messages.
   and the owner needs a way to look and go on.
 - **The token is a file outside the database**, so backups, exports and traces cannot carry it.
 - **Simulated time comes from the run.** It is stored and only moves forward. Real time is kept for signatures.
-- **No relay client**, until its messages are described.
+- **No relay client**, until its messages are described. *Superseded on 25 Dec 2026: `relay.py` is built, and was
+  tested against our own mock only.*
 
 ## Consequences
 

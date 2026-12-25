@@ -7,8 +7,8 @@ sent, ordered or recorded, and every step is durable and traced.
 
 > **Status: simulation only.** `fieldline serve` takes events and runs a whole sale from them, with
 > approvals, follow-ups, a heartbeat and crash recovery ([results](RESULTS.md),
-> [evaluation](evals/REPORT.md)). The agents decide by **rules**: no model provider is connected, so
-> this is not an LLM-powered system yet. The Sim Hours Operator contract v1 is implemented and tested
+> [evaluation](evals/REPORT.md)). The agents decide by **rules**. A client for OpenRouter is built and
+> off by default; it has only met a fake server, and no language model has ever run here. The Sim Hours Operator contract v1 is implemented and tested
 > against a **local mock only**; it has never met the real Sim Hours. By default mail and orders go to
 > local files, and nothing connects to the Week 2 Verified Delivery
 > Harness (VDH). The owner can switch that on ([how, and what was tested](docs/integrations/vdh.md)).
@@ -36,7 +36,7 @@ and the signed client. By default it talks to a simulated local factory.
 ┌───────────────────────▼───────────────────────────────────────▼──────────┐
 │ src/fieldline_operator                                                    │
 │                                                                           │
-│  messaging ──► executor ──► context ──► gateway ──► (no provider yet)     │
+│  messaging ──► executor ──► context ──► gateway ──► OpenRouter, off       │
 │  (inbox,        │   ▲        (recipes,   (budgets,                        │
 │   scheduler)    │   │         budgets)    kill switch)                    │
 │                 ▼   │  runner, heartbeat                                  │
@@ -44,6 +44,7 @@ and the signed client. By default it talks to a simulated local factory.
 │                 │                                     ├ sandbox           │
 │   agents (registry records, run only by the executor) ├ simhours          │
 │   memory · persistence · observability                ├ vdh_factory_v1    │
+│                                                       ├ openrouter        │
 │                                                       └ owner_manual      │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
@@ -134,8 +135,12 @@ uv run fieldline deny <id> --avoid dh-c4 --note "why"   # write it again without
 uv run fieldline corrections         # what you told it to avoid; `take-back <id>` ends one
 uv run fieldline progress            # goal, pilots and forecasts
 uv run fieldline notifications       # everything it told you
+uv run fieldline security            # what looked like an attack, and what was refused
 uv run fieldline holds               # unclear messages; contact is suspended until you answer
-uv run fieldline review <contact> contact-ok   # or: opt-out
+uv run fieldline review <contact> contact-ok --seen <code>   # or: opt-out, keep-holding
+uv run fieldline pauses              # messages from nobody knows whom; all mail waits until you answer
+uv run fieldline resume-sending <ref> --seen <code> --from <address>   # or: --nobody-we-write-to
+uv run fieldline rebuild-restrictions   # after the restriction log was lost or damaged
 uv run fieldline resolve <outbox id> was-sent  # or: not-sent, for an uncertain outcome
 uv run fieldline retry-event <session> <event> # a failed event never retries by itself
 uv run fieldline explain <outbox id>  # why an action happened
@@ -151,6 +156,7 @@ uv run fieldline export-traces traces.jsonl
 uv run fieldline end-run             # close the open run, so that another can open
 uv run fieldline serve               # the five contract tools over local stdio, and the agents
 uv run fieldline serve-http          # the same over signed Streamable HTTP (--host, --port)
+uv run fieldline serve-relay         # the same over the Sim Hours relay; never yet used with the real one
 ```
 
 Settings are environment variables, listed in `.env.example`. The program does not read `.env`
@@ -158,7 +164,8 @@ itself; use `uv run --env-file .env fieldline ...`.
 
 Runtime data (SQLite databases, the KILL file, local traces) goes in `FIELDLINE_HOME`, which
 defaults to `./var/` and is git-ignored. `operator.db` holds every fact. `graph.db` holds LangGraph's
-checkpoints, is in no backup, and can be deleted while the operator is off.
+checkpoints, is in no backup, and can be deleted while the operator is off. `restrictions.db` is the log of who may not be written
+to: never delete it or replace it with an older one.
 
 ## Project documents
 
@@ -180,7 +187,7 @@ checkpoints, is in no backup, and can be deleted while the operator is off.
 | [docs/local-world.md](docs/local-world.md) | **Synthetic.** Rehearse a whole market in the browser or at the terminal |
 | [docs/runbook.md](docs/runbook.md) | The day of a real run, step by step |
 | [docs/proposals/](docs/proposals/) | Not built: approval expiry and re-asking, parallel specialists |
-| [docs/failure-cases.md](docs/failure-cases.md) | 59 failures, what happens, and the test |
+| [docs/failure-cases.md](docs/failure-cases.md) | 68 failures, what happens, and the test |
 | [docs/reliability.md](docs/reliability.md) | What is guaranteed after a failure and what is not, recovery steps, measurements |
 | [docs/decisions/](docs/decisions/) | Architecture decision records |
 

@@ -10,7 +10,8 @@ a specialist node of the graph runs, and the orchestrator claims its task
        3. read            ContextRetriever, the only reader
        4. isolation check every personal item names this contact
        5. section budgets whole items only
-       6. record          stored in task_contexts
+       6. token budget    everything that would be sent, measured; too long: leave out or refuse
+       7. record          stored in task_contexts, numbers in the trace
   -> agent runs with that context -> answer is checked -> effects
 ```
 
@@ -19,18 +20,23 @@ a specialist node of the graph runs, and the orchestrator claims its task
 | Agent | Task | Sees, besides its instructions, the request and any help it asked for |
 |---|---|---|
 | conversation | read | the one message, work notes |
-| conversation | compose | solution, templates, claims, products, prices, brief, work notes |
+| conversation | compose | solution, templates, claims, products, prices, decisions, commitments, recent, summary, brief, work notes |
 | qualification | qualify | profile, conversation, products, brief, work notes |
 | qualification | summarise_need | qualification record |
 | product | solve | qualification record, products, claims, prices, work notes |
 | product | assess | products, claims |
 
-An agent that helps another one never gets the message, conversation or profile.
+An agent that helps another one never gets the message, conversation, summary, profile, decisions or commitments.
+
+**A reply gets only what it is about** ([decision 0011](docs/decisions/0011-commitments-and-smaller-replies.md)):
+the product under discussion with its claims and prices, and none when it only asks, reminds or says goodbye.
+All products are shown when the person compares them or no product is chosen yet. A proposal gets the claims
+of its solution. Choosing a product (`solve`) and judging a question (`assess`) always see the whole range.
 
 ## Every item carries
 
 Its id, source, time, trust, content and, where they apply, registry version and approval status.
-Only registry facts are trusted. What a prospect or an agent wrote never is.
+Only registry facts and records of the owner and the application are trusted. What a prospect or an agent wrote never is.
 
 ## Approval
 
@@ -42,14 +48,17 @@ Only registry facts are trusted. What a prospect or an agent wrote never is.
 
 ## Budgets
 
-Characters per section, set in each agent record. Sections never borrow from each other.
+Tokens for the whole request, and a share for the conversation. Long conversations are shortened with their
+sources. How: [docs/context-management.md](docs/context-management.md).
+
+Besides that, characters per section, set in each agent record. Sections never borrow from each other.
 
 | Section | Holds | When it is full |
 |---|---|---|
-| task | instructions, request, help, templates, brief, work notes | drops the brief and the notes; fails for the rest |
+| task | instructions, request, help, templates, decisions, commitments, brief, work notes | drops notes, brief, then the oldest commitments; fails for the rest |
 | product | products, prices | fails |
 | claims | usable claims | drops claims of other products first |
-| conversation | message or conversation, in the order in which it was said | drops the oldest; never the newest |
+| conversation | message, conversation, recent messages or summary | drops the oldest; never the newest |
 | prospect | qualification, solution, profile | drops profile notes; fails for the records |
 
 Items are never cut. What was left out is recorded, and the agent is told. "Fails" means that no
@@ -79,7 +88,12 @@ stays in the table but is no longer current. Prospects and models cannot write t
 person and quotes no answer, because it travels between prospects. It changes no claim, price or rule.
 
 **Commitments are not kept in memory.** Offers, orders, opt-outs, follow-ups and approvals are records
-of their own, so dropping old messages from a context cannot lose one.
+of their own, so dropping old messages from a context cannot lose one. The agent that writes a reply is
+shown them: what we sent (part ids, free text in full) and the days that are open. It cannot change them.
+
+**A call on a day** ("a call on Tuesday") is kept with its date. It survives restarts, holds and new messages;
+a newer day, a refusal or an opt-out ends it. On the day (UTC) the owner is told. Nothing is booked, and the
+prospect is not promised a day. If no single day is clear, the owner hears of the wish without a date.
 
 ## Memory, opt-outs and deletion
 
@@ -87,7 +101,7 @@ of their own, so dropping old messages from a context cannot lose one.
   Qualification and solution records belong to one session.
 - Nothing is assembled for a contact who opted out or is on hold.
 - Deleting a person erases their words, their agent records and their context records, and ends
-  their open tasks and follow-ups. An opt-out survives.
+  their open tasks and follow-ups. An opt-out survives, and so do the address hashes in the restriction log.
 - Deletion reaches this database only. Backups made earlier, exported traces, and what a mail service or
   factory already received keep their copy; the owner has to handle those.
 

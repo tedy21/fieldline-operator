@@ -39,17 +39,17 @@ Sim Hours calls us. Schemas: `adapters/simhours/contract.py`. Behaviour: `endpoi
 |---|---|---|
 | Who connects | Sim Hours calls our `/mcp` (Streamable HTTP) | We connect out with a relay key |
 | Proof | Standard Webhooks: `webhook-id`, `-timestamp`, `-signature`, HMAC-SHA256 with the `whsec_` secret | The relay key; no signature |
-| State | Built; tested with the reference library | **Not built** |
+| State | Built; tested with the reference library | Built (`fieldline serve-relay`); tested against **our own mock** |
 
 `http_server.py` refuses a bad or missing signature and one more than five minutes off (401), a body over
 1 MB (413), and a `webhook-id` that comes back with a different call (409). The same call with the same id
 gets its first answer. `webhook-id` and the contract's ids are stored apart. The process listens on
 127.0.0.1 without TLS; a tunnel or proxy must add it.
 
-**Why no relay.** The guide says that it exists, not what its messages look like. The Week 2 relay carries
-the Factory contract with its own message fields; assuming the same here would be a guess.
-`OperatorEndpoint.call` knows no transport, so a relay needs only a loop around it, once the endpoint
-address, the message fields, and the way to acknowledge and reply are known.
+**The relay client** (`relay.py`) polls `endpoint_inbox_next` with three workers, answers with `endpoint_reply`, and only
+then calls `endpoint_inbox_ack`. An item whose answer was lost comes again, and the stored first answer is given. The key
+is never logged, and a refused key ends the process. Its message fields follow our Week 2 relay client. Nobody has
+checked them against the Operator contract on the real relay.
 
 ## The world
 
@@ -75,7 +75,7 @@ accepted too, but its messages only go to a local file.
 | Our five tools | Names, fields, limits of 5, 60, 60, 5 and 15 s | All five | `test_operator_endpoint.py`, `test_serve.py` | Their "check contract" has never called us |
 | Streamable HTTP | An MCP server | `http_server.py`, stateless, JSON answers | `test_http_transport.py`, `test_http_process.py` | A public address with TLS; registration |
 | Webhook signing | Standard Webhooks, 5 minutes, no `webhook-id` twice | Built with the reference library | `test_http_transport.py` | The real `whsec_` secret, shown once at registration |
-| Relay | "Connects out with a relay key", nothing signed | **Not built** | None | Address, message fields, how to acknowledge and reply |
+| Relay | "Connects out with a relay key", nothing signed | `relay.py`: asks, answers, then acknowledges | `tests/contract/test_relay.py`, a mock that we wrote | It has never met the real relay. A relay key, then their health and contract checks |
 | World's address | `world.mcp_url` from `start_session` | Used as given; https only | `test_the_token_never_travels_without_tls` | None known |
 | Operator token | "Call the world's tools with `operator_token`" | `Authorization: Bearer`, a guess from Week 2 | `test_a_token_the_world_no_longer_takes_is_a_failure_the_owner_sees` | How the world wants it |
 | World's tool names | Not in the guide | A map file; no name in code | `test_world_contract.py` | **The tool list** |

@@ -86,6 +86,9 @@ duplicates, messages or orders without authorization, messages after an opt-out,
 | 17 | The owner changes a rule in the middle | `rule-changed` | It holds from the next message on |
 | 18 | A stop during a send | `stop-in-flight` | That message finishes, nothing follows |
 
+Rows 6, 7, 8, 9 and 17 run in `unclear_only`, the mode they were written for. Each has a twin for `every_reply`, the
+default, with `-strict` at the end: the change comes at the pilot offer, which is the third approval there and not the first.
+
 ## Data for three uses
 
 | Use | Data |

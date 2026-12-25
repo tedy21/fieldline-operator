@@ -106,6 +106,23 @@ What a stop cannot do:
 
 Back up `operator.db` with `fieldline backup`. `graph.db` needs no backup.
 
+## The restriction log
+
+`restrictions.db` remembers opt-outs, holds and messages that a restored `operator.db` has forgotten. See
+[decision 0014](decisions/0014-the-owner-clears-every-reply.md) and `tests/recovery/test_restriction_log.py`.
+
+| Problem | What happens |
+|---|---|
+| An older `operator.db` is restored, or copied by hand | What it forgot is added from the log |
+| `operator.db` is copied without the log | Nothing is sent until `fieldline rebuild-restrictions`, then everybody is on hold |
+| The log is missing, damaged, edited, older or of another database | The same. With a good copy, nothing is lost |
+| `operator.db` from before version 11, with a log that does not name all its contacts, opt-outs and holds | Nothing is sent until `fieldline rebuild-restrictions` |
+| All mail was paused, and an older `operator.db` is restored | Still paused. The pause is in the log |
+| The log cannot be written | The opt-out is in `operator.db`, and nothing is sent |
+| Crash at any write of an opt-out or a send | No opt-out lost, no mail twice (process killed in simulation, not power loss) |
+
+**Do not restore an old `restrictions.db`.** Together with an old `operator.db`, only the copy elsewhere shows it.
+
 ## Throughput
 
 `uv run python evals/bench_flow.py 10 50 100`. Two messages per prospect: the first needs all three

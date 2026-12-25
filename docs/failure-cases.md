@@ -65,10 +65,21 @@ world. **R** recovers by itself, **D** defers safely, **O** tells the owner, **M
 | 57 | The Week 2 harness loses its answer, or is down | R | Looked up, and ordered once | `test_week2_harness.py` |
 | 58 | The operator dies after the real harness took its order | R | Looked up after the restart: one order there | `tests/acceptance/test_week2_runtime.py` |
 | 59 | Somebody accepts before we have recorded that the offer left | R, O | Read as an answer to that offer. If its delivery is not confirmed, the owner is told | `tests/integration/test_fast_replies.py` |
+| 60 | A message of somebody we know cannot be read | O | On hold; earlier approvals end | `test_an_unreadable_message_of_somebody_we_know` |
+| 61 | A message, and nobody can tell from whom | O | All automated mail and orders are paused, also after a restart or restore | `test_a_message_from_nobody_we_can_name_stops_all_mail`; `test_a_pause_outlives_an_older_database` |
+| 62 | A used event id comes back with other content | O | Kept, and everybody in it is on hold | `test_other_content_under_a_used_id`; `test_a_used_id_with_other_content` |
+| 63 | An old database beside the log of another one | O | Nothing is sent until the log is rebuilt | `test_the_log_of_another_database` |
+| 64 | A model answer is cut off, also if it still parses | R | Refused. Again with twice the room, then the rules | `test_a_cut_off_answer_is_tried_again_with_more_room` |
+| 65 | A model refuses, is filtered, or answers in the wrong form | R | Tried again and told what was wrong, then the rules | `test_a_model_that_never_finishes_leaves_the_work_to_the_rules`; `test_a_refused_answer_comes_back_with_what_was_wrong` |
+| 66 | A late message asks something, and no reply is planned | O | The owner is told | `test_a_late_question_that_no_reply_takes_up_reaches_the_owner` |
+| 67 | A message was read and led to nothing | R / O | The heartbeat has it read once more, then tells the owner | `test_a_message_that_led_to_nothing_is_read_again`; `test_a_message_that_leads_to_nothing_twice_goes_to_the_owner_once` |
+| 68 | OpenRouter does not say why an answer ended | R | Treated as unfinished: tried again, then the rules | `test_any_other_end_is_never_accepted_and_the_person_gets_a_reply` |
 
 Cases 26 to 45 are in `tests/recovery/`, `tests/security/test_approval_integrity.py`,
 `tests/integration/test_flow.py`, `test_stop_boundaries.py` and `test_stop_invariant.py`; 46 to 48
-and 56 in `test_model_readiness.py`; 49 to 55 in `test_stale_context.py`. What is guaranteed and what is not:
+and 56 in `test_model_readiness.py`; 49 to 55 in `test_stale_context.py`;
+60 to 63 in `tests/integration/test_intake.py` and `tests/recovery/test_log_identity.py`;
+64 to 68 in `test_unusable_answers.py`, `test_openrouter_answers.py` and `tests/unit/test_openrouter.py`. What is guaranteed and what is not:
 [reliability.md](reliability.md).
 "serve NN" is the test with that number in `tests/acceptance/test_serve.py`, and "FI-NN" is in
 `tests/recovery/test_p2_failure_injection.py`.
