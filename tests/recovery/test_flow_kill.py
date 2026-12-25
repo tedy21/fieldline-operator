@@ -138,7 +138,10 @@ def test_killed_during_a_stop(tmp_path: Path, registry: Path, stage: str) -> Non
     home = tmp_path / "home"
     assert start(home, registry, stage)[0] == -signal.SIGKILL
 
-    op = Operator(Settings(home=home, registry_dir=registry), SandboxMail(home / "unused"))
+    op = Operator(
+        Settings(home=home, registry_dir=registry, reply_review="unclear_only"),
+        SandboxMail(home / "unused"),
+    )
     op.start()
     assert op.is_stopped()
     op.work()
@@ -153,7 +156,10 @@ def test_killed_during_a_stop(tmp_path: Path, registry: Path, stage: str) -> Non
     assert [state for _, state, _ in found["outbox"]] == ["sent", "cancelled"]
     assert len(found["mail"]) == 1
 
-    op = Operator(Settings(home=home, registry_dir=registry), SandboxMail(home / "unused"))
+    op = Operator(
+        Settings(home=home, registry_dir=registry, reply_review="unclear_only"),
+        SandboxMail(home / "unused"),
+    )
     op.start()
     op.resume(by="owner-dev", reason="checked")
     op.work()

@@ -31,6 +31,7 @@ def _with_model(settings: Settings) -> Settings:
     return Settings(
         home=settings.home,
         registry_dir=settings.registry_dir,
+        reply_review="unclear_only",
         gateway=GatewayConfig(
             enabled=True,
             timeout_s=0.05,

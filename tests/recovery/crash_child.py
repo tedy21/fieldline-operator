@@ -89,7 +89,11 @@ def main() -> None:
     gateway = GatewayConfig(enabled=True, models={"writer": "m"}, prices={"m": price})
     mail = Mail(home / "sandbox-mail.jsonl")
     model = ScriptedModel(lambda request: ModelResponse("ok", 5, 5))
-    op = Operator(Settings(home=home, registry_dir=registry, gateway=gateway), mail, model)
+    op = Operator(
+        Settings(home=home, registry_dir=registry, gateway=gateway, reply_review="unclear_only"),
+        mail,
+        model,
+    )
     op.start()
     mail.stage = stage
     patch(stage)

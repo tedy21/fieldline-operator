@@ -99,6 +99,11 @@ def test_a_short_answer_that_p1_cannot_read_waits_for_the_owner(sales) -> None:
     sales.approve_all()
     sales.write("e3", "We accept.")
     assert order_states(sales) == []
-    sales.op.review_hold(sales.contact().contact_id, opt_out=False, by="owner-dev")
+    sales.op.review_hold(
+        sales.contact().contact_id,
+        opt_out=False,
+        by="owner-dev",
+        seen=sales.op.hold_code(sales.contact().contact_id),
+    )
     sales.op.work()
     assert order_states(sales) == ["pending"]  # read after all, and nothing was lost

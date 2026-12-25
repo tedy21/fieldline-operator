@@ -80,6 +80,16 @@ def test_each_missing_part_blocks(env, monkeypatch, change, expected) -> None:
     assert main(["preflight"]) == 1
 
 
+def test_a_relay_key_replaces_the_endpoint_secret(env) -> None:
+    key = "swrelay.synthetic-test-key"
+    relay = {**env, "SIMHOURS_OPERATOR_SECRET": "", "SIMHOURS_RELAY_KEY": key}
+    assert blockers(relay) == ""
+    assert key not in "\n".join(text for _, text in inspect(relay))
+    assert "SIMHOURS_RELAY_KEY" in blockers({**relay, "SIMHOURS_RELAY_KEY": "whsec_other"})
+    # A secret that is there but wrong still counts: `serve-http` would refuse it.
+    assert "whsec_" in blockers({**relay, "SIMHOURS_OPERATOR_SECRET": "sk_other"})
+
+
 def test_a_factory_is_named_and_checked(env, tmp_path) -> None:
     assert "no factory is connected" in limits(env)
     world = tmp_path / "client-world.yaml"

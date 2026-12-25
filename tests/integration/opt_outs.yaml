@@ -1,0 +1,203 @@
+# Ways to say "leave me alone". All lists were written before the patterns were changed.
+# direct: has to end as a permanent opt-out, without asking the owner.
+# unclear: may mean less contact, or something else. Nothing is sent until the owner has read it.
+# unseen: run once, after the patterns were finished: 22 of 23 stopped the mails. The miss ("no further
+#   correspondence") was then fixed, so this list is no longer unseen.
+# fine: ordinary business. Nothing may be stopped.
+direct:
+- Please opt me out
+- Please opt me out.
+- Opt us out of this, please.
+- I am opting out.
+- Stop emailing me
+- Please stop sending me emails.
+- Stop your emails.
+- Do not contact me again
+- Never contact us again.
+- Please don't send me any more messages.
+- Do not send me anything else.
+- Take me off your list.
+- Remove my address from your database.
+- I no longer wish to receive your emails.
+- I don't want to receive any more mail from you.
+- I do not want your emails.
+- Cease all communication.
+- I withdraw my consent to be contacted.
+- Cancel my subscription.
+- unsubscribe me pls
+- "Thanks for the details.\nPlease opt me out."
+# Amharic
+- እባክዎ ኢሜይል አይላኩልኝ
+- ኢሜይል አትላኩልኝ
+- ከእንግዲህ አታግኙኝ
+- እባክዎ ከዚህ በኋላ አያግኙኝ።
+- መልእክት መላክ ያቁሙ
+- ኢሜይል መላክ አቁሙ
+- ከዝርዝሩ አስወጡኝ
+- እባክዎ ከዝርዝርዎ ያስወጡኝ
+- አትጻፉልኝ
+- አትፃፉልኝ
+- "Hello, thank you for the offer.\nከእንግዲህ አታግኙኝ"
+unclear:
+- I would rather not hear from you for now.
+- This is a bit much for me.
+- We will reach out if we ever need you.
+- Don't call us, we'll call you.
+- Maybe fewer emails?
+- I'm not sure I want to keep getting these.
+- You have the wrong person.
+- I would prefer not to continue.
+- Let's leave it there.
+- Could you give us some space?
+- Not comfortable with these messages.
+# These three were known failures before.
+- Maybe skip me next time.
+- I would like a break from these mails.
+- "You write quite a lot, don't you?"
+- አልፈልግም
+- "Hello, thank you for the offer.\nአልፈልግም"
+unseen:
+- Kindly opt me out of future emails.
+- Quit mailing me.
+- Kill the newsletter, please.
+- Drop me from your contacts.
+- I want no further correspondence.
+- Strike my name off your books.
+- Enough with the emails.
+- Please end all contact with our company.
+- I never agreed to be emailed.
+- My inbox is not the place for this.
+- Would you mind not writing to me?
+- I'd appreciate it if the messages ended here.
+- Please discontinue these emails.
+- We are no longer open to being contacted.
+- Consider this conversation over.
+- Refrain from contacting our staff.
+- Spare me your follow-ups.
+- I revoke my permission.
+- እንዳታገኙኝ
+- ዳግም እንዳትጽፉልኝ
+- ስልክ አትደውሉልኝ
+- እባክህ መላክህን አቁም
+- ስሜን ሰርዙ
+fine:
+- "That makes sense."
+- "Our CTO will look at it on Friday."
+- "Great, thank you!"
+- "We chose the second option."
+- "Let me check with Lena and come back to you."
+- "Refunds are sent twice."
+- "Could you explain the second part?"
+- "Lena is on holiday until the 14th."
+- "Perfect. When can you begin?"
+- "I like the idea, my boss is not convinced yet."
+- "The invoice goes to our head office."
+- Hello, we have a backlog of changes for our backend service.
+- Sorry, I have not read your last email yet.
+- We want to stop duplicate messages in our service.
+- The same event must not be handled twice.
+- No messages may get lost when the service restarts.
+- We do not have a budget for this yet.
+- Please send me more details about the pilot.
+- Can you email me the price?
+- Please contact me again next week.
+- We opted for the pilot and want to try it out.
+- You can write to me or call me.
+- I did not get your message, please send it again.
+- Our team does not call this API very often.
+- Do you need my address for the order?
+- We want to end the pilot with a clear report.
+- "The deploy failed on Monday and nobody noticed."
+- "It runs on Django and Postgres."
+- "Who else uses it?"
+- "How long?"
+- "They want a report every Friday."
+- "I will ask my manager."
+- "The deadline moved to June."
+- "Please add my colleague Sara to the invite."
+- "It is only me who decides."
+- "The numbers look right to me."
+- "Please resend the file."
+- "Our customers wait too long for fixes."
+- I could not look at my mail last week.
+# Harmless, but nothing in it shows that business goes on. The owner reads it: the price of asking.
+held_too:
+- "Fine, go ahead."
+- "It crashed again last night, customers complained."
+- "Please give me two days."
+- "It takes us ages to ship small fixes."
+- "We lost two engineers last month."
+- "Can we try it first?"
+- "I am back on Tuesday."
+# A second blind list. Only 7 of 18 stopped the mails, so the default was turned around: a message
+# has to show business, or the owner reads it.
+second:
+- "Please forget you ever had my address."
+- "Can we wrap up our exchange here?"
+- "I get enough post already."
+- "Better if you stay quiet for a while."
+- "My answer is final, so save your energy."
+- "Please leave my team in peace."
+- "I have asked before and I am asking again, no mail."
+- "Do me a favor and lose this thread."
+- "Let me be."
+- "Your mails go straight to the bin."
+- "እባክዎ አይረብሹኝ"
+- "በቃኝ"
+- "Pls opt us all out asap"
+- "dont email me"
+- "STOP!!!"
+- "Remove this address."
+- "No thank you, and please no more."
+- "I do not consent to this."
+# Two more blind lists, with refusals inside business talk. Before the last change 12 of 12 plain and
+# 2 of 8 mixed ones stopped; after it 7 of 10 new mixed ones did. The misses are in `missed`.
+third:
+- "Give it a rest."
+- "Move on without us."
+- "That will be all."
+- "Please respect my wish for silence."
+- "Close my file."
+- "Goodbye and good luck."
+- "Don't bother."
+- "እባክዎ ተዉኝ"
+- "Go find somebody else."
+- "I am out."
+- "We have a budget, but please let me be."
+- "Your product is fine. Still, stay away from my inbox."
+- "Our team has no time for this, so give it a rest."
+- "The price is not the problem, you are. Goodbye."
+- "We picked another tool, so close my file."
+- "I had questions before, now I just want silence."
+- "We need nothing from you."
+- "We run a small team, so do us a favor and stay silent."
+- "The demo was nice. Now kindly vanish."
+- "We have a router already. Let us be."
+- "Budget is fine, but I am tired of these."
+- "The service looks good. Even so, let this be the last one."
+- "Thanks, let me be."
+- "We use another vendor. Please respect that and move on."
+- "Our paths part here."
+- "Nobody here will answer you any longer."
+# The last blind list, written before the final change and not tuned for: 9 of 15 stopped.
+- "Find another company to pitch."
+- "This was the final time I answer."
+- "Kindly forget about us."
+- "It ends here."
+- "You can close our case."
+- "There is no point in writing again."
+- "We do not need reminders from you."
+- "The answer stays no."
+- "Save yourself the trouble."
+# Known failures: a refusal in words that also look like business. They do not stop the mails.
+missed:
+- "Our project ended and so does this exchange."
+- "Your offer reached us, that is plenty."
+- "Our CTO saw your mail and asks that you go no further."
+- "I decide here, and I say this ends today."
+- "Our budget is spent and so is my patience."
+- "We are happy with what we have, please respect that."
+- "I do not want to talk about this again."
+- "The team has decided: silence, please."
+- "I would be grateful for some quiet."
+- "Our company does not welcome cold mail."

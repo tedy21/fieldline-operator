@@ -62,6 +62,7 @@ class Process:
                 simulated_registry(repo_root / "registry", tmp_path / "registry")
             ),
             "FIELDLINE_MODE": "simhours",
+            "FIELDLINE_REPLY_REVIEW": "unclear_only",
             "FIELDLINE_SIMHOURS_MAP": str(tmp_path / "map.yaml"),
             "SIMHOURS_OPERATOR_SECRET": SECRET,
             "FIELDLINE_TICK_S": "0.05",

@@ -132,4 +132,7 @@ def test_an_event_that_always_crashes_does_not_block_every_start(h, monkeypatch)
     h.restart()
     assert h.recovered["events"] == {"evt-1": "failed"}
     with h.op.db.read() as conn:
-        assert repo.list_notifications(conn)[-1][1] == "evt-1"
+        told = [(kind, subject) for kind, subject, _ in repo.list_notifications(conn)]
+        assert "evt-1" in [subject for _, subject in told]
+        # Nobody could read what they wrote, so nothing is sent to them either.
+        assert "contact.held" in [kind for kind, _ in told]

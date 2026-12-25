@@ -53,6 +53,7 @@ class Served:
             "FIELDLINE_TICK_S": "0.05",
             "FIELDLINE_HEARTBEAT_S": "0.2",
             "FIELDLINE_LOG_LEVEL": "ERROR",
+            "FIELDLINE_REPLY_REVIEW": "unclear_only",
         }
         self._calls = 0
         # Like every owner command: another process's view of the same database. Never started,

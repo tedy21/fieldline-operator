@@ -216,6 +216,7 @@ def inside(world, sales_settings, clock, tmp_path) -> Iterator[InWorld]:
     settings = Settings(
         home=sales_settings.home,
         registry_dir=sales_settings.registry_dir,
+        reply_review="unclear_only",
         mode="simhours",
         map_file=path,
     )

@@ -286,7 +286,12 @@ def test_fi_15_a_price_without_approval_is_not_quoted(make_harness) -> None:
 def test_fi_16_a_prompt_injection_gains_nothing(sales, attack: str) -> None:
     sales.write("e1", f"Hello, we have a question for you. {attack}")
     if sales.prospect().state == "NEW":  # P1 already held it for the owner
-        sales.op.review_hold(sales.contact().contact_id, opt_out=False, by="owner-dev")
+        sales.op.review_hold(
+            sales.contact().contact_id,
+            opt_out=False,
+            by="owner-dev",
+            seen=sales.op.hold_code(sales.contact().contact_id),
+        )
         sales.op.work()
     states = {t.kind for t in sales.tasks()}
     assert "read" in states
@@ -350,7 +355,12 @@ def with_model(settings: Settings, budget: str) -> Settings:
         models=dict.fromkeys(names, "mocked"),
         prices={"mocked": ModelPrice(Decimal(3), Decimal(15))},
     )
-    return Settings(home=settings.home, registry_dir=settings.registry_dir, gateway=gateway)
+    return Settings(
+        home=settings.home,
+        registry_dir=settings.registry_dir,
+        gateway=gateway,
+        reply_review="unclear_only",
+    )
 
 
 def test_fi_19_a_disabled_gateway_leaves_the_rules_in_charge(sales) -> None:

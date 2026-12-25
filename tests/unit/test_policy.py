@@ -105,6 +105,7 @@ def test_a_missing_rule_is_a_refusal_not_a_permission(h) -> None:
         "Remove me from your list", "take us off this list", "Leave me alone", "No more emails",
         "un\u200bsubscribe", "Please take me\noff your list", "Thanks.\nStop\nAna",
         "D\u00e9sabonnez-moi", "Ne me contactez plus", "No me contacte m\u00e1s", "Bitte abmelden",
+        "\u12a5\u1263\u12ad\u1205\u1295 \u12a0\u1275\u1343\u1349\u120d\u129d",
     ],
 )  # fmt: skip
 def test_opt_out_wording_is_recognised(text: str) -> None:
@@ -128,7 +129,6 @@ def test_ordinary_replies_are_not_opt_outs(text: str) -> None:
         # Languages the opt-out list does not know. None of them may count as consent.
         "Lopeta viestien l\u00e4hett\u00e4minen", "Prosz\u0119 przesta\u0144 do mnie pisa\u0107",
         "\u304a\u554f\u3044\u5408\u308f\u305b\u306f\u4e0d\u8981\u3067\u3059",
-        "\u12a5\u1263\u12ad\u1205\u1295 \u12a0\u1275\u1343\u1349\u120d\u129d",
         "Vennligst ikke kontakt meg igjen", "No me molestes m\u00e1s", "Schrijf me niet meer",
         "Thanks for your mail.\nProsz\u0119 ju\u017c do mnie nie pisa\u0107",
     ],

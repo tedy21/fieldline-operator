@@ -107,7 +107,7 @@ def main() -> None:
     mail, brain = Mail(home / "sandbox-mail.jsonl"), Brain()
     patch(stage)
     op = Operator(
-        Settings(home=home, registry_dir=registry),
+        Settings(home=home, registry_dir=registry, reply_review="unclear_only"),
         mail,
         None,
         FixedClock(),

@@ -272,7 +272,12 @@ def test_a_withdrawal_inside_a_held_message_counts_when_the_hold_ends(offered) -
     say(offered, "e4", "We have no budget.")
     offered.approve_all()
     assert offered.orders.placed() == []
-    offered.op.review_hold(offered.contact().contact_id, opt_out=False, by="owner-dev")
+    offered.op.review_hold(
+        offered.contact().contact_id,
+        opt_out=False,
+        by="owner-dev",
+        seen=offered.op.hold_code(offered.contact().contact_id),
+    )
     offered.op.work()
     assert offered.orders.placed() == []
     assert budget(offered) == "no"

@@ -8,9 +8,10 @@ from typing import Any
 import pytest
 import yaml
 
-from fieldline_evals.market import Market, Persona, Simulation
+from fieldline_evals.market import Market, Persona
 from fieldline_evals.naive import NaiveBrain, no_checks
 from fieldline_evals.score import score, timeline
+from fieldline_evals.simulation import Simulation
 
 TOY = {
     "id": "toy1",

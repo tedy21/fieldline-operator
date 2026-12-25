@@ -35,7 +35,7 @@ INPUTS: dict[TaskKind, dict[str, Any]] = {
     TaskKind.ASSESS: {"question": "Does it work?"},
     TaskKind.SUMMARISE_NEED: {"question": "What is needed?"},
     TaskKind.COMPOSE: {
-        "purpose": "ask", "topics": [], "questions": [], "product_id": None,
+        "purpose": "answer", "topics": [], "questions": [], "product_id": None,
         "first_contact": False, "call_requested": False,
     },
 }  # fmt: skip
@@ -101,7 +101,7 @@ EXPECTED = {
     TaskKind.SUMMARISE_NEED: {"qualification"},
     TaskKind.SOLVE: {"qualification", "products", "claims", "prices"},
     TaskKind.ASSESS: {"products", "claims"},
-    TaskKind.COMPOSE: {"solution", "templates", "claims", "products", "prices"},
+    TaskKind.COMPOSE: {"solution", "templates", "claims", "products", "prices", "recent"},
 }
 
 
@@ -178,13 +178,28 @@ def test_a_task_from_another_session_is_refused(h) -> None:
         build(h, foreign)
 
 
-def test_isolation_holds_even_if_a_query_is_wrong(h, monkeypatch) -> None:
+@pytest.mark.parametrize(
+    ("kind", "query"),
+    [
+        (TaskKind.QUALIFY, "shortened"),
+        (TaskKind.COMPOSE, "recent"),
+        (TaskKind.COMPOSE, "summary"),
+        (TaskKind.COMPOSE, "decisions"),
+    ],
+)
+def test_isolation_holds_even_if_a_query_is_wrong(h, monkeypatch, kind, query) -> None:
     arrive(h, ANA, "evt-1", "ana-secret")
-    arrive(h, BO, "evt-2", "bo-secret")
-    bo, original = h.contact(BO).contact_id, h.op.context.conversation
-    monkeypatch.setattr(h.op.context, "conversation", lambda conn, contact_id: original(conn, bo))
+    for n in range(2, 7):
+        arrive(h, BO, f"evt-{n}", "bo-secret")
+    bo, original = prospect(h, BO), getattr(h.op.context, query)
+    if query == "decisions":  # the owner decided nothing here, so stand in for a record of Bo
+        items = h.op.context.recent
+        monkeypatch.setattr(h.op.context, query, lambda conn, _: items(conn, bo.contact_id))
+    else:
+        who = bo if query == "summary" else bo.contact_id
+        monkeypatch.setattr(h.op.context, query, lambda conn, _, *rest: original(conn, who, *rest))
     with pytest.raises(ContextError, match="belongs to someone else"):
-        build(h, add_task(h, prospect(h), TaskKind.QUALIFY))
+        build(h, add_task(h, prospect(h), kind))
 
 
 def test_a_helper_does_not_get_the_conversation(h, monkeypatch) -> None:
@@ -359,7 +374,8 @@ REQUIRED = (
 
 
 def test_only_history_claims_profile_and_run_notes_may_be_left_out() -> None:
-    optional = {"conversation", "claims", "profile", "brief", "work"}
+    optional = {"conversation", "claims", "profile", "brief", "work", "commitments"}
+    optional |= {"recent", "summary", "decisions"}
     assert set(SECTION_OF) - set(REQUIRED) == optional
 
 

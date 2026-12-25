@@ -135,7 +135,9 @@ def test_09_a_hold_stops_actions_until_the_owner_answers(served: Served) -> None
     served.idle()
     assert len(served.mail()) == 1
     assert served.owner.status()["heartbeat"]["found"]["holds_waiting"] == 1
-    served.owner.review_hold(held[0][0], opt_out=False, by=OWNER)
+    served.owner.review_hold(
+        held[0][0], opt_out=False, by=OWNER, seen=served.owner.hold_code(held[0][0])
+    )
     served.until(lambda: len([t for t in served.tasks() if t.kind == "read"]) == 2, "work goes on")
 
 

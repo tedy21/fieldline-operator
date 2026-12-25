@@ -17,7 +17,7 @@ from fieldline_operator.policy.model import ActionKind, OutboundRequest, Part
 
 def test_migrations_create_every_table_once(tmp_path: Path) -> None:
     db = Database(tmp_path / "new" / "operator.db")
-    assert db.migrate() == [1, 2, 3, 4, 5, 6, 7]
+    assert db.migrate() == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     assert db.migrate() == []
     with db.read() as conn:
         names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master")}
@@ -192,7 +192,7 @@ def test_older_messages_get_their_time_and_session_only_if_both_are_certain(tmp_
                 "VALUES (?, 'contact', 'ana', 'prospect', ?, 0, 'text', 'now')",
                 (event, event),
             )
-    assert db.migrate() == [7]
+    assert db.migrate() == [7, 8, 9, 10, 11]
     with db.read() as conn:
         rows = conn.execute("SELECT entry_id, said_at, said_in FROM memory_entries").fetchall()
     assert [tuple(r) for r in rows] == [("once", "said", "run-1"), ("twice", None, None)]

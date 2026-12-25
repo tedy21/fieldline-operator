@@ -267,9 +267,13 @@ def test_an_unclear_message_suspends_contact_until_the_owner_has_read_it(h) -> N
 
     contact_id = h.contact().contact_id
     with pytest.raises(ApprovalError):
-        h.op.review_hold(contact_id, opt_out=False, by="agent")
-    assert h.op.review_hold(contact_id, opt_out=False, by="owner-dev")
-    assert not h.op.review_hold(contact_id, opt_out=False, by="owner-dev")
+        h.op.review_hold(contact_id, opt_out=False, by="agent", seen=h.op.hold_code(contact_id))
+    assert h.op.review_hold(
+        contact_id, opt_out=False, by="owner-dev", seen=h.op.hold_code(contact_id)
+    )
+    assert not h.op.review_hold(
+        contact_id, opt_out=False, by="owner-dev", seen=h.op.hold_code(contact_id)
+    )
     submit(h, CLAIM, intent="reply:4")
     h.op.outbox.dispatch_pending()
     assert len(h.mail.sent()) == 1
@@ -354,7 +358,14 @@ def test_a_bad_payload_is_kept_and_the_owner_is_told(h) -> None:
     assert h.deliver("evt-2").status == "rejected"
     assert h.deliver("evt-3", "calendar.moved").status == "ignored"
     with h.op.db.read() as conn:
-        assert [n[1] for n in repo.list_notifications(conn)] == ["evt-1", "evt-2", "evt-3"]
+        notes = [tuple(n[:2]) for n in repo.list_notifications(conn)]
+        who = repo.find_contact(conn, address_hash("ana@acme.sim.test"))
+        assert who is not None
+        assert repo.is_on_hold(conn, who.address_hash)
+        assert [p.event_id for p in repo.open_pauses(conn)] == ["evt-1"]
+    about = [subject for _, subject in notes]
+    assert [s for s in about if s != who.contact_id] == ["evt-1", "evt-1", "evt-2", "evt-3"]
+    assert about.count(who.contact_id) == 1  # evt-2 is from somebody we can name: on hold
 
 
 def test_a_failing_handler_changes_nothing_and_is_given_up_after_three_tries(
@@ -364,11 +375,15 @@ def test_a_failing_handler_changes_nothing_and_is_given_up_after_three_tries(
         raise RuntimeError("boom ana@acme.sim.test")
 
     monkeypatch.setattr(h.op.memory, "write", explode)
-    assert [h.deliver("evt-1", text="Hi").status for _ in range(4)] == [
-        "received", "received", "failed", "failed",
-    ]  # fmt: skip
+    ana = address_hash("ana@acme.sim.test")
+    assert [h.deliver("evt-1", text="Hi").status for _ in range(2)] == ["received"] * 2
     with h.op.db.read() as conn:
-        assert repo.find_contact(conn, address_hash("ana@acme.sim.test")) is None
+        assert repo.find_contact(conn, ana) is None
+    assert [h.deliver("evt-1", text="Hi").status for _ in range(2)] == ["failed"] * 2
+    with h.op.db.read() as conn:  # given up: nobody read it, so nothing leaves to them
+        assert repo.is_on_hold(conn, ana)
+        left = conn.execute("SELECT scope FROM memory_entries").fetchall()
+        assert [r[0] for r in left] == ["work"]  # our own start, nothing about the person
 
 
 # ---------------------------------------------------------------- contacts

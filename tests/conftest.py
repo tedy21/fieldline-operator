@@ -85,7 +85,7 @@ def registry_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def settings(tmp_path: Path, registry_dir: Path) -> Settings:
-    return Settings(home=tmp_path / "home", registry_dir=registry_dir)
+    return Settings(home=tmp_path / "home", registry_dir=registry_dir, reply_review="unclear_only")
 
 
 class Harness:
@@ -188,7 +188,7 @@ def sales_settings(tmp_path: Path, clock: FakeClock) -> Settings:
     Those prices start in January 2027, so the clock does too."""
     clock.time = datetime(2027, 1, 4, 8, 0, tzinfo=UTC)
     registry = simulated_registry(REPO_ROOT / "registry", tmp_path / "sales-registry")
-    return Settings(home=tmp_path / "home", registry_dir=registry)
+    return Settings(home=tmp_path / "home", registry_dir=registry, reply_review="unclear_only")
 
 
 @pytest.fixture

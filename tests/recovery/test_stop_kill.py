@@ -46,7 +46,7 @@ class FixedClock:
 class Home:
     def __init__(self, folder: Path, registry: Path) -> None:
         self.path = folder / "home"
-        self.settings = Settings(home=self.path, registry_dir=registry)
+        self.settings = Settings(home=self.path, registry_dir=registry, reply_review="unclear_only")
         self.clock = folder / "clock"
         self.clock.write_text(NOW.isoformat())
         self.env = {
@@ -54,6 +54,7 @@ class Home:
             "FIELDLINE_HOME": str(self.path),
             "FIELDLINE_REGISTRY": str(registry),
             "FIELDLINE_CLOCK_FILE": str(self.clock),
+            "FIELDLINE_REPLY_REVIEW": "unclear_only",
         }
         op = self.open()
         call = OperatorEndpoint(op).call
@@ -164,7 +165,8 @@ from simhours import stop_args
 import stop_child
 stage = {stage!r}
 stop_child.die_after(*stop_child.STAGES[stage])
-settings = Settings(home=Path({home!r}), registry_dir=Path({registry!r}))
+settings = Settings(home=Path({home!r}), registry_dir=Path({registry!r}),
+                    reply_review="unclear_only")
 op = Operator(settings, SandboxMail(Path("x")))
 OperatorEndpoint(op).call("stop", stop_args())
 """
