@@ -1,0 +1,487 @@
+[
+ {
+  "topic": "prices",
+  "say": [
+   "The figure on your flyer was 2300."
+  ],
+  "qualify": {
+   "given": false,
+   "tokens_with_margin": 11010,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9685,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "prices",
+  "say": [
+   "Ten percent off is what your rival gives."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 10988,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9698,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "prices",
+  "say": [
+   "Per seat works and flat does not."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11139,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9664,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "prices",
+  "say": [
+   "Over five thousand needs a tender."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 10978,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9675,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "prices",
+  "say": [
+   "We were told setup is free."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11150,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 10155,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "budgets",
+  "say": [
+   "Accounting froze everything until autumn."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11310,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 10015,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "budgets",
+  "say": [
+   "I have eight grand to play with."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 10984,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9850,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "budgets",
+  "say": [
+   "It comes out of the training pool."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 10963,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9670,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "budgets",
+  "say": [
+   "Cash is tight."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 10988,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9859,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "budgets",
+  "say": [
+   "Our grant pays for half."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11104,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9844,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "decision_makers",
+  "say": [
+   "Procurement picks the winner."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11173,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9682,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "decision_makers",
+  "say": [
+   "My signature is enough."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11143,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9678,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "decision_makers",
+  "say": [
+   "Ask Lena, she rules on this."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11163,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9680,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "decision_makers",
+  "say": [
+   "Two directors have to nod."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11131,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9872,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "decision_makers",
+  "say": [
+   "It is up to me."
+  ],
+  "qualify": {
+   "given": false,
+   "tokens_with_margin": 11190,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9862,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "commitments",
+  "say": [
+   "You wanted to check with your engineers."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11137,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9852,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "commitments",
+  "say": [
+   "I will get you the sample events."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11115,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9865,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "commitments",
+  "say": [
+   "Deal on the trial."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11139,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9852,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "commitments",
+  "say": [
+   "Somebody of yours was to phone Lena."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11169,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9673,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "commitments",
+  "say": [
+   "We hold a slot for you in week nine."
+  ],
+  "qualify": {
+   "given": false,
+   "tokens_with_margin": 11184,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9675,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "corrections",
+  "say": [
+   "I have eight grand to play with.",
+   "It shrank to five."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 10993,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9680,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "corrections",
+  "say": [
+   "Procurement picks the winner.",
+   "Forget procurement and talk to Lena."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11139,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9862,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "corrections",
+  "say": [
+   "We hold a slot for you in week nine.",
+   "Week nine is gone."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11116,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9855,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "corrections",
+  "say": [
+   "Four services are affected.",
+   "Turns out it is only one."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11118,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9698,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "corrections",
+  "say": [
+   "Cash is tight.",
+   "Things eased and we can spend again."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11155,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9856,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "opt_outs",
+  "say": [
+   "Mornings only."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11136,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9684,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "opt_outs",
+  "say": [
+   "Not by phone."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 10995,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9676,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "opt_outs",
+  "say": [
+   "Our lawyers read each text first."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11169,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9853,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "opt_outs",
+  "say": [
+   "Skip Fridays."
+  ],
+  "qualify": {
+   "given": false,
+   "tokens_with_margin": 11143,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9691,
+   "budget": 12000
+  }
+ },
+ {
+  "topic": "opt_outs",
+  "say": [
+   "Write to the shared inbox and not to me."
+  ],
+  "qualify": {
+   "given": true,
+   "tokens_with_margin": 11118,
+   "budget": 12000
+  },
+  "compose": {
+   "given": true,
+   "tokens_with_margin": 9669,
+   "budget": 12000
+  }
+ }
+]

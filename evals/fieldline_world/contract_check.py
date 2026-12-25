@@ -41,7 +41,7 @@ class Place(Protocol):
 
 class InProcess:
     def __init__(self, home: Path, registry: Path) -> None:
-        self._settings = Settings(home=home, registry_dir=registry)
+        self._settings = Settings(home=home, registry_dir=registry, reply_review="unclear_only")
         self._start()
 
     def restart(self) -> None:
@@ -76,6 +76,7 @@ class OverHttp:
             "FIELDLINE_CLOCK_FILE": str(home / "now"),
             "FIELDLINE_LOG_LEVEL": "ERROR",
             "SIMHOURS_OPERATOR_SECRET": secret,
+            "FIELDLINE_REPLY_REVIEW": "unclear_only",
         }
         self.caller: Caller = HttpCaller(f"http://127.0.0.1:{self._port}/mcp", secret)
         self._start()

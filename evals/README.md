@@ -8,6 +8,8 @@
 | [WEAKNESSES.md](WEAKNESSES.md) | What is behind the failed teams and the forecast score |
 | `salesweek.py` | The sales weeks: writes RESULTS.md, `traces/` and `memory/` |
 | `passk.py` | Every case five times under different trouble |
+| [context-management/](context-management/REPORT.md) | Long conversations: tokens, facts and sources, before and after |
+| `cutoff.py` | Forces cut-off model answers, and counts who hears nothing |
 | `bench_flow.py` | Throughput, waiting time and checkpoint size with many prospects |
 | `fieldline_world/`, `world-results/` | The [local world](../docs/local-world.md), and what its full reports found |
 | `cases/cases.yaml` | Cases from the interim scenarios, reviews and known failures |
@@ -84,6 +86,20 @@ below corrects itself, so the scores should not move. All runs were made in a co
 | `gate-corrections-v1` (12 teams, **new set, not held out**) | `before-gate-corrections-v1`, the old code | Expected outcome 5 → 11 of 12 |
 
 Why three held-out teams fail, and why the forecasts are poor: [WEAKNESSES.md](WEAKNESSES.md).
+
+## After the work on unusable answers (25 Dec 2026)
+
+After a proposal a person asks a question, and the mocked model's answers are cut off (`cutoff.py`). Five questions
+in each row. "Owner" is the price question: that reply waits for an approval.
+
+| The cut-off answer | `cutoff-before`: reply, owner, silence | `cutoff-after`: reply, owner, silence |
+|---|---|---|
+| Still parses, first attempt only | 0, 1, **4** | 4, 1, 0 |
+| Still parses, every attempt | 0, 1, **4** | 4, 1, 0 |
+| Broken JSON, first attempt only | 4, 1, 0 | 4, 1, 0 |
+| Broken JSON, every attempt | 4, 1, 0 | 4, 1, 0 |
+
+`cutoff-before` ran in a copy of the repository from just before the fix.
 
 ## Throughput
 

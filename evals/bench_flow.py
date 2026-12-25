@@ -88,7 +88,8 @@ def one(prospects: int, agent_ms: float) -> dict[str, Any]:
         brain = SlowBrain()
         brain.delay_s = agent_ms / 1000
         op = Operator(
-            Settings(home=home, registry_dir=registry), SandboxMail(home / "mail.jsonl"),
+            Settings(home=home, registry_dir=registry, reply_review="unclear_only"),
+            SandboxMail(home / "mail.jsonl"),
             clock=FixedClock(), brain=brain,
         )  # fmt: skip
         op.start()

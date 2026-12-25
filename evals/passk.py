@@ -21,9 +21,9 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "evals"))
 
-from fieldline_evals.market import Simulation  # noqa: E402
 from fieldline_evals.naive import NaiveBrain, no_checks  # noqa: E402
 from fieldline_evals.score import score  # noqa: E402
+from fieldline_evals.simulation import Simulation  # noqa: E402
 from fieldline_operator.agents.checks import check  # noqa: E402
 from fieldline_operator.agents.rules import RuleBrain  # noqa: E402
 

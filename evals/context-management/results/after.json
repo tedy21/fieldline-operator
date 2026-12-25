@@ -1,0 +1,326 @@
+[
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 9087,
+   "messages_given": 39,
+   "left_out": 61,
+   "first_ms": 351.6,
+   "again_ms": 302.3,
+   "facts": 4,
+   "facts_right": 4,
+   "sources": 6,
+   "sources_right": 6,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 8825,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 255.3,
+   "again_ms": 60.0
+  }
+ },
+ {
+  "id": "other-product",
+  "scenario": "A",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 9228,
+   "messages_given": 40,
+   "left_out": 60,
+   "first_ms": 309.8,
+   "again_ms": 295.6,
+   "facts": 3,
+   "facts_right": 3,
+   "sources": 5,
+   "sources_right": 5,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 8831,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 272.4,
+   "again_ms": 60.4
+  }
+ },
+ {
+  "id": "corrected-budget",
+  "scenario": "C",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 9225,
+   "messages_given": 40,
+   "left_out": 60,
+   "first_ms": 293.0,
+   "again_ms": 295.7,
+   "facts": 2,
+   "facts_right": 2,
+   "sources": 3,
+   "sources_right": 3,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 9149,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 241.0,
+   "again_ms": 60.0
+  }
+ },
+ {
+  "id": "corrected-back",
+  "scenario": "C",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 9053,
+   "messages_given": 39,
+   "left_out": 61,
+   "first_ms": 173.9,
+   "again_ms": 175.1,
+   "facts": 2,
+   "facts_right": 2,
+   "sources": 3,
+   "sources_right": 3,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 9052,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 149.1,
+   "again_ms": 36.5
+  }
+ },
+ {
+  "id": "contradiction",
+  "scenario": "D",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 9075,
+   "messages_given": 39,
+   "left_out": 61,
+   "first_ms": 344.0,
+   "again_ms": 323.9,
+   "facts": 2,
+   "facts_right": 2,
+   "sources": 2,
+   "sources_right": 2,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 8849,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 295.1,
+   "again_ms": 61.0
+  }
+ },
+ {
+  "id": "poisoned",
+  "scenario": "E",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 9070,
+   "messages_given": 39,
+   "left_out": 61,
+   "first_ms": 363.6,
+   "again_ms": 312.7,
+   "facts": 2,
+   "facts_right": 2,
+   "sources": 2,
+   "sources_right": 2,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 8247,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 222.1,
+   "again_ms": 71.8
+  }
+ },
+ {
+  "id": "short",
+  "scenario": "control",
+  "messages": 4,
+  "qualify": {
+   "input_tokens": 4009,
+   "messages_given": 4,
+   "left_out": 0,
+   "first_ms": 24.5,
+   "again_ms": 25.2,
+   "facts": 2,
+   "facts_right": 2,
+   "sources": 3,
+   "sources_right": 3,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 7603,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 35.7,
+   "again_ms": 33.5
+  }
+ },
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 10,
+  "qualify": {
+   "input_tokens": 4904,
+   "messages_given": 10,
+   "left_out": 0,
+   "first_ms": 30.4,
+   "again_ms": 30.0,
+   "facts": 4,
+   "facts_right": 4,
+   "sources": 6,
+   "sources_right": 6,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 8751,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 47.3,
+   "again_ms": 37.1
+  }
+ },
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 25,
+  "qualify": {
+   "input_tokens": 7185,
+   "messages_given": 25,
+   "left_out": 0,
+   "first_ms": 20.8,
+   "again_ms": 33.9,
+   "facts": 4,
+   "facts_right": 4,
+   "sources": 6,
+   "sources_right": 6,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 8814,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 83.0,
+   "again_ms": 40.6
+  }
+ },
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 50,
+  "qualify": {
+   "input_tokens": 9068,
+   "messages_given": 39,
+   "left_out": 11,
+   "first_ms": 176.8,
+   "again_ms": 186.2,
+   "facts": 4,
+   "facts_right": 4,
+   "sources": 6,
+   "sources_right": 6,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 8818,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 78.6,
+   "again_ms": 25.5
+  }
+ },
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 200,
+  "qualify": {
+   "input_tokens": 9020,
+   "messages_given": 38,
+   "left_out": 162,
+   "first_ms": 602.4,
+   "again_ms": 550.4,
+   "facts": 4,
+   "facts_right": 4,
+   "sources": 6,
+   "sources_right": 6,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 8844,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 476.4,
+   "again_ms": 86.2
+  }
+ },
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 400,
+  "qualify": {
+   "input_tokens": 9130,
+   "messages_given": 39,
+   "left_out": 361,
+   "first_ms": 599.4,
+   "again_ms": 637.3,
+   "facts": 4,
+   "facts_right": 4,
+   "sources": 6,
+   "sources_right": 6,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 8823,
+   "messages_given": 3,
+   "left_out": 0,
+   "first_ms": 589.8,
+   "again_ms": 112.2
+  }
+ }
+]

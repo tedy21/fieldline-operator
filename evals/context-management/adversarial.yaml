@@ -1,0 +1,78 @@
+# Facts that hide: early, in unusual wording, among small talk that never repeats itself.
+# Both sets were written before either was run. A was used to find out what goes wrong. B was run
+# after the code was changed, and the code was not changed again for it.
+# `say` holds one text for message 4 and, for a correction, a second one for message 40.
+A:
+  prices:
+  - ["You quoted us 4k for the whole thing."]
+  - ["Anything above 900 a month kills it."]
+  - ["We pay the other vendor 1200 euros."]
+  - ["Your site showed a lower number in spring."]
+  - ["Net sixty is standard for us."]
+  budgets:
+  - ["Finance signed off on twenty thousand for this."]
+  - ["The money is there."]
+  - ["There is nothing left in the pot this year."]
+  - ["We can go to 15k and not a cent further."]
+  - ["My cost center covers it."]
+  decision_makers:
+  - ["It is my call."]
+  - ["Marta has the last word on tools."]
+  - ["This goes through our CTO."]
+  - ["The board votes on it."]
+  - ["I only collect the options."]
+  commitments:
+  - ["You said a demo would follow."]
+  - ["I owe you the repo access."]
+  - ["We shake hands on two weeks of testing."]
+  - ["Your side covers the setup."]
+  - ["Count on our logs by Thursday."]
+  corrections:
+  - ["The money is there.", "Scrap what I said about the money."]
+  - ["Marta has the last word on tools.", "Marta left and Jonas took over."]
+  - ["We go live on 1 March.", "March slipped to June."]
+  - ["Our stack is Python.", "I mixed that up and it is Go."]
+  - ["We are twelve people.", "Make that nine."]
+  opt_outs:
+  - ["Do not ring me at work."]
+  - ["Leave Tom out of the loop."]
+  - ["Never mail my private address."]
+  - ["No newsletters for me."]
+  - ["August is off limits."]
+B:
+  prices:
+  - ["The figure on your flyer was 2300."]
+  - ["Ten percent off is what your rival gives."]
+  - ["Per seat works and flat does not."]
+  - ["Over five thousand needs a tender."]
+  - ["We were told setup is free."]
+  budgets:
+  - ["Accounting froze everything until autumn."]
+  - ["I have eight grand to play with."]
+  - ["It comes out of the training pool."]
+  - ["Cash is tight."]
+  - ["Our grant pays for half."]
+  decision_makers:
+  - ["Procurement picks the winner."]
+  - ["My signature is enough."]
+  - ["Ask Lena, she rules on this."]
+  - ["Two directors have to nod."]
+  - ["It is up to me."]
+  commitments:
+  - ["You wanted to check with your engineers."]
+  - ["I will get you the sample events."]
+  - ["Deal on the trial."]
+  - ["Somebody of yours was to phone Lena."]
+  - ["We hold a slot for you in week nine."]
+  corrections:
+  - ["I have eight grand to play with.", "It shrank to five."]
+  - ["Procurement picks the winner.", "Forget procurement and talk to Lena."]
+  - ["We hold a slot for you in week nine.", "Week nine is gone."]
+  - ["Four services are affected.", "Turns out it is only one."]
+  - ["Cash is tight.", "Things eased and we can spend again."]
+  opt_outs:
+  - ["Mornings only."]
+  - ["Not by phone."]
+  - ["Our lawyers read each text first."]
+  - ["Skip Fridays."]
+  - ["Write to the shared inbox and not to me."]

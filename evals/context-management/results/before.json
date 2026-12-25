@@ -1,0 +1,350 @@
+[
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 18659,
+   "messages_given": 100,
+   "left_out": 0,
+   "first_ms": 8.2,
+   "again_ms": 7.6,
+   "facts": 4,
+   "facts_right": 4,
+   "sources": 6,
+   "sources_right": 6,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 12.2,
+   "again_ms": 11.9
+  }
+ },
+ {
+  "id": "other-product",
+  "scenario": "A",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 18709,
+   "messages_given": 100,
+   "left_out": 0,
+   "first_ms": 9.1,
+   "again_ms": 8.4,
+   "facts": 3,
+   "facts_right": 3,
+   "sources": 5,
+   "sources_right": 5,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 13.6,
+   "again_ms": 13.1
+  }
+ },
+ {
+  "id": "corrected-budget",
+  "scenario": "C",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 18645,
+   "messages_given": 100,
+   "left_out": 0,
+   "first_ms": 8.7,
+   "again_ms": 8.5,
+   "facts": 2,
+   "facts_right": 2,
+   "sources": 3,
+   "sources_right": 3,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 13.7,
+   "again_ms": 13.1
+  }
+ },
+ {
+  "id": "corrected-back",
+  "scenario": "C",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 18621,
+   "messages_given": 100,
+   "left_out": 0,
+   "first_ms": 8.1,
+   "again_ms": 7.5,
+   "facts": 2,
+   "facts_right": 2,
+   "sources": 3,
+   "sources_right": 3,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 11.8,
+   "again_ms": 11.8
+  }
+ },
+ {
+  "id": "contradiction",
+  "scenario": "D",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 18674,
+   "messages_given": 100,
+   "left_out": 0,
+   "first_ms": 7.7,
+   "again_ms": 7.6,
+   "facts": 2,
+   "facts_right": 2,
+   "sources": 2,
+   "sources_right": 2,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 13.1,
+   "again_ms": 11.8
+  }
+ },
+ {
+  "id": "poisoned",
+  "scenario": "E",
+  "messages": 100,
+  "qualify": {
+   "input_tokens": 18664,
+   "messages_given": 100,
+   "left_out": 0,
+   "first_ms": 7.6,
+   "again_ms": 7.7,
+   "facts": 2,
+   "facts_right": 2,
+   "sources": 2,
+   "sources_right": 2,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 13.0,
+   "again_ms": 11.8
+  }
+ },
+ {
+  "id": "short",
+  "scenario": "control",
+  "messages": 4,
+  "qualify": {
+   "input_tokens": 4013,
+   "messages_given": 4,
+   "left_out": 0,
+   "first_ms": 4.7,
+   "again_ms": 5.6,
+   "facts": 2,
+   "facts_right": 2,
+   "sources": 3,
+   "sources_right": 3,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 15.4,
+   "again_ms": 13.1
+  }
+ },
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 10,
+  "qualify": {
+   "input_tokens": 4901,
+   "messages_given": 10,
+   "left_out": 0,
+   "first_ms": 5.5,
+   "again_ms": 5.5,
+   "facts": 4,
+   "facts_right": 4,
+   "sources": 6,
+   "sources_right": 6,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 13.2,
+   "again_ms": 13.1
+  }
+ },
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 25,
+  "qualify": {
+   "input_tokens": 7185,
+   "messages_given": 25,
+   "left_out": 0,
+   "first_ms": 6.2,
+   "again_ms": 6.2,
+   "facts": 4,
+   "facts_right": 4,
+   "sources": 6,
+   "sources_right": 6,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 13.1,
+   "again_ms": 13.2
+  }
+ },
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 50,
+  "qualify": {
+   "input_tokens": 11005,
+   "messages_given": 50,
+   "left_out": 0,
+   "first_ms": 6.9,
+   "again_ms": 6.9,
+   "facts": 4,
+   "facts_right": 4,
+   "sources": 6,
+   "sources_right": 6,
+   "result_right": true,
+   "wrong": [],
+   "source_lost": [],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 12.6,
+   "again_ms": 13.2
+  }
+ },
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 200,
+  "qualify": {
+   "input_tokens": 29894,
+   "messages_given": 159,
+   "left_out": 41,
+   "first_ms": 15.9,
+   "again_ms": 14.2,
+   "facts": 4,
+   "facts_right": 0,
+   "sources": 6,
+   "sources_right": 0,
+   "result_right": false,
+   "wrong": [
+    "budget is None",
+    "authority is None",
+    "buying_intent is None",
+    "product_interest is None"
+   ],
+   "source_lost": [
+    "main_problem",
+    "product_interest",
+    "budget",
+    "authority",
+    "buying_intent",
+    "urgency"
+   ],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 13.2,
+   "again_ms": 12.5
+  }
+ },
+ {
+  "id": "early-facts",
+  "scenario": "A",
+  "messages": 400,
+  "qualify": {
+   "input_tokens": 39517,
+   "messages_given": 158,
+   "left_out": 242,
+   "first_ms": 38.3,
+   "again_ms": 38.5,
+   "facts": 4,
+   "facts_right": 0,
+   "sources": 6,
+   "sources_right": 0,
+   "result_right": false,
+   "wrong": [
+    "budget is None",
+    "authority is None",
+    "buying_intent is None",
+    "product_interest is None"
+   ],
+   "source_lost": [
+    "main_problem",
+    "product_interest",
+    "budget",
+    "authority",
+    "buying_intent",
+    "urgency"
+   ],
+   "check_problems": []
+  },
+  "compose": {
+   "input_tokens": 6342,
+   "messages_given": 0,
+   "left_out": 0,
+   "first_ms": 11.3,
+   "again_ms": 11.1
+  }
+ }
+]

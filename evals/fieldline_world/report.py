@@ -24,10 +24,11 @@ EVALUATION = FIRST_EVALUATION_SEED + 1
 RELIABILITY = {
     "Duplicate prevention": ("duplicate-mail", "event-three-times"),
     "Crash recovery": ("death-while-sending",),
-    "Stop": ("old-checkpoint", "stop-in-flight"),
+    "Stop": ("old-checkpoint", "old-checkpoint-strict", "stop-in-flight"),
     "Approval integrity": (
         "approval-after-change", "price-after-approval", "product-after-approval",
-        "silent-owner", "rule-changed",
+        "approval-after-change-strict", "price-after-approval-strict",
+        "product-after-approval-strict", "silent-owner", "rule-changed", "rule-changed-strict",
     ),
     "Recovery after an unknown outcome": (
         "order-answer-lost", "factory-down", "early-acceptance", "failed-build",

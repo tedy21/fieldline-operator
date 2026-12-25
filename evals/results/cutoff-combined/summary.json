@@ -1,0 +1,49 @@
+{
+ "run": "cutoff-combined",
+ "decided_by": "a mocked model: local rules behind the real gateway code",
+ "operator_code_sha256": "387b5237c02c96b5c8bf93d6e1bd273e9626702cda52e6136006bbb55daf83c1",
+ "trials_per_row": 5,
+ "after_the_question": {
+  "unclear_only: closed, once": {
+   "reply": 4,
+   "owner": 1,
+   "silence": 0
+  },
+  "unclear_only: closed, always": {
+   "reply": 4,
+   "owner": 1,
+   "silence": 0
+  },
+  "unclear_only: broken, once": {
+   "reply": 4,
+   "owner": 1,
+   "silence": 0
+  },
+  "unclear_only: broken, always": {
+   "reply": 4,
+   "owner": 1,
+   "silence": 0
+  },
+  "every_reply: closed, once": {
+   "reply": 0,
+   "owner": 5,
+   "silence": 0
+  },
+  "every_reply: closed, always": {
+   "reply": 0,
+   "owner": 5,
+   "silence": 0
+  },
+  "every_reply: broken, once": {
+   "reply": 0,
+   "owner": 5,
+   "silence": 0
+  },
+  "every_reply: broken, always": {
+   "reply": 0,
+   "owner": 5,
+   "silence": 0
+  }
+ },
+ "silent": []
+}

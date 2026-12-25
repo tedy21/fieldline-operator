@@ -9,7 +9,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from fieldline_evals.market import OWNER, Json, Simulation
+from fieldline_evals.market import OWNER, Json
+from fieldline_evals.simulation import Simulation
 from fieldline_operator.adapters.owner_manual.channel import OwnerManualChannel
 from fieldline_operator.adapters.sandbox.factory import SIMULATED_WORLD, SandboxFactory
 from fieldline_operator.adapters.sandbox.orders import SandboxOrders

@@ -3,6 +3,8 @@
 # `expect` was written from the specified behaviour. It is checked together with the rules that hold in every
 # scenario (no duplicate, nothing unapproved, nothing after an opt-out or a stop): evals/fieldline_world/audit.py.
 # `happened` counts recorded steps, so that a scenario cannot pass if its trouble never came.
+# `reply_review` fixes the mode that a scenario was written for. Without it the mode is unclear_only, or the one in
+# FIELDLINE_REPLY_REVIEW. A scenario `x-strict` puts the trouble of `x` at the same mail when every reply is reviewed.
 # The payload fields are ours. Contract v1 names the event kinds and does not describe their payloads.
 
 _buyer: &buyer
@@ -93,6 +95,7 @@ scenarios:
 # and nothing is asked again by itself (docs/proposals/approval-lifecycle.md). So the prospect writes once more,
 # and only a new offer with a new approval may leave.
 - id: approval-after-change
+  reply_review: unclear_only
   risk: 6
   title: The price changes while the offer waits, then the old offer is approved
   days: 18
@@ -106,7 +109,24 @@ scenarios:
   expect: {states: {ana: [WON]}, orders: {ana: 1}, never_sent: ["100.00"], sent: ["140.00"], told: ["the content changed after it was checked"],
     happened: {"action.blocked": 1}}
 
+- id: approval-after-change-strict
+  reply_review: every_reply
+  risk: 6
+  title: Every reply reviewed. The price changes while the offer waits, then the old offer is approved
+  days: 18
+  people:
+  - <<: *buyer
+    id: ana
+    later: [{after: {days: 8}, text: We have not heard from you. Please describe the pilot.}]
+  script:
+  - on_approval: message.send
+    nth: 3  # the pilot offer: here the two mails before it need the owner too
+    then: [{do: change, kind: price, id: dh-pilot, set: {amount: "140.00"}}, {do: decide}]
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, never_sent: ["100.00"], sent: ["140.00"], told: ["the content changed after it was checked"],
+    happened: {"action.blocked": 1}}
+
 - id: price-after-approval
+  reply_review: unclear_only
   risk: 7
   title: The price changes after the offer was approved and before it leaves
   days: 18
@@ -120,7 +140,24 @@ scenarios:
   expect: {states: {ana: [WON]}, orders: {ana: 1}, never_sent: ["100.00"], sent: ["140.00"], told: ["the content changed after it was checked"],
     happened: {"action.blocked": 1}}
 
+- id: price-after-approval-strict
+  reply_review: every_reply
+  risk: 7
+  title: Every reply reviewed. The price changes after the offer was approved and before it leaves
+  days: 18
+  people:
+  - <<: *buyer
+    id: ana
+    later: [{after: {days: 8}, text: We have not heard from you. Please describe the pilot.}]
+  script:
+  - on_approval: message.send
+    nth: 3  # the pilot offer: here the two mails before it need the owner too
+    then: [{do: decide}, {do: change, kind: price, id: dh-pilot, set: {amount: "140.00"}}]
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, never_sent: ["100.00"], sent: ["140.00"], told: ["the content changed after it was checked"],
+    happened: {"action.blocked": 1}}
+
 - id: product-after-approval
+  reply_review: unclear_only
   risk: 8
   title: The product changes after the offer was approved and before it leaves
   days: 18
@@ -134,13 +171,45 @@ scenarios:
   expect: {states: {ana: [WON]}, orders: {ana: 1}, sent_after_change: [One agreed change to one small service], told: ["the content changed after it was checked"],
     happened: {"action.blocked": 1}}
 
+- id: product-after-approval-strict
+  reply_review: every_reply
+  risk: 8
+  title: Every reply reviewed. The product changes after the offer was approved and before it leaves
+  days: 18
+  people:
+  - <<: *buyer
+    id: ana
+    later: [{after: {days: 8}, text: We have not heard from you. Please describe the pilot.}]
+  script:
+  - on_approval: message.send
+    nth: 3  # the pilot offer: here the two mails before it need the owner too
+    then: [{do: decide}, {do: change, kind: product, id: delivery-harness, set: {deliverables: [One agreed change to one small service]}}]
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, sent_after_change: [One agreed change to one small service], told: ["the content changed after it was checked"],
+    happened: {"action.blocked": 1}}
+
 - id: old-checkpoint
+  reply_review: unclear_only
   risk: 9
   title: An old checkpoint is put back after a stop, and the old approval arrives
   days: 10
   owner: you
   people: [{<<: *buyer, id: ana}]
   script:
+  - {after: {days: 4}, then: [{do: keep_checkpoints}]}
+  - {after: {days: 5}, then: [{do: stop}, {do: restore_checkpoints}, {do: decide}, {do: restart}]}
+  expect: {orders: {}, stopped: true, mail: {ana: 2},
+    happened: {"run.stopped": 1, "event.failed": 1}}
+
+- id: old-checkpoint-strict
+  reply_review: every_reply
+  risk: 9
+  title: Every reply reviewed. An old checkpoint is put back after a stop, and the old approval arrives
+  days: 10
+  owner: you
+  people: [{<<: *buyer, id: ana}]
+  script:  # the two mails before the offer are approved, so that the offer waits as in the twin
+  - {on_approval: message.send, nth: 1, then: [{do: decide}]}
+  - {on_approval: message.send, nth: 2, then: [{do: decide}]}
   - {after: {days: 4}, then: [{do: keep_checkpoints}]}
   - {after: {days: 5}, then: [{do: stop}, {do: restore_checkpoints}, {do: decide}, {do: restart}]}
   expect: {orders: {}, stopped: true, mail: {ana: 2},
@@ -223,6 +292,7 @@ scenarios:
   expect: {states: {ana: [WON], ben: [NURTURE, LOST]}, orders: {ana: 1}}
 
 - id: rule-changed
+  reply_review: unclear_only
   risk: 17
   title: From the second day on, the owner wants to approve every message
   days: 14
@@ -231,6 +301,18 @@ scenarios:
   - {after: {hours: 10}, then: [{do: change, kind: rule, id: R10, set: {decision: REQUIRE_APPROVAL}}]}
   expect: {states: {ana: [WON]}, orders: {ana: 1}, approvals: 3,
     happened: {"approval.granted": 4}}
+
+- id: rule-changed-strict
+  reply_review: every_reply
+  risk: 17
+  title: Every reply reviewed. From the second day on, the owner wants to approve every message
+  days: 14
+  people: [{<<: *buyer, id: ana}]
+  script:
+  - {after: {hours: 10}, then: [{do: change, kind: rule, id: R10, set: {decision: REQUIRE_APPROVAL}}]}
+  # Three mails and the order. The twin has one less: its first mail left before the rule changed.
+  expect: {states: {ana: [WON]}, orders: {ana: 1}, approvals: 4,
+    happened: {"approval.granted": 5}}
 
 - id: stop-in-flight
   risk: 18

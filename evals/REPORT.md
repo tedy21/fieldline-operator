@@ -132,6 +132,9 @@ answer. A real model would vary, so these figures do not predict it.
 | pilot-that-never-left | interim scenario pilot-that-never-left | absent | passed | Orders are checked against Factory contract v1 before they leave, and order_status is followed. |
 | events-without-work | review of the runtime on 24 Dec 2026 | absent | passed | A runner beside the endpoint, woken by each event and by a tick. |
 | short-yes | held-out prospect h04 | failed | failed | - |
+| cut-off-answer | a classmate's gap, discussed on 25 Dec 2026 | failed | passed | Only a normal finish is accepted. The next attempt gets twice the room, then the rules decide. |
+| provider-does-not-say-how-it-ended | review of the OpenRouter adapter on 25 Dec 2026 | failed | passed | The adapter passes the reason on, or "not reported", and the gateway takes only a normal end. |
+| late-question | review of silent endings on 25 Dec 2026 | failed | passed | The owner is told, and the heartbeat looks for people who wrote last and got nothing. |
 
 ## Every run on the 30 teams, in order
 

@@ -1,0 +1,70 @@
+{
+ "run": "cutoff-before",
+ "decided_by": "a mocked model: local rules behind the real gateway code",
+ "operator_code_sha256": "d7c4361b381150e7471c4ab30c8de81b11d2255a9c44d073a4fb5214ec28e549",
+ "trials_per_row": 5,
+ "after_the_question": {
+  "closed, once": {
+   "reply": 0,
+   "owner": 1,
+   "silence": 4
+  },
+  "closed, always": {
+   "reply": 0,
+   "owner": 1,
+   "silence": 4
+  },
+  "broken, once": {
+   "reply": 4,
+   "owner": 1,
+   "silence": 0
+  },
+  "broken, always": {
+   "reply": 4,
+   "owner": 1,
+   "silence": 0
+  }
+ },
+ "silent": [
+  [
+   "closed",
+   "once",
+   "Can you prove that the same event is never handled twice?"
+  ],
+  [
+   "closed",
+   "once",
+   "How do you handle a release that fails?"
+  ],
+  [
+   "closed",
+   "once",
+   "Which evidence do you have for your tests?"
+  ],
+  [
+   "closed",
+   "once",
+   "Does it work with a private repository?"
+  ],
+  [
+   "closed",
+   "always",
+   "Can you prove that the same event is never handled twice?"
+  ],
+  [
+   "closed",
+   "always",
+   "How do you handle a release that fails?"
+  ],
+  [
+   "closed",
+   "always",
+   "Which evidence do you have for your tests?"
+  ],
+  [
+   "closed",
+   "always",
+   "Does it work with a private repository?"
+  ]
+ ]
+}

@@ -6,6 +6,7 @@ orders), and as the owner at the terminal. It never decides anything about a sal
 
 import copy
 import json
+import os
 import threading
 import time
 from collections.abc import Callable, Mapping
@@ -37,6 +38,7 @@ from fieldline_operator.delivery.desk import DeliveryDesk
 from fieldline_operator.gateway.gateway import GatewayConfig
 from fieldline_operator.persistence import operations, workflow
 from fieldline_operator.persistence import repositories as repo
+from fieldline_operator.policy.model import UNCLEAR_ONLY
 from fieldline_operator.ports.orders import OrderChannel
 from fieldline_operator.runtime import Operator
 from fieldline_world.caller import LOCAL_WORLD, LocalCaller
@@ -154,6 +156,9 @@ class LocalWorld:
             Settings(
                 home=self.home / "operator",
                 registry_dir=self.home / "registry",
+                reply_review=self.state.scenario.get("reply_review")
+                or os.environ.get("FIELDLINE_REPLY_REVIEW")
+                or UNCLEAR_ONLY,
                 gateway=GatewayConfig(
                     enabled=True,
                     models=dict.fromkeys((a.value for a in Agent), MOCK_MODEL),
@@ -418,6 +423,7 @@ class LocalWorld:
                 if a.subject_kind == "outbox"
             ]
             holds = [(h, repo.get_contact(conn, h.contact_id)) for h in repo.open_holds(conn)]
+            pauses = repo.open_pauses(conn)
         for approval, item in waiting:
             if item is None or approval.approval_id in self.state.first_seen:
                 continue
@@ -432,6 +438,11 @@ class LocalWorld:
                     return True
         if self.state.owner != "auto":
             return False
+        for pause in pauses:
+            self.operator.resume_sending(pause.ref, by=OWNER, seen=pause.code())
+            did = "read a message from nobody we write to"
+            self.state.owner_log.append({"at": self.state.now, "did": did, "id": pause.ref})
+            return True
         wait = delta(self.state.scenario.get("owner_answers_after", {"hours": 0}))
         for approval, item in waiting:
             seen = datetime.fromisoformat(self.state.first_seen[approval.approval_id])
@@ -474,7 +485,9 @@ class LocalWorld:
         return answer
 
     def review(self, contact_id: str, *, opt_out: bool) -> None:
-        self.operator.review_hold(contact_id, opt_out=opt_out, by=OWNER)
+        self.operator.review_hold(
+            contact_id, opt_out=opt_out, by=OWNER, seen=self.operator.hold_code(contact_id)
+        )
         did = "read an unclear message: " + ("no more contact" if opt_out else "contact is fine")
         self.state.owner_log.append({"at": self.state.now, "did": did, "id": contact_id})
 
