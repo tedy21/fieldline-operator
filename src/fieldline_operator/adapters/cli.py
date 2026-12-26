@@ -56,6 +56,7 @@ from fieldline_operator.policy.display import quoted, visible
 from fieldline_operator.ports.mail import MailTransport
 from fieldline_operator.ports.model import ModelProvider
 from fieldline_operator.ports.orders import OrderChannel
+from fieldline_operator.ports.world import WorldTools
 from fieldline_operator.registry.catalog import load_catalog
 from fieldline_operator.registry.evidence import check_evidence
 from fieldline_operator.registry.render import GENERATED
@@ -260,14 +261,19 @@ class World:
             )
         self.orders = DeliveryDesk(channels)
         self._operator: Operator | None = None
-        if settings.mode == "simhours":
-            if self.mapping.send_message is None:
-                raise MappingError("FIELDLINE_MODE=simhours needs tools.send_message in the map")
+        self.market: WorldTools | None = None
+        if settings.mode in ("simhours", "market"):
             self.client = WorldClient(
                 lambda: self.tokens.load(self.operator.open_run_id()),
                 lambda: self.operator.is_stopped(),
                 lambda: self.operator.clock.earliest(),
+                keep_open=settings.mode == "market",
             )
+        if settings.mode == "market":
+            self.market = self.client
+        elif self.client is not None:
+            if self.mapping.send_message is None:
+                raise MappingError("FIELDLINE_MODE=simhours needs tools.send_message in the map")
             self.mail = WorldMail(self.client, self.mapping.send_message, self.mapping.find_message)
 
     @property
@@ -316,12 +322,15 @@ def _serve(settings: Settings, world: World, transport: Callable[[OperatorEndpoi
         runner.wake,
         tokens=world.tokens,
         ready=lambda: runner.ready,
+        quiesce=world.client.quiesce if world.market and world.client else None,
         describe={"repo_url": settings.repo_url} if settings.repo_url else None,
     )
     try:
         runner.start()
         return transport(endpoint)
     finally:
+        if world.client:
+            world.client.close()
         runner.close()
         operator.close()
 
@@ -414,6 +423,7 @@ def main(argv: list[str] | None = None) -> int:
         clock=clock,
         orders=world.orders,
         event_fields=world.mapping.events,
+        market=world.market,
     )
     world.connect(operator)
     if args.command == "serve":

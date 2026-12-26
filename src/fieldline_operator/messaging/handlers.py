@@ -35,6 +35,7 @@ APPROVAL_DECIDED = "approval.decided"
 OWNER_CHANGED = "owner.changed"
 CALL_UPDATED = "call.updated"
 DELIVERY_UPDATED = "delivery.updated"
+CHAT_MESSAGE = "chat.message"  # not in the contract; the market week names it
 MAX_PROFILE_FIELDS = 20
 MAX_PROFILE_CHARS = 2000
 

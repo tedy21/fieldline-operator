@@ -146,6 +146,8 @@ class MockWorld:
         self.sent: list[Json] = []
         self.calls: list[str] = []
         self.status: int | None = None  # answer every request with this instead
+        self.refuse_once: int | None = None  # answer the next tool call with this
+        self.requests: list[str] = []  # the methods of all requests
         self.before: Callable[[str], None] = lambda tool: None
         # Replaces the answer of a tool, after the message was kept.
         self.answer: Callable[[str, Json], Any] | None = None
@@ -207,7 +209,18 @@ class MockWorld:
                 if refused:
                     await Response(status_code=refused)(scope, receive, send)
                     return
-                await manager.handle_request(scope, receive, send)
+                body = await Request(scope, receive).body()
+                method = json.loads(body).get("method", "") if body else ""
+                world.requests.append(method)
+                if method == "tools/call" and world.refuse_once:
+                    status, world.refuse_once = world.refuse_once, None
+                    await Response(status_code=status)(scope, receive, send)
+                    return
+
+                async def again() -> Any:
+                    return {"type": "http.request", "body": body, "more_body": False}
+
+                await manager.handle_request(scope, again, send)
 
         @asynccontextmanager
         async def lifespan(app: Starlette) -> AsyncIterator[None]:

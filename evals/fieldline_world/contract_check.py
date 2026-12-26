@@ -159,11 +159,21 @@ class Rehearsal:
             call("describe", {}),
             lambda a: a["contract"] == "operator",
         )
-        row("an event before any run is refused", call("deliver", _event("e-0")), _refused)
+        row(
+            "an event before any run is ignored",
+            call("deliver", _event("e-0")),
+            lambda a: a.get("status") == "ignored",
+        )
         row(
             "a session without a goal is refused",
             call("start_session", {k: v for k, v in _session("r-1").items() if k != "goal"}),
             _refused,
+        )
+        bare = {k: v for k, v in _session("r-1")["world"].items() if k != "operator_token"}
+        row(
+            "a session without a token is not accepted",
+            call("start_session", _session("r-1", world=bare)),
+            lambda a: a.get("accepted") is False,
         )
         insecure = {
             **LOCAL_WORLD,
@@ -171,9 +181,9 @@ class Rehearsal:
             "expires_at": "2030-01-01",
         }
         row(
-            "a world address without TLS is refused",
+            "a world address without TLS is not accepted",
             call("start_session", _session("r-1", world=insecure)),
-            _refused,
+            lambda a: a.get("accepted") is False,
         )
         expired = {**LOCAL_WORLD, "expires_at": "2020-01-01T00:00:00Z"}
         row(

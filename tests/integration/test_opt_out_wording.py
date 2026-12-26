@@ -239,7 +239,7 @@ def test_it_survives_the_migration_and_a_backup(tmp_path: Path) -> None:
             "INSERT INTO contact_holds (address_hash, contact_id, session_id, reason, created_at) "
             "VALUES ('bo', 'con_bo', 's', 'unclear', '2027')"
         )
-    assert db.migrate() == [10, 11]
+    assert db.migrate() == [10, 11, 12]
     db.backup(tmp_path / "copy.db")
     for path in ("operator.db", "copy.db"):
         with Database(tmp_path / path).read() as conn:

@@ -183,7 +183,9 @@ def test_stop_is_carried_out(endpoint, sales) -> None:
 @pytest.mark.parametrize(
     ("item", "code"),
     [
-        ({"kind": "webhook", "type": "x", "body": {}}, "unsupported_kind"),
+        ({"kind": "something new"}, "unsupported_kind"),
+        ({"kind": "webhook", "type": "tick"}, "unreadable_item"),
+        ({"kind": "webhook", "type": "tick", "body": {}}, "call_refused"),
         ({}, "unsupported_kind"),
         ({"kind": "call"}, "unreadable_item"),
         ({"kind": "call", "tool": "status", "args": "x"}, "unreadable_item"),
@@ -194,6 +196,40 @@ def test_an_item_that_cannot_be_carried_out_gets_an_error(endpoint, item: Json, 
     assert answer(endpoint, item) == {"error": {"code": code}}
 
 
+def _hook(run_id: str = "run-9", kind: str = "approval.decided", **data: Any) -> Json:
+    """The form that the published protocol describes and that Sim Hours sent on 26 Dec 2026."""
+    return {
+        "message_id": "msg_1_evt_1.a1", "run_id": run_id, "kind": "webhook", "type": kind,
+        "webhook_id": "msg_1_evt_1", "target": "webhook_url",
+        "body": {"type": kind, "timestamp": "2026-12-26T02:32:33Z", "data": data},
+    }  # fmt: skip
+
+
+def test_a_webhook_is_taken_with_an_empty_answer_and_stored_once(endpoint, sales) -> None:
+    endpoint.call("start_session", start_args("run-9"))
+    for _ in range(3):  # Sim Hours repeats it under one id
+        assert answer(endpoint, _hook(approval_id="ap_1", decision="rejected")) == {"output": {}}
+    with sales.op.db.read() as conn:
+        rows = [tuple(r) for r in conn.execute("SELECT event_id, type FROM inbox")]
+    assert rows == [("msg_1_evt_1", "approval.decided")]
+
+
+def test_a_webhook_for_another_run_is_taken_and_not_stored(endpoint, sales) -> None:
+    assert answer(endpoint, _hook()) == {"output": {}}  # no run at all
+    endpoint.call("start_session", start_args("run-9"))
+    assert answer(endpoint, _hook(run_id="run-8")) == {"output": {}}
+    with sales.op.db.read() as conn:
+        assert conn.execute("SELECT count(*) FROM inbox").fetchone()[0] == 0
+
+
+def test_a_webhook_cannot_name_an_event_of_our_own(endpoint, sales) -> None:
+    endpoint.call("start_session", start_args("run-9"))
+    answer(endpoint, _hook(kind="contact.opt_out", address="ana@acme.sim.test"))
+    with sales.op.db.read() as conn:
+        (kind,) = conn.execute("SELECT type FROM inbox").fetchone()
+    assert kind == "undocumented:contact.opt_out"
+
+
 def test_a_refused_delivery_still_counts_as_a_message(endpoint, sales) -> None:
     """The same rule as over HTTP: who wrote something unreadable is on hold."""
     endpoint.call("start_session", start_args("run-9"))
@@ -201,6 +237,43 @@ def test_a_refused_delivery_still_counts_as_a_message(endpoint, sales) -> None:
     answer(endpoint, {"kind": "call", "tool": "deliver", "args": bad})
     with sales.op.db.read() as conn:
         assert repo.open_holds(conn) or repo.open_blocks(conn) or repo.open_pauses(conn)
+
+
+def test_a_start_without_a_token_is_answered_and_not_an_error(endpoint) -> None:
+    args = start_args("run-9")
+    del args["world"]["operator_token"]
+    reply = answer(endpoint, {"kind": "call", "tool": "start_session", "args": args})
+    assert reply == {"output": {"accepted": False, "message": "world.operator_token is missing"}}
+
+
+@pytest.mark.parametrize(
+    ("token", "shown"), [(None, "<absent>"), ("", "<empty>"), ("tok-zq7w", "<removed>")]
+)
+def test_the_record_says_if_a_token_came(tmp_path, token: str | None, shown: str) -> None:
+    """Our first record showed a removed token where none had come, and hid a failed check."""
+    args = start_args("r")
+    del args["world"]["operator_token"]
+    if token is not None:
+        args["world"]["operator_token"] = token
+    Recorder(tmp_path / "r.jsonl")({"message_id": "m", "args": args}, {"output": {}})
+    row = json.loads((tmp_path / "r.jsonl").read_text(encoding="utf-8"))
+    assert row["operator_token"] == shown
+    assert row["item"]["args"]["world"].get("operator_token", "<absent>") == shown
+    assert "zq7w" not in str(row)
+
+
+def test_the_record_hides_a_token_that_comes_in_another_place(tmp_path) -> None:
+    world = {
+        "mcp_url": "https://x.invalid",
+        "headers": {"Authorization": "Bearer tok-zq7w"},
+        "doors": [{"run_token": "tok-zq7w", "token_expires_at": "2027-01-04T08:00:00Z"}],
+    }
+    Recorder(tmp_path / "r.jsonl")({"message_id": "m", "args": {"world": world}}, {})
+    text = (tmp_path / "r.jsonl").read_text(encoding="utf-8")
+    assert "zq7w" not in text
+    kept = json.loads(text)["item"]["args"]["world"]
+    assert kept["headers"] == {"Authorization": "<removed>"}
+    assert kept["doors"] == [{"run_token": "<removed>", "token_expires_at": "2027-01-04T08:00:00Z"}]
 
 
 def test_the_record_is_private_and_holds_no_token(endpoint, tmp_path) -> None:

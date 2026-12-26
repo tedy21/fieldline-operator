@@ -139,10 +139,104 @@ def test_malformed_calls_are_refused_without_quoting_them(call, sales, tool, arg
 @pytest.mark.parametrize(
     "url", ["http://world.example/mcp", "ftp://world.example", "world.example", "https://"]
 )
-def test_the_token_never_travels_without_tls(call, url: str) -> None:
+def test_the_token_never_travels_without_tls(call, sales, tokens, url: str) -> None:
     access = {**start_args()["world"], "mcp_url": url}
-    with pytest.raises(CallRefusedError, match=r"world\.mcp_url"):
-        call("start_session", start_args("run-9", world=access))
+    for _ in range(2):  # a repeat gets the same answer
+        answer = call("start_session", start_args("run-9", world=access))
+        assert answer["accepted"] is False
+        assert "world.mcp_url" in answer["message"]
+    assert sales.op.open_run_id() is None
+    assert tokens.load("run-9") is None
+
+
+def test_the_calls_of_the_real_contract_check_get_contract_answers(call, sales) -> None:
+    """The arguments that Sim Hours sent in both checks of 25 Dec 2026: `world` had no
+    `operator_token`. A tool error fails its check."""
+    at = "2026-01-05T08:00:00+00:00"
+    start = {
+        "run_id": "check-run_id",
+        "client_name": "check-client_name",
+        "brief": "check-brief",
+        "goal": {"text": "check-text", "measure": "check-measure"},
+        "world": {"mcp_url": "check-mcp_url", "expires_at": at},
+        "virtual_now": at,
+    }
+    event = {"event_id": "check-event_id", "kind": "check-kind", "virtual_now": at, "payload": {}}
+    stop = {"stop_id": "check-stop_id", "reason": "check-reason", "virtual_now": at}
+    for tool, arguments in (("start_session", start), ("deliver", event), ("stop", stop)):
+        assert call(tool, arguments) == call(tool, arguments)
+    assert call("start_session", start)["accepted"] is False
+    assert call("deliver", event)["status"] == "ignored"
+    assert call("stop", stop)["stopped"] is True
+    assert sales.op.open_run_id() is None
+
+
+ABSENT = object()
+
+
+@pytest.mark.parametrize(
+    ("token", "why"),
+    [
+        (ABSENT, "is missing"),
+        (None, "is missing"),
+        ("", "is empty"),
+        ("two words-zq7w", "cannot be sent"),
+        ("line-zq7w\nX-Other: 1", "cannot be sent"),
+        ("clé-zq7w", "cannot be sent"),
+        ("zq7w" * 501, "cannot be sent"),
+        (["zq7w"], "cannot be sent"),
+    ],
+)
+def test_no_session_without_a_usable_token(call, sales, tokens, caplog, token, why) -> None:
+    world = {**start_args()["world"], "operator_token": token}
+    if token is ABSENT:
+        del world["operator_token"]
+    first = call("start_session", start_args("run-9", world=world))
+    assert first["accepted"] is False
+    assert why in first["message"]
+    assert call("start_session", start_args("run-9", world=world)) == first
+    assert sales.op.open_run_id() is None
+    assert tokens.load("run-9") is None
+    assert not sales.traces("run.opened")
+    assert call("deliver", mail("evt-1"))["status"] == "ignored"
+    # The value is nowhere: not in the answer, the log or a file. Its mark has letters that no
+    # random id has: "5e1f" was once found in one.
+    assert "zq7w" not in str(first) + "".join(str(vars(r)) for r in caplog.records)
+    for path in sales.settings.home.rglob("*"):
+        assert not path.is_file() or b"zq7w" not in path.read_bytes()
+    # The refusal is not kept: the same run may still come with its token.
+    assert call("start_session", start_args("run-9")) == {"accepted": True}
+
+
+def test_a_start_without_a_token_leaves_the_open_run_alone(call, sales, tokens) -> None:
+    call("start_session", start_args("run-9"))
+    bare = {k: v for k, v in start_args()["world"].items() if k != "operator_token"}
+    for run_id in ("run-9", "run-10"):
+        assert call("start_session", start_args(run_id, world=bare))["accepted"] is False
+    assert sales.op.open_run_id() == "run-9"
+    access = tokens.load("run-9")
+    assert access is not None
+    assert access.operator_token == TOKEN
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        start_args("run-9", world="https://world.simulated.invalid/mcp"),
+        start_args("run-9", world={"mcp_url": "https://world.simulated.invalid/mcp"}),
+        start_args("run-9", world={"mcp_url": "https://x.invalid", "operator_token": TOKEN}),
+        start_args("run-9", world={"operator_token": TOKEN, "expires_at": "2027-06-01T00:00:00Z"}),
+        start_args("run-9", world={**start_args()["world"], "expires_at": "soon"}),
+        {k: v for k, v in start_args("run-9").items() if k != "goal"},
+        {k: v for k, v in start_args("run-9").items() if k != "world"},
+    ],
+)
+def test_a_malformed_start_opens_nothing(call, sales, tokens, arguments) -> None:
+    with pytest.raises(CallRefusedError) as refused:
+        call("start_session", arguments)
+    assert TOKEN not in str(refused.value)
+    assert sales.op.open_run_id() is None
+    assert tokens.load("run-9") is None
 
 
 # ---------------------------------------------------------------- start_session
@@ -245,8 +339,11 @@ def test_a_deferred_event_can_be_tried_again(call, sales) -> None:
 
 
 def test_events_need_a_run(call) -> None:
-    with pytest.raises(CallRefusedError, match="no run is open"):
-        call("deliver", mail("evt-1"))
+    answer = call("deliver", mail("evt-1"))
+    assert (answer["event_id"], answer["status"]) == ("evt-1", "ignored")
+    # The answer is not kept, so the same event counts once there is a run.
+    call("start_session", start_args("run-9"))
+    assert call("deliver", mail("evt-1"))["status"] == "accepted"
 
 
 def test_events_move_the_time_and_never_back(call, sales) -> None:

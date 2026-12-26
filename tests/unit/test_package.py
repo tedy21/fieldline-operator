@@ -6,6 +6,7 @@ import tomllib
 from pathlib import Path
 
 import fieldline_operator
+from fieldline_operator import build
 
 EXPECTED_PACKAGES = {
     "adapters",
@@ -14,6 +15,7 @@ EXPECTED_PACKAGES = {
     "delivery",
     "executor",
     "gateway",
+    "market",
     "memory",
     "messaging",
     "observability",
@@ -26,6 +28,18 @@ EXPECTED_PACKAGES = {
 
 def test_version_is_exposed() -> None:
     assert fieldline_operator.__version__ == "0.1.0"
+
+
+def test_the_fingerprint_changes_with_every_edit_and_with_nothing_else(tmp_path: Path) -> None:
+    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
+    first = build.fingerprint(tmp_path)
+    (tmp_path / "notes.txt").write_text("nothing that runs", encoding="utf-8")
+    assert build.fingerprint(tmp_path) == first
+    (tmp_path / "a.py").write_text("x = 2\n", encoding="utf-8")
+    second = build.fingerprint(tmp_path)
+    (tmp_path / "a.py").rename(tmp_path / "b.py")
+    assert len({first, second, build.fingerprint(tmp_path)}) == 3
+    assert f"{fieldline_operator.__version__}+src.{build.fingerprint()}" == build.RUNNING
 
 
 def test_pyproject_is_valid_and_names_the_project(repo_root: Path) -> None:

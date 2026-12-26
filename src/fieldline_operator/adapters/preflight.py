@@ -48,6 +48,8 @@ def inspect(env: Mapping[str, str]) -> Iterator[Finding]:
 def _connection(settings: Settings) -> Iterator[Finding]:
     if settings.mode == "simhours":
         yield Level.OK, "mode simhours: messages go to the world"
+    elif settings.mode == "market":
+        yield Level.OK, "mode market: the operator works with the tools of the market itself"
     else:
         yield Level.BLOCKS, "FIELDLINE_MODE is sim: messages would only go to a local file"
     if settings.map_file:

@@ -6,7 +6,7 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import IO, Any
+from typing import IO, Any, cast
 
 from fieldline_operator.agents.brain import FallbackBrain, GatewayBrain, wire_text
 from fieldline_operator.agents.checks import check, check_quoted
@@ -35,6 +35,8 @@ from fieldline_operator.executor.runs import RunOrder, Runs
 from fieldline_operator.executor.sales import SalesWorkflow
 from fieldline_operator.executor.tasks import TaskBoard
 from fieldline_operator.gateway.gateway import ModelGateway
+from fieldline_operator.market.desk import Desk
+from fieldline_operator.market.intake import MarketIntake
 from fieldline_operator.memory import lessons
 from fieldline_operator.memory.service import Memory, Scope, Source
 from fieldline_operator.messaging.contacts import Contacts, OptOuts, messages_code
@@ -45,6 +47,7 @@ from fieldline_operator.messaging.inbox import (
     Inbox,
     IncomingEvent,
     Receipt,
+    Watcher,
 )
 from fieldline_operator.messaging.intake import Intake
 from fieldline_operator.messaging.outbox import RUN_OVER, Outbox, OutboxError, Submission
@@ -56,6 +59,7 @@ from fieldline_operator.observability.security import (
     screen_entry,
 )
 from fieldline_operator.observability.tracing import SYSTEM_SESSION, TraceContext, Tracer
+from fieldline_operator.persistence import market as market_store
 from fieldline_operator.persistence import operations, workflow
 from fieldline_operator.persistence import repositories as repo
 from fieldline_operator.persistence import runs as run_store
@@ -72,6 +76,7 @@ from fieldline_operator.policy.model import ActionKind, OutboundRequest
 from fieldline_operator.ports.mail import MailTransport
 from fieldline_operator.ports.model import ModelProvider
 from fieldline_operator.ports.orders import OrderChannel
+from fieldline_operator.ports.world import WorldTools
 from fieldline_operator.registry.catalog import Entry, entry_hash
 from fieldline_operator.registry.service import RegistryService
 
@@ -81,7 +86,7 @@ EVIDENCE = {
     "qualified_calls_requested": "qualified prospects who asked for a call (owner notifications)",
 }
 UNFINISHED_BY = "recovery"  # who recorded a stop that its caller did not finish
-STOP_WAIT_S = 12.0  # for a request under way; the world client gives up after 8
+STOP_WAIT_S = 12.0  # for a request under way; the world client gives up after 11.5
 _IN_FLIGHT = (
     "pending_events",
     "running_tasks",
@@ -122,7 +127,10 @@ class Operator:
         brain: Brain | None = None,
         checker: Checker | None = None,
         event_fields: FieldPaths = DEFAULT_FIELDS,
+        market: WorldTools | None = None,
     ) -> None:
+        """With `market`, events are worked on with the tools of that market, by `market.Desk`, and
+        the sales workflow over our own mail and orders gets none of them."""
         self.clock = RunClock(clock or SystemClock())
         self.db = Database(settings.home / "operator.db")
         self._lock_path = settings.home / "operator.lock"
@@ -196,7 +204,18 @@ class Operator:
             self.clock,
             event_fields,
         )
-        self.inbox = Inbox(self.db, handlers.table(), self.tracer, self.clock, self.intake)
+        self.desk: Desk | None = None
+        table, watcher = handlers.table(), cast(Watcher, self.intake)
+        if market is not None:
+            theirs = MarketIntake(
+                self.contacts, self.opt_outs, self.memory, self.security, self.clock
+            )
+            self.desk = Desk(
+                self.db, market, theirs, self.tracer, self.clock, self.is_stopped,
+                posts=settings.public_posts,
+            )  # fmt: skip
+            table, watcher = theirs.table(), theirs
+        self.inbox = Inbox(self.db, table, self.tracer, self.clock, watcher)
         self.runs = Runs(
             self.outbox, self.scheduler, self.memory, self.kill, self.tracer, self.clock
         )
@@ -388,6 +407,8 @@ class Operator:
             answer = {"accepted": False, "message": problem} if problem else {"accepted": True}
             self.runs.remember(conn, "start_session", order.run_id, request_sha256, answer)
         self.sync_clock()
+        if self.desk and answer["accepted"]:
+            self.desk.open(order.run_id)
         return answer
 
     def run_event(
@@ -416,13 +437,29 @@ class Operator:
             return known
         self.sync_clock()
         receipt = self.inbox.deliver(event)
-        status, summary = self._outcome(receipt.status, kind)
+        if self.desk and receipt.status == "processed" and run.state == "open":
+            # The answer says what was done, so the work comes first. A crash in between leaves no
+            # answer: the event comes again, and the ledger does only what is missing.
+            status, summary = self.desk.handle(run.session_id, event_id)
+        else:
+            status, summary = self._outcome(receipt.status, kind)
         answer = {"event_id": event_id, "status": status, "summary": summary}
         with self.db.transaction() as conn:
             self.runs.remember(
                 conn, "deliver", event_id, request_sha256, answer, scope=run.session_id
             )
         return answer
+
+    def keep_event(self, session_id: str, event_id: str, kind: str, payload: dict[str, Any]) -> str:
+        """Store an event whose sender only wants to know that we have it. The work comes after the
+        answer. It carries no time of the run, so it happened at the latest time that we know."""
+        self.finish_stop()
+        with self.db.read() as conn:
+            run = run_store.latest_run(conn)
+        if run is None or run.session_id != session_id:
+            raise NoRunError
+        event = IncomingEvent(run.session_id, event_id, kind, payload, run.virtual_now)
+        return self.inbox.deliver(event).status
 
     def refuse_event(self, arguments: dict[str, Any], code: str) -> None:
         """A `deliver` call that does not match the contract. It may still carry a message."""
@@ -517,6 +554,8 @@ class Operator:
             found["ready_actions"] = [i.outbox_id for i in repo.outbox_in_state(conn, "approved")]
             version = run_store.memory_version(conn)
         in_flight = [f"{name}:{item}" for name in _IN_FLIGHT for item in found[name]]
+        if self.desk and run is not None:
+            in_flight += [f"open_cases:{item}" for item in self.desk.waiting(run.session_id)]
         state = "idle"
         if stopped:
             state = "stopped"
@@ -547,7 +586,10 @@ class Operator:
     def beat(self) -> Beat:
         """Look at the whole pipeline once, and repair what is safe to repair."""
         self.finish_stop()
-        return self.heartbeat.beat()
+        beat = self.heartbeat.beat()
+        if self.desk:
+            self.desk.beat(self.open_run_id())
+        return beat
 
     # ------------------------------------------------------------ actions and approvals
 
@@ -773,9 +815,10 @@ class Operator:
         self.kill.stop(conn, by=by, reason=reason)
         self.tracer.record(conn, ctx, "runtime", "operator.stopped", "stopped", reason, by=by)
         found = {i.outbox_id for i in run_store.unresolved_actions(conn)}
-        run = run_store.open_run(conn)
+        run, last = run_store.open_run(conn), run_store.latest_run(conn)
+        if last is not None:
+            found |= set(market_store.unsettled_actions(conn, last.session_id))
         if run is None:
-            last = run_store.latest_run(conn)
             if last is not None and completed_for_it:
                 # This is the first stop to get through since we completed one that was cut off.
                 # Whoever asks again has to hear what that one found.

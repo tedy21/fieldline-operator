@@ -465,6 +465,8 @@ def test_a_world_outside_needs_the_safe_mode(make_harness, sales_settings) -> No
     near["world"] = {**near["world"], "mcp_url": "http://127.0.0.1:9/mcp"}
     lax = make_harness(using=replace(sales_settings, mode="simhours"))
     refused = OperatorEndpoint(lax.op)
-    with pytest.raises(Exception, match="every_reply"):
-        refused.call("start_session", far)
+    answer = refused.call("start_session", far)
+    assert answer["accepted"] is False
+    assert "every_reply" in answer["message"]
+    assert lax.op.open_run_id() is None
     assert refused.call("start_session", near)["accepted"] is True

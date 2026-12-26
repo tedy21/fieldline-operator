@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import random
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -51,6 +52,8 @@ def answer(endpoint: OperatorEndpoint, item: Json) -> Json:
     kind = item.get("kind")
     tool: Any = "describe"
     arguments: Any = {}
+    if kind == "webhook":
+        return _webhook(endpoint, item)
     if kind == "call":
         tool, arguments = item.get("tool"), item.get("args") or {}
     elif kind not in ("health", "probe"):
@@ -67,19 +70,50 @@ def answer(endpoint: OperatorEndpoint, item: Json) -> Json:
     return {"output": output}
 
 
+def _webhook(endpoint: OperatorEndpoint, item: Json) -> Json:
+    """`{}` says that we have it. An error makes Sim Hours send it again, at most three times."""
+    body = item.get("body")
+    if not isinstance(body, dict):
+        return {"error": {"code": "unreadable_item"}}
+    kind = item.get("type") or body.get("type")
+    try:
+        endpoint.webhook(item.get("run_id"), item.get("webhook_id"), kind, body.get("data"))
+    except CallRefusedError as exc:
+        log.warning("relay.refused", extra={"fields": {"tool": "webhook", "why": str(exc)}})
+        return {"error": {"code": "call_refused"}}
+    return {"output": {}}
+
+
+_SECRET = re.compile(r"token|secret|authorization|password|api_?key", re.IGNORECASE)
+
+
+def _mark(value: Any) -> str:
+    return "<empty>" if value in (None, "", [], {}) else "<removed>"
+
+
+def _masked(value: Any) -> Any:
+    """Secrets are found by the name of their field. A field that did not come is not invented."""
+    if isinstance(value, dict):
+        return {
+            k: _mark(v) if _SECRET.search(k) and not k.endswith("_at") else _masked(v)
+            for k, v in value.items()
+        }
+    return [_masked(v) for v in value] if isinstance(value, list) else value
+
+
 class Recorder:
-    """What came in, for whoever has to learn the formats. A private file, without the token."""
+    """What came in, for whoever has to learn the formats. A private file, without secrets."""
 
     def __init__(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         self._path = path
 
     def __call__(self, item: Json, reply: Json) -> None:
+        row = {"at": datetime.now(UTC).isoformat(), "item": _masked(item), "reply": reply}
         arguments = item.get("args")
-        if isinstance(arguments, dict) and isinstance(arguments.get("world"), dict):
-            world = {**arguments["world"], "operator_token": "<removed>"}
-            item = {**item, "args": {**arguments, "world": world}}
-        row = {"at": datetime.now(UTC).isoformat(), "item": item, "reply": reply}
+        if isinstance(arguments, dict) and isinstance(world := arguments.get("world"), dict):
+            came = "operator_token" in world
+            row["operator_token"] = _mark(world["operator_token"]) if came else "<absent>"
         line = json.dumps(row, ensure_ascii=False) + "\n"
         try:
             with os.fdopen(

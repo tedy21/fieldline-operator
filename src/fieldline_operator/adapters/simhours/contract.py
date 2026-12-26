@@ -25,6 +25,7 @@ KINDS = (
     handlers.CALL_UPDATED,
     handlers.DELIVERY_UPDATED,
 )
+ACCEPTED_KINDS = frozenset({*KINDS, handlers.CHAT_MESSAGE})
 
 _ID: Schema = {"type": "string", "pattern": r"^[\x21-\x7e]{1,200}$"}
 _TEXT: Schema = {"type": "string", "maxLength": 100_000}

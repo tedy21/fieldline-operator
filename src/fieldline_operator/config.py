@@ -52,13 +52,15 @@ class Settings:
     weekly_usd: Decimal = Decimal(0)
     call_max_usd: Decimal = Decimal("0.01")
     spend_file: Path | None = None
+    # In market mode. Without this no public post is proposed or sent, whoever approves it.
+    public_posts: bool = False
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> "Settings":
         mode = env.get("FIELDLINE_MODE") or "sim"
         map_file = env.get("FIELDLINE_SIMHOURS_MAP")
-        if mode not in ("sim", "simhours"):
-            raise ConfigError(f"FIELDLINE_MODE={mode} is not known: use sim or simhours")
+        if mode not in ("sim", "simhours", "market"):
+            raise ConfigError(f"FIELDLINE_MODE={mode} is not known: use sim, simhours or market")
         if mode == "simhours" and not map_file:
             raise ConfigError(
                 "FIELDLINE_MODE=simhours needs FIELDLINE_SIMHOURS_MAP: contract v1 does not name "
@@ -67,6 +69,9 @@ class Settings:
         enabled = (env.get("FIELDLINE_MODELS_ENABLED") or "false").lower()
         if enabled not in ("true", "false"):
             raise ConfigError("FIELDLINE_MODELS_ENABLED must be true or false")
+        posts = (env.get("FIELDLINE_PUBLIC_POSTS") or "false").lower()
+        if posts not in ("true", "false"):
+            raise ConfigError("FIELDLINE_PUBLIC_POSTS must be true or false")
         try:
             budget = Decimal(env.get("FIELDLINE_BUDGET_USD") or DEFAULT_BUDGET_USD)
         except InvalidOperation as exc:
@@ -121,6 +126,7 @@ class Settings:
             weekly_usd=_usd(env, "FIELDLINE_MODEL_WEEKLY_USD", "0"),
             call_max_usd=_usd(env, "FIELDLINE_MODEL_CALL_USD", "0.01"),
             spend_file=Path(spend) if spend else None,
+            public_posts=posts == "true",
             reply_review=review,
             restrictions_copy=Path(copy) if copy else None,
         )

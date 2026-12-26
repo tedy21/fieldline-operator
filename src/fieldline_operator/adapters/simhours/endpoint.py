@@ -7,9 +7,9 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 
-from fieldline_operator import __version__
+from fieldline_operator import build
 from fieldline_operator.adapters.simhours import contract
 from fieldline_operator.adapters.simhours.world import WorldAccess, WorldTokens
 from fieldline_operator.adapters.wire import is_local, url_problem
@@ -24,6 +24,8 @@ log = logging.getLogger("fieldline")
 
 Json = dict[str, Any]
 STOP_BUDGET_S = 12.0  # of the 15 seconds that `stop` has
+TOKEN = "operator_token"  # noqa: S105 - the name of the field
+MAX_TOKEN = 2000
 
 
 class CallRefusedError(ValueError):
@@ -84,7 +86,8 @@ class OperatorEndpoint:
         handler = self._tools.get(tool)
         if handler is None:
             raise CallRefusedError("unknown tool")
-        problem = next(iter(self._validators[tool].iter_errors(arguments)), None)
+        problems = self._validators[tool].iter_errors(arguments)
+        problem = next((p for p in problems if not _only_the_token(p)), None)
         if problem is not None:
             if tool == "stop":
                 answer = self._stop_by_file("a stop with unreadable arguments")
@@ -108,8 +111,6 @@ class OperatorEndpoint:
             raise
         except EventRejected as exc:
             raise CallRefusedError(f"the event was not accepted: {exc.code}") from exc
-        except NoRunError as exc:
-            raise CallRefusedError("no run is open") from exc
         except Exception as exc:  # the caller learns nothing about our internals
             log.error(
                 "endpoint.failed", extra={"fields": {"tool": tool, "error": type(exc).__name__}}
@@ -123,7 +124,7 @@ class OperatorEndpoint:
             "contract": contract.CONTRACT,
             "contract_version": contract.CONTRACT_VERSION,
             "name": "fieldline-operator",
-            "version": __version__,
+            "version": build.RUNNING,
             "models": [],
             "capabilities": [f"event:{kind}" for kind in contract.KINDS],
         }
@@ -135,18 +136,20 @@ class OperatorEndpoint:
 
     def _start_session(self, arguments: Json) -> Json:
         world = arguments["world"]
+        if problem := _token_problem(world.get(TOKEN)):
+            return _not_accepted(problem)
         access = WorldAccess(
             world["mcp_url"], world["operator_token"], parse_time(world["expires_at"])
         )
         if problem := url_problem(access.mcp_url, "world.mcp_url"):
-            raise CallRefusedError(problem)
+            return _not_accepted(problem)
         settings = self._operator.settings
         if (
             settings.mode == "simhours"
             and settings.reply_review != EVERY_REPLY
             and not is_local(access.mcp_url)
         ):
-            raise CallRefusedError("this operator only answers a world outside with every_reply")
+            return _not_accepted("this operator only answers a world outside with every_reply")
         run_id = arguments["run_id"]
         deadline = arguments.get("deadline_at")
         order = RunOrder(
@@ -179,17 +182,45 @@ class OperatorEndpoint:
             self._refuse_event(arguments, "virtual_now is not a time")
             raise
         with self._intake:
-            answer = self._operator.run_event(
-                arguments["event_id"],
-                # Our own event names must not be reachable from outside.
-                kind if kind in contract.KINDS else f"undocumented:{kind}"[:200],
-                moment,
-                arguments["payload"],
-                _digest(arguments),
-            )
+            try:
+                answer = self._operator.run_event(
+                    arguments["event_id"],
+                    # Our own event names must not be reachable from outside.
+                    kind if kind in contract.ACCEPTED_KINDS else f"undocumented:{kind}"[:200],
+                    moment,
+                    arguments["payload"],
+                    _digest(arguments),
+                )
+            except NoRunError:
+                return {
+                    "event_id": arguments["event_id"],
+                    "status": "ignored",
+                    "summary": "No run was ever opened here. The event was not stored.",
+                }
         # Every event moves the time. A tick or a delivery update is a reason to look at everything.
-        self._wake(look=kind in ("tick", "delivery.updated"))
+        self._wake(look=self._operator.desk is not None or kind in ("tick", "delivery.updated"))
         return answer
+
+    def webhook(self, run_id: Any, webhook_id: Any, kind: Any, data: Any) -> None:
+        """An event that the world sends to our app, and not through `deliver`: decisions of the
+        owner and the state of an order. The sender gives us 10 seconds and sends it up to four
+        times under one id, so it is stored here and worked on afterwards, once."""
+        if (
+            not all(isinstance(x, str) and 0 < len(x) <= 200 for x in (run_id, webhook_id, kind))
+            or not isinstance(data, dict)
+        ):  # fmt: skip
+            raise CallRefusedError("the webhook cannot be read")
+        name = kind if kind in contract.ACCEPTED_KINDS else f"undocumented:{kind}"[:200]
+        try:
+            self._operator.keep_event(run_id, webhook_id, name, data)
+        except NoRunError:
+            return  # for a run that is not ours any more: there is nothing to do, now or later
+        except EventRejected as exc:
+            raise CallRefusedError(f"the event was not accepted: {exc.code}") from exc
+        except Exception as exc:
+            log.error("endpoint.webhook_failed", extra={"fields": {"error": type(exc).__name__}})
+            raise CallRefusedError("the operator could not keep this event") from exc
+        self._wake(look=True)
 
     def _refuse_event(self, arguments: Json, code: str) -> None:
         """The caller is told no in any case. What came is kept, since it may be an opt-out."""
@@ -248,8 +279,41 @@ class OperatorEndpoint:
             log.warning("endpoint.unknown_fields_not_noted")
 
 
+def _not_accepted(problem: str) -> Json:
+    """The contract has an answer for a run that we do not take. A tool error is not it."""
+    log.warning("endpoint.session_not_accepted", extra={"fields": {"why": problem}})
+    return {"accepted": False, "message": problem}
+
+
+def _only_the_token(problem: ValidationError) -> bool:
+    """Is this problem about the token and nothing else? `_start_session` has an answer for that."""
+    place = list(problem.absolute_path)
+    if place == ["world"] and problem.validator == "required":
+        required: Any = problem.validator_value
+        given: Any = problem.instance
+        return [field for field in required if field not in given] == [TOKEN]
+    return place == ["world", TOKEN]
+
+
+def _token_problem(token: Any) -> str | None:
+    """No run opens without a token that can be sent. The guide lists the token as a field, but the
+    contract check of Sim Hours leaves it out and wants an answer. The value is never quoted."""
+    if token is None:
+        return "world.operator_token is missing"
+    if token == "":
+        return "world.operator_token is empty"
+    if (
+        not isinstance(token, str)
+        or len(token) > MAX_TOKEN
+        or not (token.isascii() and token.isprintable())
+        or " " in token
+    ):
+        return "world.operator_token cannot be sent as a bearer token"
+    return None
+
+
 def _digest(arguments: Json) -> str:
     """Tells a repeat from a different call with the same id. The token is left out: even its hash
     has no place in the database."""
-    world = {k: v for k, v in arguments.get("world", {}).items() if k != "operator_token"}
+    world = {k: v for k, v in arguments.get("world", {}).items() if k != TOKEN}
     return sha256_json({**arguments, "world": world})

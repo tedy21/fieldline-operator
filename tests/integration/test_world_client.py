@@ -40,7 +40,21 @@ def world() -> Iterator[MockWorld]:
         yield running
 
 
-def client_for(world: MockWorld, **changes: Any) -> WorldClient:
+@pytest.fixture(params=["a session per call", "one open session"])
+def client_for(request) -> Iterator[Callable[..., WorldClient]]:
+    """Both ways have to be equally careful about what may have happened."""
+    made: list[WorldClient] = []
+
+    def make(world: MockWorld, **changes: Any) -> WorldClient:
+        made.append(_client(world, keep_open=request.param == "one open session", **changes))
+        return made[-1]
+
+    yield make
+    for client in made:
+        client.close()
+
+
+def _client(world: MockWorld, **changes: Any) -> WorldClient:
     access = WorldAccess(world.url, changes.pop("token", TOKEN), START + timedelta(days=30))
     changes.setdefault("timeout_s", 2.0)
     return WorldClient(
@@ -54,7 +68,7 @@ def client_for(world: MockWorld, **changes: Any) -> WorldClient:
 # ---------------------------------------------------------------- one call
 
 
-def test_a_write_and_a_lookup(world) -> None:
+def test_a_write_and_a_lookup(world, client_for) -> None:
     client = client_for(world)
     assert client.write("mock_post_mail", MAIL) == {"mail": {"id": "w-1"}}
     assert client.read("mock_find_mail", FIND) == {"mail": {"id": "w-1"}}
@@ -65,7 +79,7 @@ def _malformed(value: Any) -> Callable[[str, Any], Any]:
 
 
 @pytest.mark.parametrize("answer", ["not json", "[1, 2]", '"text"', ""])
-def test_a_malformed_answer_leaves_the_outcome_open(world, answer: str) -> None:
+def test_a_malformed_answer_leaves_the_outcome_open(world, client_for, answer: str) -> None:
     world.answer = _malformed(answer)
     with pytest.raises(WorldAnswerError):
         client_for(world).write("mock_post_mail", MAIL)
@@ -73,14 +87,14 @@ def test_a_malformed_answer_leaves_the_outcome_open(world, answer: str) -> None:
 
 
 @pytest.mark.parametrize("status", [401, 403, 404, 429])
-def test_a_refusal_before_the_tool_ran_is_certain(world, status: int) -> None:
+def test_a_refusal_before_the_tool_ran_is_certain(world, client_for, status: int) -> None:
     world.status = status
     with pytest.raises(WorldNotCalledError, match=str(status)):
         client_for(world).write("mock_post_mail", MAIL)
     assert world.calls == []
 
 
-def test_a_server_error_during_a_call_leaves_the_outcome_open(world) -> None:
+def test_a_server_error_during_a_call_leaves_the_outcome_open(world, client_for) -> None:
     def fail(tool: str, found: Any) -> Any:
         raise RuntimeError(f"secret {TOKEN}")
 
@@ -90,13 +104,13 @@ def test_a_server_error_during_a_call_leaves_the_outcome_open(world) -> None:
     assert TOKEN not in str(doubt.value)
 
 
-def test_nobody_listening_means_not_sent(world) -> None:
+def test_nobody_listening_means_not_sent(world, client_for) -> None:
     world.stop()
     with pytest.raises(WorldNotCalledError):
         client_for(world).write("mock_post_mail", MAIL)
 
 
-def test_a_timeout_leaves_the_outcome_open(world) -> None:
+def test_a_timeout_leaves_the_outcome_open(world, client_for) -> None:
     world.before = lambda tool: time.sleep(1.5)
     began = time.monotonic()
     with pytest.raises(WorldAnswerError):
@@ -104,7 +118,7 @@ def test_a_timeout_leaves_the_outcome_open(world) -> None:
     assert time.monotonic() - began < 1.4
 
 
-def test_reads_are_repeated_a_few_times_and_writes_never(world) -> None:
+def test_reads_are_repeated_a_few_times_and_writes_never(world, client_for) -> None:
     world.answer = _malformed("not json")
     client = client_for(world)
     with pytest.raises(WorldAnswerError):
@@ -114,14 +128,14 @@ def test_reads_are_repeated_a_few_times_and_writes_never(world) -> None:
     assert world.calls == ["mock_find_mail"] * 3 + ["mock_post_mail"]
 
 
-def test_an_expired_token_is_not_used(world) -> None:
+def test_an_expired_token_is_not_used(world, client_for) -> None:
     client = client_for(world, now=lambda: START + timedelta(days=31))
     with pytest.raises(WorldNotCalledError, match="expired"):
         client.write("mock_post_mail", MAIL)
     assert world.calls == []
 
 
-def test_no_write_begins_after_a_stop_and_a_stop_waits_for_one(world) -> None:
+def test_no_write_begins_after_a_stop_and_a_stop_waits_for_one(world, client_for) -> None:
     stopped, inside = threading.Event(), threading.Event()
 
     def slow(tool: str) -> None:
@@ -141,6 +155,144 @@ def test_no_write_begins_after_a_stop_and_a_stop_waits_for_one(world) -> None:
     with pytest.raises(WorldNotCalledError, match="stopped"):
         client.write("mock_post_mail", MAIL)
     assert len(world.sent) == 1
+
+
+# ---------------------------------------------------------------- one session for many calls
+
+
+@pytest.fixture
+def kept(world) -> Iterator[WorldClient]:
+    client = _client(world, keep_open=True)
+    yield client
+    client.close()
+
+
+def opened(world: MockWorld) -> int:
+    return world.requests.count("initialize")
+
+
+def test_many_calls_open_one_session(world, kept) -> None:
+    for number in range(5):
+        kept.write("mock_post_mail", {**MAIL, "dedupe": f"key-{number}"})
+    assert len(world.sent) == 5
+    assert opened(world) == 1
+
+
+def test_a_call_after_a_failed_one_opens_a_new_session(world, kept) -> None:
+    world.before = lambda tool: time.sleep(1.0)
+    slow = _client(world, keep_open=True, timeout_s=0.5)
+    with pytest.raises(WorldAnswerError):
+        slow.write("mock_post_mail", MAIL)
+    world.before = lambda tool: None
+    until = time.monotonic() + 5
+    while not world.sent and time.monotonic() < until:  # the service works on without us
+        time.sleep(0.05)
+    assert slow.read("mock_find_mail", FIND) == {"mail": {"id": "w-1"}}
+    assert opened(world) == 2
+    slow.close()
+
+
+def test_a_service_that_was_away_is_found_again(world, kept) -> None:
+    kept.write("mock_post_mail", MAIL)
+    world.stop()
+    with pytest.raises((WorldNotCalledError, WorldAnswerError)):
+        kept.write("mock_post_mail", {**MAIL, "dedupe": "key-2"})
+    world.start()
+    assert kept.read("mock_find_mail", FIND) == {"mail": {"id": "w-1"}}
+    assert len(world.sent) == 1
+
+
+def test_a_dead_session_costs_no_call_that_never_ran(world, kept) -> None:
+    kept.write("mock_post_mail", MAIL)
+    world.refuse_once = 404  # as a server says that it does not know the session any more
+    kept.write("mock_post_mail", {**MAIL, "dedupe": "key-2"})
+    assert [m["key"] for m in world.sent] == ["key-1", "key-2"]
+
+
+def test_another_run_never_uses_the_session_of_the_first(world) -> None:
+    token = [TOKEN]
+    client = WorldClient(
+        lambda: WorldAccess(world.url, token[0], START + timedelta(days=30)),
+        lambda: False, lambda: START, timeout_s=2.0, keep_open=True,
+    )  # fmt: skip
+    client.write("mock_post_mail", MAIL)
+    token[0] = "another-token"
+    with pytest.raises(WorldNotCalledError, match="401"):
+        client.write("mock_post_mail", {**MAIL, "dedupe": "key-2"})
+    client.close()
+
+
+def test_closing_does_not_wait_for_an_answer(world) -> None:
+    inside = threading.Event()
+
+    def slow(tool: str) -> None:
+        inside.set()
+        time.sleep(1.5)
+
+    world.before = slow
+    client = _client(world, keep_open=True, timeout_s=10.0)
+    seen: list[Exception] = []
+
+    def write() -> None:
+        try:
+            client.write("mock_post_mail", MAIL)
+        except RuntimeError as exc:
+            seen.append(exc)
+
+    writer = threading.Thread(target=write)
+    writer.start()
+    assert inside.wait(5)
+    began = time.monotonic()
+    client.close()
+    writer.join(5)
+    assert time.monotonic() - began < 1.0
+    assert isinstance(seen[0], WorldAnswerError)  # it may have happened
+
+
+def test_a_call_outlasts_a_documented_fault_and_still_ends_before_a_stop() -> None:
+    from fieldline_operator import runtime
+    from fieldline_operator.adapters.simhours import endpoint
+    from fieldline_operator.adapters.simhours import world as module
+
+    longest_fault, for_a_stop = 10.0, 15.0  # `real_ms` of tool.latency_window; contract v1
+    waits = (endpoint.STOP_BUDGET_S, runtime.STOP_WAIT_S)
+    assert longest_fault + 1 < module.CALL_TIMEOUT_S < min(waits)
+    assert max(waits) + 2 < for_a_stop
+
+
+def test_a_look_that_took_too_long_is_not_repeated_at_once(world) -> None:
+    def slow(tool: str) -> None:
+        time.sleep(0.6)
+
+    world.before = slow
+    client = _client(world, keep_open=True, timeout_s=0.3)
+    with pytest.raises(WorldAnswerError):
+        client.read("mock_find_mail", FIND)
+    client.close()
+    assert len(world.calls) <= 1
+
+
+def test_a_question_does_not_hold_up_a_stop(world, monkeypatch) -> None:
+    """A person takes 20 seconds to answer, and a stop has 15. A question changes nothing."""
+    from fieldline_operator.adapters.simhours import world as module
+
+    monkeypatch.setitem(module.PATIENCE, "mock_find_mail", 5.0)
+    inside = threading.Event()
+
+    def slow(tool: str) -> None:
+        inside.set()
+        time.sleep(0.6)
+
+    world.before = slow
+    client = _client(world, keep_open=True, timeout_s=0.3)  # its own patience is longer
+    asked: list[Any] = []
+    asker = threading.Thread(target=lambda: asked.append(client.write("mock_find_mail", FIND)))
+    asker.start()
+    assert inside.wait(5)
+    assert client.quiesce(0.05) is True
+    asker.join(5)
+    assert asked == [{"mail": {"id": None}}]  # it was answered in the end
+    client.close()
 
 
 # ---------------------------------------------------------------- the map
