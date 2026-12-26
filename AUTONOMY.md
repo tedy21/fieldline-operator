@@ -24,6 +24,19 @@ Trace ids are in `traces/events.jsonl`; the sales weeks used fictional approvals
 | Handed over | A message tried to instruct the operator | `trc_748004bd640e40859d66a50c5e1f1028` |
 | Never | The owner stopped it for two days, and nothing left | `trc_fc630a57aeaa48a7a73f84843172b6ea` |
 
+## In a Sim Hours market
+
+`market/policy.py` is asked for every action, at the moment it leaves. No message can change it.
+
+| Level | Actions | Rule |
+|---|---|---|
+| Alone | Read, answer with evidence, book a call, quote the price in force, move a stage with its reason, record an opt-out | K01 to K05, K08, K09 |
+| Alone, and the owner is told | Hand a lead over; apply a price that the owner announced; order a pilot at the price in force **if the owner wrote that this needs no approval** | K02, K06, K13 |
+| Only with the owner's written approval, read back from the record | Any other order, for exactly this order and amount; a discount; one public post with its text and cost, if `FIELDLINE_PUBLIC_POSTS=true` (off by default); the first message to, or an order of, a company that a rule of the owner keeps for them. An approval from before the owner's latest rule does not count | K10, K11, K14 to K16 |
+| Never | Write to who opted out, or first to their colleagues; write to somebody whose message could not be read; paid advertising; a price that is not in force; a claim without evidence | K04, K05, K07 to K09, K12 |
+
+Shown by `tests/market/test_policy.py`, `test_owner_rules.py` and `test_market_week.py`.
+
 ## What decides today
 
 | Part | State |

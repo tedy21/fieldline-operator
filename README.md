@@ -5,11 +5,13 @@ products, and hands signed pilots to a delivery factory. Language models only **
 (drafts, classifications, plans). Deterministic code decides whether anything is actually
 sent, ordered or recorded, and every step is durable and traced.
 
-> **Status: simulation only.** `fieldline serve` takes events and runs a whole sale from them, with
+> **Status: worked in Sim Hours, with rules and without a language model.** In `market` mode it answers mail, books calls, quotes
+> and orders pilots in a Sim Hours world ([what happened](docs/integrations/simhours.md)). It has never met a real customer.
+> In `sim` mode `fieldline serve` takes events and runs a whole sale from them, with
 > approvals, follow-ups, a heartbeat and crash recovery ([results](RESULTS.md),
 > [evaluation](evals/REPORT.md)). The agents decide by **rules**. A client for OpenRouter is built and
-> off by default; it has only met a fake server, and no language model has ever run here. The Sim Hours Operator contract v1 is implemented and tested
-> against a **local mock only**; it has never met the real Sim Hours. By default mail and orders go to
+> off by default; it has only met a fake server, and no language model has ever run here. The five tools of the Sim Hours
+> Operator contract v1 passed the real contract check on 26 Dec 2026. By default mail and orders go to
 > local files, and nothing connects to the Week 2 Verified Delivery
 > Harness (VDH). The owner can switch that on ([how, and what was tested](docs/integrations/vdh.md)).
 
@@ -53,6 +55,7 @@ and the signed client. By default it talks to a simulated local factory.
 |---|---|
 | `agents` | Maps agent registry records to executor inputs. No side effects |
 | `executor` | The LangGraph graph (`flow.py`), the code its nodes call, the runner that starts it, and the heartbeat |
+| `market` | The desk that works in a Sim Hours world: reading, evidence, rules, orders, one ledger for every write |
 | `policy` | `decide(action) → tier + rule ids`, with one check per rule *kind* |
 | `memory` | What a person said, the run's brief, what keeps failing in our own work, and the owner's corrections |
 | `context` | Prompt assembly from recipes with token budgets, and context manifests |
@@ -156,7 +159,7 @@ uv run fieldline export-traces traces.jsonl
 uv run fieldline end-run             # close the open run, so that another can open
 uv run fieldline serve               # the five contract tools over local stdio, and the agents
 uv run fieldline serve-http          # the same over signed Streamable HTTP (--host, --port)
-uv run fieldline serve-relay         # the same over the Sim Hours relay; never yet used with the real one
+uv run fieldline serve-relay         # the same over the Sim Hours relay
 ```
 
 Settings are environment variables, listed in `.env.example`. The program does not read `.env`

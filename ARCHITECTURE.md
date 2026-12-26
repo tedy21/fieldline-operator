@@ -24,7 +24,8 @@ owner's decisions, due follow-ups ----------------------------------------------
 | Part | Does | Code |
 |---|---|---|
 | Endpoint | Operator contract v1: five MCP tools over signed HTTP or stdio. Stores events and wakes the runner. No agent runs inside a call | `adapters/simhours/` |
-| World client | Calls the world's tools with the run's token. Reads repeat, a write is tried once, and none begins after a stop | `adapters/simhours/world.py` |
+| World client | Calls the world's tools with the run's token. Reads repeat, and nothing is written after a stop | `adapters/simhours/world.py` |
+| Market desk | Works in a Sim Hours world: mail, CRM, calendar, quotes, orders, approvals | `market/` |
 | Runner | One thread. Works when woken, and at a tick for what nobody announces | `executor/runner.py` |
 | Heartbeat | Repairs what is safe to repair; reports the rest through `status` | `executor/heartbeat.py` |
 | Graph | The lead picks the next node; `interrupt` pauses for the owner. No model | `executor/flow.py` |
@@ -32,6 +33,9 @@ owner's decisions, due follow-ups ----------------------------------------------
 | Qualification agent | Fills in the record, with a quote for every fact, and decides on fit | `qualify`, `summarise_need` |
 | Product agent | Says what is shown, not shown or unknown; recommends a product with its limits | `assess`, `solve` |
 | Conversation agent | Reads messages, and writes replies and follow-ups from registered parts | `read`, `compose` |
+
+**Two desks, one endpoint.** `FIELDLINE_MODE` decides which one works. `sim` runs the graph above on local prospects.
+`market` runs the desk of `market/` in a Sim Hours world. Both use the same inbox, kill switch, traces and runner.
 
 The agents are not three systems talking to each other. Each is a graph node, a registry record
 (instructions, context recipe, what it may ask for) and a function that answers one task. Today that function is
@@ -42,6 +46,18 @@ only an answer with a normal finish reason counts. What each agent sees: [CONTEX
 **Why several roles in one graph.** Each role gets a smaller context: the agent that judges evidence
 never reads a prospect's instructions, and the one that writes never sees another person's words. One
 lead keeps one writer per prospect. We have not measured one agent against several.
+
+## The market desk
+
+```text
+event -> intake (stored; an opt-out or a new price counts from here) -> desk, one case at a time
+  -> qualification reads -> product checks the evidence -> conversation writes -> policy K01 to K16 -> ledger -> world
+```
+
+`market/desk.py` orchestrates. The three specialists read and write text and cannot act. `discovery.py` reads the world's
+pages and asks the owner's people. `ledger.py` is the only way out: each action is checked, written down with its key, then
+sent. A case runs again from the top until it is done, and the ledger skips what already happened. No LangGraph and no model
+here: a case has one path. A decision that comes back (`approval.decided`) is a reason to read the record, never the approval.
 
 ## Threads
 
@@ -101,8 +117,8 @@ factory or the owner's own job list. A new kind of agent task needs code, and a 
 
 ## Not built
 
-Real mail and calendar, and messages that keep a customer informed about
-their pilot: only the owner is told. The client for the Week 2 factory is built, off by default, and saw no build.
+Real mail and calendar outside Sim Hours. In `sim` mode a customer is not told how their pilot goes, only the owner is. The
+client for the Week 2 factory is built, off by default, and saw no build.
 
-Built, but never used with the real service: the OpenRouter client, the signed endpoint, the relay client and the world
-client. See [CLAIMS.md](CLAIMS.md).
+Built, but never used with the real service: the OpenRouter client and the signed endpoint. The relay client and the
+market desk worked in real runs of Sim Hours. See [CLAIMS.md](CLAIMS.md).

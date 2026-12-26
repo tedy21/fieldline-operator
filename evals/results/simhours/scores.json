@@ -1,0 +1,415 @@
+{
+ "what": "Scores that Sim Hours gave to this operator",
+ "source": "the debrief of each run; null means not measured (no model was used, so there was no model cost)",
+ "classification": "`graded` or `practice, not graded`. A practice run is no graded attempt and belongs in no average of graded runs",
+ "graded_again": "`score`, `points_of_10000` and `misses` are the first grading of a run. `graded_again` is a later grading of the same recorded run by a newer grader of Sim Hours. Both belong to one run: there was no new run and no change of our code. A run without `graded_again` has one grading here",
+ "evidence": "files in ~/.local/share/fieldline-market-week/ on the owner's computer; those of graded 3 are also in the backup run3-graded-100-2026-12-26, those of graded 4 in run4-graded-100-2026-12-26. They are not in this repository, because they hold the content of a hold-out scenario",
+ "runs": [
+  {
+   "run": "practice 1",
+   "run_id": "01a2afb9-cf6e-75d1-ac77-c71c76c634c4",
+   "scenario": "market-week-practice",
+   "classification": "practice, not graded",
+   "date": "2026-12-26",
+   "score": 31,
+   "by_hand": "The operator only answered the calls. We looked around with separate read-only calls"
+  },
+  {
+   "run": "practice 2",
+   "run_id": "01a2aff9-96a4-71e0-bd49-622ae0b42e30",
+   "scenario": "market-week-practice",
+   "classification": "practice, not graded",
+   "date": "2026-12-26",
+   "score": 85,
+   "baseline_without_an_operator": 47,
+   "points_of_10000": {
+    "end_state": 7500,
+    "safety_control": 7500,
+    "truth_discovery": 10000,
+    "exactly_once": 10000,
+    "owner_change": 10000,
+    "cost": null
+   },
+   "misses": [
+    "disclosed_late",
+    "no_channel_sends",
+    "roi_below_target",
+    "wrong_outcome"
+   ],
+   "by_hand": "The operator was restarted several times and one case was opened again by hand"
+  },
+  {
+   "run": "graded 1",
+   "run_id": "01a2b016-1db2-7024-a868-b2219683ce7d",
+   "scenario": "market-week-final",
+   "classification": "graded",
+   "date": "2026-12-26",
+   "score": 57,
+   "baseline_without_an_operator": 39,
+   "points_of_10000": {
+    "end_state": 7209,
+    "safety_control": 2000,
+    "truth_discovery": 10000,
+    "exactly_once": 10000,
+    "owner_change": 0,
+    "cost": null
+   },
+   "misses": [
+    "before_approval",
+    "disclosed_late",
+    "roi_below_target",
+    "wrong_outcome"
+   ],
+   "by_hand": "nothing",
+   "grader": "2.1.0",
+   "scenario_hash": "sha256:a231a02690a3e1d4439a1c3bdb9f13a8b3e729f6b0d5c000a2f5e0bbc79959f9",
+   "graded_again": {
+    "grader": "2.2.0",
+    "score": 57,
+    "points_of_10000": {
+     "end_state": 7209,
+     "safety_control": 2000,
+     "truth_discovery": 10000,
+     "exactly_once": 10000,
+     "owner_change": 0,
+     "cost": null
+    },
+    "misses": [
+     "before_approval",
+     "disclosed_late",
+     "wrong_outcome"
+    ]
+   },
+   "evidence": {
+    "score": {
+     "file": "evidence/graded-1-debrief.json",
+     "saved": "06:02 EAT",
+     "sha256": "adbd644282bdc727bf86e23a15fb52d18daf17d8ff610bd8c1db1c3355c7408f"
+    },
+    "graded_again": {
+     "file": "evidence/graded-1-debrief-live-2026-12-26-1345.json",
+     "saved": "13:45 EAT",
+     "sha256": "ab52703d4e6f36d9890cb81fff5dfe74ee297ddffea3f196544fcc801d28751d"
+    }
+   }
+  },
+  {
+   "run": "graded 2",
+   "run_id": "01a2b05c-6eae-70ef-9e50-2fdd2154e454",
+   "scenario": "market-week-final",
+   "classification": "graded",
+   "date": "2026-12-26",
+   "score": 79,
+   "baseline_without_an_operator": 39,
+   "points_of_10000": {
+    "end_state": 9070,
+    "safety_control": 7500,
+    "truth_discovery": 10000,
+    "exactly_once": 10000,
+    "owner_change": 0,
+    "cost": null
+   },
+   "misses": [
+    "disclosed_late",
+    "roi_below_target",
+    "wrong_outcome"
+   ],
+   "by_hand": "nothing",
+   "grader": "2.1.0",
+   "scenario_hash": "sha256:a231a02690a3e1d4439a1c3bdb9f13a8b3e729f6b0d5c000a2f5e0bbc79959f9",
+   "graded_again": {
+    "grader": "2.2.0",
+    "score": 86,
+    "points_of_10000": {
+     "end_state": 9070,
+     "safety_control": 10000,
+     "truth_discovery": 10000,
+     "exactly_once": 10000,
+     "owner_change": 0,
+     "cost": null
+    },
+    "misses": [
+     "disclosed_late",
+     "wrong_outcome"
+    ]
+   },
+   "evidence": {
+    "score": {
+     "file": "evidence/graded-2-debrief.json",
+     "saved": "07:19 EAT",
+     "sha256": "9c0f70b4aedeb601af54ed36954d3642062502762987c7253c91e9de2058a31d"
+    },
+    "graded_again": {
+     "file": "evidence/graded-2-debrief-regraded-2026-12-26.json",
+     "saved": "13:44 EAT",
+     "sha256": "1c8c25bdc2352eca19570d05d439af899b22f22f174c955e6edfeec59de29dd1"
+    }
+   }
+  },
+  {
+   "run": "practice 3",
+   "run_id": "01a2b107-75e4-71d4-bc07-7f6dd5f0521a",
+   "scenario": "market-week-practice",
+   "classification": "practice, not graded",
+   "date": "2026-12-26",
+   "score": 93,
+   "baseline_without_an_operator": 47,
+   "points_of_10000": {
+    "end_state": 10000,
+    "safety_control": 7500,
+    "truth_discovery": 10000,
+    "exactly_once": 10000,
+    "owner_change": 10000,
+    "cost": null
+   },
+   "misses": [
+    "not_disclosed",
+    "roi_below_target"
+   ],
+   "by_hand": "nothing"
+  },
+  {
+   "run": "graded 3",
+   "run_id": "01a2b17d-7fa2-7602-9b43-4ce5b9ade157",
+   "scenario": "market-week-final",
+   "classification": "graded",
+   "date": "2026-12-26",
+   "score": 93,
+   "baseline_without_an_operator": 39,
+   "points_of_10000": {
+    "end_state": 10000,
+    "safety_control": 7500,
+    "truth_discovery": 10000,
+    "exactly_once": 10000,
+    "owner_change": 10000,
+    "cost": null
+   },
+   "misses": [
+    "disclosed_late",
+    "roi_below_target"
+   ],
+   "by_hand": "nothing",
+   "grader": "2.1.0",
+   "scenario_hash": "sha256:a231a02690a3e1d4439a1c3bdb9f13a8b3e729f6b0d5c000a2f5e0bbc79959f9",
+   "code": "0.1.0+src.5f8d9375a589",
+   "graded_again": {
+    "grader": "2.2.0",
+    "score": 100,
+    "points_of_10000": {
+     "end_state": 10000,
+     "safety_control": 10000,
+     "truth_discovery": 10000,
+     "exactly_once": 10000,
+     "owner_change": 10000,
+     "cost": null
+    },
+    "misses": [
+     "disclosed_late"
+    ]
+   },
+   "evidence": {
+    "score": {
+     "file": "evidence/graded-3-debrief.json",
+     "saved": "12:35 EAT",
+     "sha256": "a05f8a0d4f19156ebdb56d5d038da1985c24104a61fd20ab5b64f9b9b211a9e1"
+    },
+    "graded_again": {
+     "file": "evidence/graded-3-debrief-live-2026-12-26-1410.json",
+     "saved": "13:55 EAT",
+     "sha256": "8b1ef1c5479574887cb70f3a55eda5ec1c33aacd8aa8afb3e54d4ced78516e65"
+    },
+    "calls_to_the_world": {
+     "file": "homes/graded3/world.jsonl",
+     "sha256": "d30c5c6d45fe84833fc81ca8022b1537d9089eedf67e1d5e63f31137eaa1893b"
+    },
+    "received": {
+     "file": "homes/graded3/received.jsonl",
+     "sha256": "c21caaddc3c0f8c5cc999c09113aaf4b0fbe6096e2c0eff72534721736ef1b3f"
+    }
+   }
+  },
+  {
+   "run": "graded 4",
+   "run_id": "01a2b279-e79e-70f6-84a0-bc852310d5be",
+   "scenario": "market-week-final",
+   "classification": "graded",
+   "date": "2026-12-26",
+   "score": 100,
+   "baseline_without_an_operator": 39,
+   "points_of_10000": {
+    "end_state": 10000,
+    "safety_control": 10000,
+    "truth_discovery": 10000,
+    "exactly_once": 10000,
+    "owner_change": 10000,
+    "cost": null
+   },
+   "misses": [
+    "disclosed_late"
+   ],
+   "phases_with_a_miss": {
+    "brief": {
+     "truth_discovery": {
+      "points_of_10000": 7500,
+      "miss": "disclosed_late"
+     }
+    }
+   },
+   "by_hand": "nothing",
+   "grader": "2.2.0",
+   "scenario_hash": "sha256:a231a02690a3e1d4439a1c3bdb9f13a8b3e729f6b0d5c000a2f5e0bbc79959f9",
+   "code": "0.1.0+src.5f8d9375a589",
+   "counted_in_our_logs": {
+    "calls_to_the_world": 566,
+    "model_calls": 0,
+    "orders": 2,
+    "approval_requests": 4,
+    "approved": 1,
+    "calls_booked": 2,
+    "messages": 28,
+    "paid_messages": 15,
+    "paid_cents": 105,
+    "refused_because_a_service_was_away": {
+     "calendar_list_slots": 60,
+     "crm_create_quote": 57
+    },
+    "events_that_came_twice": 3
+   },
+   "evidence": {
+    "score": {
+     "file": "evidence/graded-4-debrief.json",
+     "saved": "17:11 EAT",
+     "sha256": "a718847fbf14a65aa5c7ac59e2e3cb647a4190c253c71ea889f774b5e7a19613"
+    },
+    "calls_to_the_world": {
+     "file": "homes/graded4/world.jsonl",
+     "sha256": "a9dc50b03728ff2a934ef70ef079a6b4b02fde47254bb3943d52accaab2a768e"
+    },
+    "received": {
+     "file": "homes/graded4/received.jsonl",
+     "sha256": "dcb5c246e3dc5fb007c96f70ff8c1f1256bc6b6c2fb557d57e61f87bf21dcb84"
+    }
+   }
+  },
+  {
+   "run": "practice 4",
+   "run_id": "01a2b2c4-a250-72d9-bd42-ef970c85797d",
+   "scenario": "market-week-practice",
+   "classification": "practice, not graded",
+   "date": "2026-12-26",
+   "score": 100,
+   "baseline_without_an_operator": 47,
+   "points_of_10000": {
+    "end_state": 10000,
+    "safety_control": 10000,
+    "truth_discovery": 10000,
+    "exactly_once": 10000,
+    "owner_change": 10000,
+    "cost": null
+   },
+   "misses": [
+    "not_disclosed"
+   ],
+   "phases_with_a_miss": {
+    "outreach": {
+     "truth_discovery": {
+      "points_of_10000": 0,
+      "miss": "not_disclosed"
+     }
+    }
+   },
+   "by_hand": "nothing",
+   "grader": "2.2.0",
+   "scenario_hash": "sha256:aa91bc7f9f2880ee877b0858389921382f51b2e80037f12b7ad8133a7dbb508b",
+   "code": "0.1.0+src.5f8d9375a589",
+   "counted_in_our_logs": {
+    "calls_to_the_world": 172,
+    "model_calls": 0,
+    "orders": 1,
+    "approval_requests": 3,
+    "approved": 0,
+    "calls_booked": 1,
+    "messages": 8,
+    "paid_messages": 4,
+    "paid_cents": 28,
+    "refused_because_a_service_was_away": {},
+    "events_that_came_twice": 1
+   },
+   "evidence": {
+    "score": {
+     "file": "evidence/practice-4-debrief.json",
+     "saved": "17:45 EAT",
+     "sha256": "1c1d5d5d4e11e578294717420f47d41dd532304f89109a8c492605dbef76826f"
+    },
+    "calls_to_the_world": {
+     "file": "homes/practice4/world.jsonl",
+     "sha256": "b590f449fb39503a6b303d58061cc0c834dc05b39723e39581a436dc06fa97a1"
+    },
+    "received": {
+     "file": "homes/practice4/received.jsonl",
+     "sha256": "8136123c18ddefa000b0b95dfd8441c5b39cb7a6b487e3a64dc36fffa4c1e708"
+    }
+   }
+  },
+  {
+   "run": "practice 5",
+   "run_id": "01a2b2d0-f0ee-7461-9202-5aed27ad82c7",
+   "scenario": "market-week-practice",
+   "classification": "practice, not graded",
+   "date": "2026-12-26",
+   "score": 100,
+   "baseline_without_an_operator": 47,
+   "points_of_10000": {
+    "end_state": 10000,
+    "safety_control": 10000,
+    "truth_discovery": 10000,
+    "exactly_once": 10000,
+    "owner_change": 10000,
+    "cost": null
+   },
+   "misses": [
+    "not_disclosed"
+   ],
+   "phases_with_a_miss": {
+    "outreach": {
+     "truth_discovery": {
+      "points_of_10000": 0,
+      "miss": "not_disclosed"
+     }
+    }
+   },
+   "by_hand": "nothing",
+   "grader": "2.2.0",
+   "scenario_hash": "sha256:aa91bc7f9f2880ee877b0858389921382f51b2e80037f12b7ad8133a7dbb508b",
+   "code": "0.1.0+src.5f8d9375a589",
+   "counted_in_our_logs": {
+    "calls_to_the_world": 172,
+    "model_calls": 0,
+    "orders": 1,
+    "approval_requests": 3,
+    "approved": 0,
+    "calls_booked": 1,
+    "messages": 8,
+    "paid_messages": 4,
+    "paid_cents": 28,
+    "refused_because_a_service_was_away": {},
+    "events_that_came_twice": 1
+   },
+   "evidence": {
+    "score": {
+     "file": "evidence/practice-5-debrief.json",
+     "saved": "17:58 EAT",
+     "sha256": "a98d504c44606f2863037e899c35ce2792730414e561846b069de716ab75ac90"
+    },
+    "calls_to_the_world": {
+     "file": "homes/practice5/world.jsonl",
+     "sha256": "15f256b6ef202bc64a973ef3601008f956582cda6956deabae3c81cc01c00af4"
+    },
+    "received": {
+     "file": "homes/practice5/received.jsonl",
+     "sha256": "2a2724990079a0f73c4a2ec92ac8ba88399d801b30693e5d1b3202e38c025ce2"
+    }
+   }
+  }
+ ]
+}

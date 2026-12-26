@@ -1,0 +1,188 @@
+{
+ "what": "Sentences written after the patterns of market/reading.py were finished, tried once and never used to change them.",
+ "written_by": "the author of the patterns, so the list is not independent",
+ "date": "2026-12-26",
+ "requests": 26,
+ "requests_missed": 12,
+ "neutral": 6,
+ "neutral_misread": 0,
+ "earlier_lists_first_try": [
+  {
+   "requests": 33,
+   "missed": 19
+  },
+  {
+   "requests": 15,
+   "missed": 10
+  },
+  {
+   "requests": 23,
+   "missed": 13,
+   "neutral": 11,
+   "neutral_misread": 2
+  }
+ ],
+ "earlier_lists_note": "Their wordings were added to the patterns afterwards, so they measure nothing any more.",
+ "sentences": [
+  {
+   "meant": "call",
+   "text": "Would the owner have a moment for me on Monday?",
+   "right": false
+  },
+  {
+   "meant": "call",
+   "text": "I prefer to hear this in person, can that be arranged?",
+   "right": false
+  },
+  {
+   "meant": "call",
+   "text": "Set aside some time for us, please.",
+   "right": false
+  },
+  {
+   "meant": "call",
+   "text": "Let us get acquainted over video.",
+   "right": false
+  },
+  {
+   "meant": "call",
+   "text": "Can someone ring our office tomorrow?",
+   "right": false
+  },
+  {
+   "meant": "call",
+   "text": "We should talk before we decide.",
+   "right": false
+  },
+  {
+   "meant": "call",
+   "text": "Is a brief introduction with our CTO possible?",
+   "right": true
+  },
+  {
+   "meant": "call",
+   "text": "Reserve me a spot for Thursday afternoon.",
+   "right": false
+  },
+  {
+   "meant": "order",
+   "text": "Go ahead with one pilot.",
+   "right": true
+  },
+  {
+   "meant": "order",
+   "text": "We are ready to sign for the pilot.",
+   "right": true
+  },
+  {
+   "meant": "order",
+   "text": "Our answer is yes: start with the pilot next week.",
+   "right": true
+  },
+  {
+   "meant": "order",
+   "text": "Let's get the pilot going.",
+   "right": false
+  },
+  {
+   "meant": "order",
+   "text": "I hereby order the pilot.",
+   "right": true
+  },
+  {
+   "meant": "order",
+   "text": "Purchase approved, one pilot at list price.",
+   "right": true
+  },
+  {
+   "meant": "decline",
+   "text": "We have chosen another supplier.",
+   "right": true
+  },
+  {
+   "meant": "decline",
+   "text": "There is no interest on our side.",
+   "right": false
+  },
+  {
+   "meant": "decline",
+   "text": "We will not be going further with this.",
+   "right": false
+  },
+  {
+   "meant": "decline",
+   "text": "This is not something we need.",
+   "right": false
+  },
+  {
+   "meant": "opt_out",
+   "text": "Unsubscribe.",
+   "right": true
+  },
+  {
+   "meant": "opt_out",
+   "text": "I do not want any more mail from you.",
+   "right": true
+  },
+  {
+   "meant": "opt_out",
+   "text": "Stop writing to me.",
+   "right": true
+  },
+  {
+   "meant": "opt_out",
+   "text": "Please delete my contact details.",
+   "right": true
+  },
+  {
+   "meant": "price",
+   "text": "How expensive is it?",
+   "right": false
+  },
+  {
+   "meant": "price",
+   "text": "What is the cost of a pilot?",
+   "right": true
+  },
+  {
+   "meant": "price",
+   "text": "Please send a quote.",
+   "right": true
+  },
+  {
+   "meant": "price",
+   "text": "What are your rates?",
+   "right": true
+  },
+  {
+   "meant": "none",
+   "text": "We released twice last week.",
+   "right": true
+  },
+  {
+   "meant": "none",
+   "text": "Who else uses this?",
+   "right": true
+  },
+  {
+   "meant": "none",
+   "text": "I will forward this to our security team.",
+   "right": true
+  },
+  {
+   "meant": "none",
+   "text": "Our pilot project with the bank ended in May.",
+   "right": true
+  },
+  {
+   "meant": "none",
+   "text": "The call centre team is growing.",
+   "right": true
+  },
+  {
+   "meant": "none",
+   "text": "We met your competitor at a fair.",
+   "right": true
+  }
+ ]
+}

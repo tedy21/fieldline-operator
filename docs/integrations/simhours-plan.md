@@ -1,7 +1,9 @@
 # Sim Hours: what we know, what we assumed, and the plan
 
-As of 24 December 2026. The only source is the guide `Operator contract v1 (operator@1.0.0)`. **No call has gone to
-Sim Hours or come from it.** How our side works: [simhours.md](simhours.md).
+As of 24 December 2026, before any contact, from the guide `Operator contract v1 (operator@1.0.0)` alone. **What the real
+Sim Hours showed on 26 December is in [simhours.md](simhours.md)**, and it wins where the two differ: items 1, 2, 3, 5, 6 and 7
+under "Missing" are answered there, at least in part. The desk in `src/fieldline_operator/market/` was built from what was seen, so
+the steps at the end of this page are history.
 
 ## Said by the guide, and built
 
