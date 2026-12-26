@@ -335,6 +335,7 @@ class Desk:
         day = case.payload.get("effective_day")
         if type(day) is int and day > book.day:
             return [f"the change counts from day {day}"]
+        hands.listen_for_no(rule)
         discovery.read_pages(hands)
         deal, book = f"{PRODUCT_A}/{PILOT}", hands.book()
         size = new_size(case.payload)
@@ -412,6 +413,7 @@ class Desk:
                 deal not in book.prices
                 or case.person_id in book.opted_out
                 or order_id(case.lead_id, deal) in book.orders
+                or case.lead_id in book.turned_down  # the yes is older than their no
                 or not any(
                     a["state"] == b.APPROVED
                     and book.covers(a, case.lead_id, deal, book.prices[deal])
@@ -510,6 +512,9 @@ class Desk:
     def _chat(self, hands: Hands, case: Case) -> list[str]:
         """Our own side wrote. What they said counts from now on, and they hear how it goes. It may
         be about our requests, so each one is looked up; the message itself approves none."""
+        book = hands.book()
+        for person in book.owner_side:  # anybody else can turn nobody down
+            hands.listen_for_no(book.answers.get(f"{person.person_id}|{case.event_id}", ""))
         self._review(hands)
         self._progress(hands)
         return []

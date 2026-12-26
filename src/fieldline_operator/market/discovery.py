@@ -130,7 +130,7 @@ def ask_ahead(hands: Hands) -> None:
             if (
                 lead.stage not in b.ENDED
                 and lead.lead_id not in book.needs_owner
-                and not book.free_to_order(lead.lead_id)  # they said so already
+                and not book.standard_answer  # they said so already
                 and not any(o["lead"] == lead.lead_id for o in book.orders.values())
             ):
                 hands.standing(lead.lead_id)

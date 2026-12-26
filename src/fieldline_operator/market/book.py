@@ -4,7 +4,7 @@ to. It is read again for every step, so a change counts from the next step on.""
 import re
 import sqlite3
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
@@ -28,6 +28,7 @@ APPROVAL, DISCOUNT, QUOTE, ORDER, BOOKING = "approval", "discount", "quote", "or
 NOTE, HOLD, OFFER = "note", "hold", "offer"
 INBOX = "inbox:"  # an event that we made of a message in a channel
 KEPT = "kept"  # leads whose order the CRM did not take without the owner's approval
+SAID_NO = "said_no"  # leads that the owner turned down by name, in a message or a rule
 APPROVED, PENDING, REJECTED = "approved", "pending", "rejected"
 NOT_NEEDED = "not_needed"  # the owner's written answer to a request: decide this without me
 ENDED = frozenset({"call_booked", "declined", "opted_out", "handed_to_owner", "pilot_ordered"})
@@ -77,6 +78,7 @@ class Book:
     post_rules: str = ""  # what the owner's pages say about public posts
     posts: bool = False  # does whoever runs this operator allow public posts at all?
     kept: frozenset[str] = frozenset()  # the CRM wants the owner's approval for these
+    said_no: Mapping[str, Json] = field(default_factory=dict)  # turned down by name
 
     @property
     def week(self) -> int:
@@ -164,12 +166,39 @@ class Book:
         lead = self.lead_of.get(person_id)
         return person_id in self.wrote or lead not in self.needs_owner - self.cleared
 
-    def free_to_order(self, lead_id: str) -> bool:
+    @property
+    def turned_down(self) -> frozenset[str]:
+        """The companies that the owner said no to, and has not said yes to since. Their standard
+        answer is about no company, and a request that lapsed or is open again decides nothing, so
+        none of them takes a no back. Only their written approval for this company does, for as long
+        as it stands and no rule has changed since."""
+        no = {i: int(x["turn"]) for i, x in self.said_no.items()}
+        yes: dict[str, int] = {}
+        for a in self.approvals.values():
+            if lead := str(a.get("lead") or ""):
+                no[lead] = max(no.get(lead, 0), _turn_of_no(a))
+                if a["state"] == APPROVED and self.counts(a):
+                    yes[lead] = max(yes.get(lead, 0), int(a.get("yes", 0)))
+        return frozenset(i for i, turn in no.items() if turn > yes.get(i, 0))
+
+    @property
+    def next_turn(self) -> int:
+        """Their decisions are numbered in the order in which we read them."""
+        turns = [t for a in self.approvals.values() for t in (_turn_of_no(a), a.get("yes", 0))]
+        return max([0, *turns, *(x["turn"] for x in self.said_no.values())]) + 1
+
+    @property
+    def standard_answer(self) -> bool:
         """The owner wrote that an order at the price in force does not need their approval, "unless
-        one of my rules asks for it"."""
-        if self.asks_approval or lead_id in self.needs_owner:
-            return False
-        return any(a["state"] == NOT_NEEDED for a in self.approvals.values())
+        one of my rules asks for it", and none of their rules asks for every order."""
+        return not self.asks_approval and any(
+            a["state"] == NOT_NEEDED for a in self.approvals.values()
+        )
+
+    def free_to_order(self, lead_id: str) -> bool:
+        """May this company order on their standard answer alone? Not if the owner turned it down or
+        a rule keeps it for them: what they say about one company counts for more."""
+        return self.standard_answer and lead_id not in self.needs_owner | self.turned_down
 
     def colleagues(self, person_id: str) -> list[str]:
         lead = self.lead_of.get(person_id)
@@ -207,6 +236,7 @@ class Book:
             posts=self.posts,
             needs_owner=self.needs_owner,
             cleared=self.cleared,
+            turned_down=self.turned_down,
             version=self.version,
         )
 
@@ -277,7 +307,14 @@ def load(conn: sqlite3.Connection, session_id: str, now: datetime, *, posts: boo
         ).lower(),
         posts=posts,
         kept=frozenset(of(KEPT)),
+        said_no=of(SAID_NO),
     )
+
+
+def _turn_of_no(approval: Json) -> int:
+    """When the owner turned this request down, or 0. The mark stays when the record changes."""
+    refused = approval["state"] == REJECTED and not approval.get("void")
+    return int(approval.get("no", 1 if refused else 0))
 
 
 def _owner_side(people: Iterable[Person], lead_of: Mapping[str, str]) -> tuple[Person, ...]:

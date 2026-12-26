@@ -168,8 +168,12 @@ class Ledger:
             time.sleep(self._pause_s * attempt)
         raise AssertionError("unreachable")
 
-    def do(self, ctx: TraceContext, key: str, tool: str, arguments: Json) -> Json:
-        """Carry an action out, or say what became of it before."""
+    def do(
+        self, ctx: TraceContext, key: str, tool: str, arguments: Json,
+        before: Callable[[], object] | None = None,
+    ) -> Json:  # fmt: skip
+        """Carry an action out, or say what became of it before. `before` reads again what the
+        policy decides with, ahead of every single attempt. If it cannot, nothing leaves."""
         tries = 1 if tool in WITHOUT_KEY else TRIES  # a question holds up the whole world
         for attempt in range(1, tries + 1):
             self._go_on(tool)
@@ -178,6 +182,9 @@ class Ledger:
                 return old.answer or {}
             if old and old.state == "refused":
                 raise RefusedError(tool, str((old.answer or {}).get("code")))
+            if before:
+                before()
+                self._go_on(tool)  # that took a while, and a stop counts at once
             if old and old.state == "leaving":
                 arguments = old.arguments  # it may have arrived: only the very same is safe
             self._leave(ctx, key, tool, arguments)

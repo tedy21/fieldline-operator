@@ -58,6 +58,7 @@ class Facts:
     posts: bool = False  # the settings of this operator allow public posts
     needs_owner: frozenset[str] = field(default=frozenset())  # leads that a rule keeps for them
     cleared: frozenset[str] = field(default=frozenset())  # those that they approved in writing
+    turned_down: frozenset[str] = field(default=frozenset())  # leads that they said no to
     version: int = 0  # of the owner's rules: a decision from before the latest change is stale
 
 
@@ -198,6 +199,10 @@ def _quote(a: Json, facts: Facts) -> Verdict:
 
 
 def _order(a: Json, facts: Facts) -> Verdict:
+    # What the owner said about this company comes before everything that they said in general, and
+    # before a lower price as well.
+    if a["lead_id"] in facts.turned_down:
+        raise NotAllowedError("K11", "the owner turned this company down")
     approval_id = str(a.get("approval_id") or "")
     if approval_id in facts.discounts:
         # A lower price is one decision. That a company of this size may order at all is another.

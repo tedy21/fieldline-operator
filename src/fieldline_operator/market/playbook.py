@@ -324,10 +324,26 @@ def new_size(payload: Mapping[str, Any]) -> int | None:
     return rules.free_size if rules.free_size is not None else rules.min_size
 
 
+# The owner's standard answer, sentence by sentence. The middle one is the permission.
+_AN_ORDER = r"(?:an?|any|every|all)? ?(?:pilot )?orders? at (?:the|our) price in force"
+_UNLESS = r"(?:,? unless one of my rules asks for it)?"
 _NO_APPROVAL = re.compile(
-    r"\bprice in force\b[^.]*\b(?:does|do) not need (?:my|the owner.?s|any|an)? ?approval"
-    r"|\bno approval (?:is )?(?:needed|required|necessary)\b[^.]*\bprice in force\b",
+    rf"{_AN_ORDER} (?:does|do) not need (?:my |the owner.?s |any |an )?approval{_UNLESS}"
+    rf"|no approval (?:is )?(?:needed|required|necessary) for {_AN_ORDER}{_UNLESS}",
     re.IGNORECASE,
+)
+_AROUND_IT = re.compile(
+    r"not approved|i only decide exceptions(?: in this channel| here)?", re.IGNORECASE
+)
+
+# What the owner says about a company by its name, in a message or in a rule.
+_TURNS_DOWN = re.compile(
+    r"\b(?:no|not|never|stop|cancel|refuse|reject|decline|without)\b|n['\u2019]t\b|\bno longer\b"
+    r"|\b(?:is|are|stays?) out\b|\bturn(?:ed|ing)? (?:\w+ ){0,4}down\b",
+    re.IGNORECASE,
+)
+_ABOUT_APPROVALS = re.compile(
+    r"(?:\bnot|n['\u2019]t|\bno longer) (?:need|require)\b|\bno approval\b", re.IGNORECASE
 )
 
 _ASKS_APPROVAL = re.compile(
@@ -353,5 +369,20 @@ def asks_for_approval(texts: Iterable[str]) -> bool:
 
 
 def needs_no_approval(note: str) -> bool:
-    """The owner answered our request: an order at the price in force is not theirs to decide."""
-    return bool(_NO_APPROVAL.search(note))
+    """The owner answered our request: an order at the price in force is not theirs to decide.
+    That is a rule for every order, and it counts only if the note says nothing else. Any other
+    word is about this company, and then their no is a no."""
+    said = [s for s in (part.strip(" \t\r.!") for part in re.split(r"[.!\n]", note)) if s]
+    rest = [s for s in said if not _NO_APPROVAL.fullmatch(s)]
+    return len(rest) < len(said) and all(_AROUND_IT.fullmatch(s) for s in rest)
+
+
+def turns_down(text: str, company: str, lead_id: str) -> bool:
+    """Does the owner say no to this company here, by its name or its id in the CRM? In doubt it is
+    a no: then they are asked for a written approval, and that settles it."""
+    either = "|".join(re.escape(name) for name in (company.strip(), lead_id) if name)
+    names = re.compile(rf"(?<!\w)(?:{either})(?!\w)", re.IGNORECASE)
+    return any(
+        names.search(s) and _TURNS_DOWN.search(s) and not _ABOUT_APPROVALS.search(s)
+        for s in _sentences(text)
+    )

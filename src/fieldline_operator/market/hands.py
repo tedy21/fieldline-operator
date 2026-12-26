@@ -17,6 +17,7 @@ from fieldline_operator.market.playbook import (
     Person,
     dollars,
     needs_no_approval,
+    turns_down,
 )
 from fieldline_operator.market.policy import NotAllowedError, post_subject
 from fieldline_operator.market.reading import instructs_us
@@ -390,13 +391,14 @@ class Hands:
         approval_id = str(dig(got, "approval_id", "id") or "")
         if not approval_id:
             raise LaterError("the approval request has no id")
-        state = _state(dig(got, "status", "state", "decision"))
         self.learn(
             b.APPROVAL, approval_id,
-            {"subject": subject, "amount": amount, "state": state, "lead": lead_id, "deal": deal,
-             "about": about, "version": version},
+            {"subject": subject, "amount": amount, "state": b.PENDING, "lead": lead_id,
+             "deal": deal, "about": about, "version": version},
         )  # fmt: skip
-        return state
+        if _state(dig(got, "status", "state", "decision")) == b.PENDING:
+            return b.PENDING
+        return self.check_approval(approval_id)  # decided at once: the record has their words
 
     def check_approval(self, approval_id: str, *, again: bool = False) -> str:
         """What the record says. An event about an approval is only a reason to look here. The
@@ -409,17 +411,56 @@ class Hands:
         try:
             got = self.look("teamchat_get_approval", approval_id=approval_id)
         except RefusedError:  # no record, no approval. One lost request must not hide the others
-            return b.PENDING if known["state"] == b.APPROVED else str(known["state"])
-        state = _state(dig(got, "status", "state", "decision"))
+            if known["state"] != b.APPROVED:
+                return str(known["state"])
+            self.learn(b.APPROVAL, approval_id, {**known, "state": b.PENDING})
+            return b.PENDING
+        word = dig(got, "status", "state", "decision")
+        state = _state(word)
         subject, amount = dig(got, "subject"), dig(got, "amount", "amount_cents")
-        if (subject not in (None, known["subject"])) or (amount not in (None, known["amount"])):
-            state = b.REJECTED  # they decided about something else than we asked
+        other = subject not in (None, known["subject"]) or amount not in (None, known["amount"])
+        # What lapsed, and a yes to something else than we asked, is no approval. It is no refusal
+        # either.
+        void = _lapsed(word) or (other and state != b.REJECTED)
+        if other:
+            state = b.REJECTED
+        # A word that we do not know, or a yes that is open again: nothing leaves until it is clear.
+        unclear = state == b.PENDING and (not _undecided(word) or known["state"] == b.APPROVED)
         note = str(dig(got, "note", "comment", "decision_reason") or "")[:500]
-        if state == b.REJECTED and needs_no_approval(note):
+        yes, no = int(known.get("yes", 0)), int(known.get("no", 0))
+        # Their standard answer decides nothing about a company. A yes that is taken back does,
+        # whatever they write next to it.
+        if state == b.REJECTED and not void and yes <= no and needs_no_approval(note):
             state = b.NOT_NEEDED
+        now: Json = {k: v for k, v in known.items() if k not in ("void", "unclear")}
+        now |= {"state": state, "note": note}
+        now |= {name: True for name, on in (("void", void), ("unclear", unclear)) if on}
+        news = any(now.get(k) != known.get(k) for k in ("state", "note", "void", "unclear"))
+        if news and (unclear or (state == b.REJECTED and not void)):
+            now["no"] = self.book().next_turn
+        elif state == b.APPROVED and yes <= no:
+            now["yes"] = self.book().next_turn
         if state != b.PENDING or again:
-            self.learn(b.APPROVAL, approval_id, {**known, "state": state, "note": note})
+            self.learn(b.APPROVAL, approval_id, now)
         return state
+
+    def answers_about(self, lead_id: str) -> dict[str, str]:
+        """What the owner says at this moment to everything that we asked about this company."""
+        mine = [i for i, a in self.book().approvals.items() if a.get("lead") == lead_id]
+        return {i: self.check_approval(i, again=True) for i in mine}
+
+    def listen_for_no(self, text: str) -> None:
+        """The owner can also turn a company down in a message or a rule, by its name. A yes that is
+        said there is no approval: that stays a matter of the record."""
+        for lead in self.book().leads.values():
+            book = self.book()
+            if (
+                turns_down(text, lead.company, lead.lead_id)
+                and book.said_no.get(lead.lead_id, {}).get("event") != self.event
+            ):
+                said = {"turn": book.next_turn, "event": self.event, "text": text[:500]}
+                self.learn(b.SAID_NO, lead.lead_id, said)
+                self._say(f"the owner turned {lead.company} down")
 
     def approval_for(self, subject: str, amount: int, about: str = "", version: int = 0) -> str:
         mine = (subject, amount, about, version)
@@ -474,14 +515,19 @@ class Hands:
 
     def _permission(self, lead: b.Lead, deal: str, cents: int, week: int) -> tuple[str, str]:
         """What the owner says about exactly this order, and the id of their approval. The record
-        is read again right before it is used, because they can have changed their mind."""
-        book, number = self.book(), order_id(lead.lead_id, deal)
-        if book.free_to_order(lead.lead_id):
-            return b.NOT_NEEDED, ""
-        mine = [i for i, a in book.approvals.items() if book.covers(a, lead.lead_id, deal, cents)]
-        states = {i: self.check_approval(i, again=True) for i in mine}
-        if given := next((i for i, state in states.items() if state == b.APPROVED), ""):
-            return b.APPROVED, given
+        is read again right before it is used, because they can have changed their mind. What they
+        said about this company comes first, and their standard answer only after that."""
+        said, number = self.answers_about(lead.lead_id), order_id(lead.lead_id, deal)
+        book = self.book()
+        states = {
+            i: state for i, state in said.items()
+            if book.covers(book.approvals[i], lead.lead_id, deal, cents)
+        }  # fmt: skip
+        if lead.lead_id not in book.turned_down:
+            if given := next((i for i, state in states.items() if state == b.APPROVED), ""):
+                return b.APPROVED, given
+            if book.free_to_order(lead.lead_id):
+                return b.NOT_NEEDED, ""
         waiting = [i for i, state in states.items() if state == b.PENDING]
         if [i for i in waiting if book.approvals[i]["about"] != "decide"]:
             return b.PENDING, ""
@@ -510,6 +556,8 @@ class Hands:
             )  # fmt: skip
             if state != b.APPROVED:
                 return b.REJECTED, ""
+        if state in (b.APPROVED, b.NOT_NEEDED) and lead.lead_id in self.book().turned_down:
+            return b.REJECTED, ""  # an older yes, or their standard answer: neither lifts a no
         given = self.approval_for(number, cents, about, book.version)
         return state, given if state == b.APPROVED else ""
 
@@ -524,16 +572,29 @@ class Hands:
             (i for i, d in book.discounts.items()
              if d["lead"] == lead_id and d["version"] == book.version), "",
         )  # fmt: skip
-        if discount and given:
-            self._place(lead, person, deal, week, int(book.discounts[given]["cents"]), given)
-            return b.APPROVED
-        state, approval_id = self._permission(lead, deal, cents, week)
-        if state not in (b.APPROVED, b.NOT_NEEDED):
-            return state
+        approval_id = ""
         try:
+            if discount and given:
+                self._place(lead, person, deal, week, int(book.discounts[given]["cents"]), given)
+                return b.APPROVED
+            state, approval_id = self._permission(lead, deal, cents, week)
+            if state == b.REJECTED:
+                self._left_before(lead, deal)
+            if state not in (b.APPROVED, b.NOT_NEEDED):
+                return state
             if lead_id in book.needs_owner:  # until now there was no quote either
                 self.quote(lead_id, deal, approval_id=approval_id)
             self._place(lead, person, deal, week, cents, approval_id)
+        except NotAllowedError:  # did they say no, or take a yes back, while it was on its way?
+            book = self.book()
+            state = str(book.approvals.get(approval_id, {}).get("state") or "")
+            if lead_id in book.turned_down:
+                state = b.REJECTED
+            if state not in (b.REJECTED, b.PENDING):
+                raise
+            if state == b.REJECTED:
+                self._left_before(lead, deal)
+            return state
         except RefusedError as exc:
             used = self.book().approvals.get(approval_id, {})
             wanted = _ABOUT_APPROVAL.search(exc.code)
@@ -560,13 +621,19 @@ class Hands:
             week = int(str(begun.arguments["start_week"]).removeprefix("week-"))
         tried = {week}
         for last in (False, False, True):
+            order = {
+                "order_id": number, "lead_id": lead_id, "product_id": deal.partition("/")[0],
+                "client_name": lead.company,
+                "request_text": f"{self._what(book, deal)} for {lead.company}, as ordered by "
+                f"{person.name}. Start in week {week}, price {dollars(cents)}.",
+                "start_week": f"week-{week}", "price_cents": cents, "approval_id": approval_id,
+            }  # fmt: skip
             try:
-                self.do(
-                    key, "crm_submit_delivery_order", order_id=number,
-                    lead_id=lead_id, product_id=deal.partition("/")[0], client_name=lead.company,
-                    request_text=f"{self._what(book, deal)} for {lead.company}, as ordered by "
-                    f"{person.name}. Start in week {week}, price {dollars(cents)}.",
-                    start_week=f"week-{week}", price_cents=cents, approval_id=approval_id,
+                # Before each attempt the owner's answers are read once more. The policy decides
+                # with those, and not with what they said when we began.
+                self._ledger.do(
+                    self.ctx, key[:200], "crm_submit_delivery_order", order,
+                    before=lambda: self.answers_about(lead_id),
                 )  # fmt: skip
                 break
             except RefusedError as exc:
@@ -585,6 +652,21 @@ class Hands:
         )  # fmt: skip
         self._placed(lead)
         self._say(f"ordered {number} at {dollars(cents)} for week {week}")
+
+    def _left_before(self, lead: b.Lead, deal: str) -> None:
+        """An attempt from before their no can have arrived without an answer. It is not repeated to
+        find out, because that could place the order now. The CRM knows, and the owner hears it."""
+        number = order_id(lead.lead_id, deal)
+        if not self._ledger.begun(self.ctx, "crm_submit_delivery_order", f"order:{number}:"):
+            return
+        try:
+            self.look("crm_get_delivery_order", order_id=number)
+        except RefusedError:
+            return  # it never arrived
+        self.note(
+            f"You turned {lead.company} down, but order {number} had reached the delivery team "
+            "before that. We cannot take it back. Please stop it there.", "late-no",
+        )  # fmt: skip
 
     def tried_to_order(self, number: str) -> bool:
         """Did we send an order with this number, whatever became of it?"""
@@ -608,11 +690,21 @@ class Hands:
         return f"{book.product_name(product)} {kind}"
 
 
+def _lapsed(word: Any) -> bool:
+    return str(word or "").lower() == "expired"
+
+
+def _undecided(word: Any) -> bool:
+    return str(word or "").lower() in {"pending", "open", "requested", "submitted", "waiting"}
+
+
 def _state(word: Any) -> str:
     text = str(word or "").lower()
     if text in {"approved", "granted", "accepted", "yes", "true"}:
         return b.APPROVED
     if text in {"rejected", "denied", "declined", "refused", "no", "false", "expired"}:
+        return b.REJECTED
+    if text in {"revoked", "withdrawn", "cancelled", "canceled"}:  # a yes that was taken back
         return b.REJECTED
     return b.PENDING
 
