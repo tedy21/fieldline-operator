@@ -1,0 +1,40 @@
+{
+ "source": "traces/steps.jsonl",
+ "sections": {
+  "claims": {
+   "budget_chars": 8000,
+   "largest_use_chars": 2307
+  },
+  "conversation": {
+   "budget_chars": 16000,
+   "largest_use_chars": 1824
+  },
+  "product": {
+   "budget_chars": 8000,
+   "largest_use_chars": 2683
+  },
+  "prospect": {
+   "budget_chars": 8000,
+   "largest_use_chars": 2206
+  },
+  "task": {
+   "budget_chars": 10000,
+   "largest_use_chars": 2732
+  }
+ },
+ "pieces_of_work": 87,
+ "three_roles": {
+  "contexts": 235,
+  "evidence_contexts": 32,
+  "evidence_contexts_with_messages_of_the_prospect": 0,
+  "largest_context_chars": 7794,
+  "all_chars": 796155
+ },
+ "one_agent_computed": {
+  "contexts": 87,
+  "evidence_contexts": 28,
+  "evidence_contexts_with_messages_of_the_prospect": 28,
+  "largest_context_chars": 12009,
+  "all_chars": 512075
+ }
+}

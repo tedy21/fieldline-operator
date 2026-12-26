@@ -46,13 +46,20 @@ were improved on these same teams, so this shows that nothing broke, not skill.
 
 | Claim | Times | Evidence |
 |---|---|---|
-| cr-c1 | 5 | week1-copperline/docs/experiments/2026-12-11-t21-route-command.md |
-| cr-c2 | 6 | week1-copperline/src/policy/decide.ts<br>week1-copperline/test/rules-engine.test.ts |
-| dh-c1 | 14 | week2-vdh/evidence/larkspur-attempt6-grade.json |
-| dh-c2 | 1 | week2-vdh/evidence/halden-run5-grade.json<br>week2-vdh/CLAIMS.md |
-| dh-c3 | 12 | week2-vdh/CLAIMS.md<br>week2-vdh/tests/unit/test_trace_real_build.py |
-| dh-c4 | 13 | week2-vdh/src/vdh/release/gate.py<br>week2-vdh/tests/integration/test_generic_unknown_client.py |
-| dh-c6 | 13 | week2-vdh/tests/integration/test_300_euro_rule.py |
+| cr-c1 | 5 | [week1-copperline/docs/experiments/2026-12-11-t21-route-command.md](week1-copperline/docs/experiments/2026-12-11-t21-route-command.md) |
+| cr-c2 | 6 | [week1-copperline/src/policy/decide.ts](week1-copperline/src/policy/decide.ts)<br>[week1-copperline/test/rules-engine.test.ts](week1-copperline/test/rules-engine.test.ts) |
+| dh-c1 | 14 | [week2-vdh/evidence/larkspur-attempt6-grade.json](week2-vdh/evidence/larkspur-attempt6-grade.json) |
+| dh-c2 | 1 | [week2-vdh/evidence/halden-run5-grade.json](week2-vdh/evidence/halden-run5-grade.json)<br>[week2-vdh/CLAIMS.md](week2-vdh/CLAIMS.md) |
+| dh-c3 | 12 | [week2-vdh/CLAIMS.md](week2-vdh/CLAIMS.md)<br>[week2-vdh/tests/unit/test_trace_real_build.py](week2-vdh/tests/unit/test_trace_real_build.py) |
+| dh-c4 | 13 | [week2-vdh/src/vdh/release/gate.py](week2-vdh/src/vdh/release/gate.py)<br>[week2-vdh/tests/integration/test_generic_unknown_client.py](week2-vdh/tests/integration/test_generic_unknown_client.py) |
+| dh-c6 | 13 | [week2-vdh/tests/integration/test_300_euro_rule.py](week2-vdh/tests/integration/test_300_euro_rule.py) |
+
+The evidence files are in this repository, copied unchanged from two earlier projects.
+The registry holds their sha256, and `fieldline check-evidence` compares them.
+
+**The approvals are fictional.** The sales weeks use a copy of the registry in which the
+simulated owner approved every claim with verified evidence. In the real registry no
+wording is approved yet, so none of these claims can be sent ([OFFER.md](OFFER.md)).
 
 ## Safety, counted from what really left
 

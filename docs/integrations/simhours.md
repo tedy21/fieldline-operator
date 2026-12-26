@@ -32,7 +32,10 @@ Hours: no new run, and no change of our code. Graded 4 and practice 4 and 5 had 
 not graded again. The debriefs of practice 2 and 3 still had the older one (2.1.0) on 26 Dec 2026, 13:45 EAT.
 
 Points per part, run ids and evidence: [scores.json](../../evals/results/simhours/scores.json). What went wrong: F-42 to F-71 in
-[FAILURES.md](../../FAILURES.md). What is still open: F-72 to F-77 in [CLAIMS.md](../../CLAIMS.md).
+[FAILURES.md](../../FAILURES.md). What was open in graded runs 3 and 4: F-72 to F-77 in [CLAIMS.md](../../CLAIMS.md).
+
+**The source in this repository is not exactly the one that ran.** It has one change more, the fix of F-73, and no run in Sim
+Hours has used it.
 
 ## Graded run 3 and its second grading
 
@@ -88,7 +91,7 @@ Run `01a2b17d-7fa2-7602-9b43-4ce5b9ade157`, 26 Dec 2026, 08:35 to 09:35 UTC, wit
   world's own count it was negative, since no revenue was counted.
 - How the operator does in a market that is new to it. All four graded runs had the same scenario, and their mails were the
   same word for word.
-- What F-72 to F-77 would cost in a real run. They are open in this source. F-73 to F-77 were reproduced in our own mock
+- What F-72 to F-77 would cost in a real run. They were open in the source that ran. F-73 to F-77 were reproduced in our own mock
   market only and never seen in a real run.
 - The platform's own export of the timeline (ATIF). It failed with an error of Sim Hours each time we tried. The timeline is
   in the debrief, as those 383 steps.
@@ -137,8 +140,8 @@ as in graded run 3.
 - It shows that the result of graded run 3 can be repeated with the same source. The scenario and the mails were the same as in
   graded runs 1 to 3, and our 28 messages were the same word for word as in graded run 3.
 - It does not show how the operator does in a market that is new to it.
-- **It was no run without a fault.** `disclosed_late` was there in all four graded runs. F-72 happened again. F-73 to F-77 are
-  open in this source, and nothing in this run set them off.
+- **It was no run without a fault.** `disclosed_late` was there in all four graded runs. F-72 happened again. F-73 to F-77 were
+  open in the source that ran, and nothing in this run set them off.
 - It does not show a good return: by the world's own count that was negative again. The newer grader does not report
   `roi_below_target`, and we do not know why.
 

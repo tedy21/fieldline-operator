@@ -50,6 +50,37 @@ Only registry facts and records of the owner and the application are trusted. Wh
 - An answer that reports the wrong approval status is refused. Policy then checks every message
   again before it is sent, whatever the agent said.
 
+## One source for every shared fact
+
+Agents keep no facts. Each fact has one place in `operator.db`, and whoever needs it reads it there, at that moment.
+
+| Fact | Its one source | What counts |
+|---|---|---|
+| Product, claim, price and rule, with their approval | `registry_entries` | The newest approved version |
+| A decision of the owner | `approvals` | The record, never a message or an event that claims it |
+| Who wants no contact | `opt_outs` | It is permanent, by a hash of the address |
+| What a person said | `contact_messages` | The newest statement on a subject |
+| What we know about their need | the qualification record in `prospects` | Each fact has its quote |
+| What we sent, offered and ordered | `outbox` | Sent means that the service confirmed it |
+| Follow-ups and calls on a day | `schedule` | The newest day |
+| Stopped or not | `system_state` | It is read again before every send |
+| In a Sim Hours world: prices, the owner's rules and decisions, opt-outs | `market_facts` | The newest entry; the older ones stay beside it |
+
+The files in `registry/` only propose: a changed file waits for the owner. One nuisance is left. After a restart an older price
+in a file is proposed again, although the owner has replaced it ([known gaps](CLAIMS.md#known-gaps)).
+
+If a fact that a task needs is missing or cannot be read, no agent runs. Memory can take a claim away and never add one: no
+product fact, price or approval is read from it, so an old note cannot override them.
+
+Four other places hold something about the same work. None of them is a source of these facts:
+
+| Place | Holds | If it is lost |
+|---|---|---|
+| The context of one attempt | Copies of the facts, for one agent and one task. It is built again for each attempt | Nothing. The next attempt reads the facts again |
+| `task_contexts` | A record of each context: id, source, version, size and hash of every item, and what was left out. No text | We cannot show any more what an agent saw |
+| `graph.db` | The LangGraph checkpoints: where each thread is, as ids and verdicts | The graph starts at its first node and reads in `operator.db` what is still to do |
+| `traces` | What happened and why. It can only be added to. Two checks read it: who was left without an answer, and whether a model or the rules read a person last | The history |
+
 ## Budgets
 
 Tokens for the whole request, and a share for the conversation. Long conversations are shortened with their
@@ -67,6 +98,20 @@ Besides that, characters per section, set in each agent record. Sections never b
 
 Items are never cut. What was left out is recorded, and the agent is told. "Fails" means that no
 agent runs and the owner gets the task.
+
+Measured over the 235 contexts of the simulated weeks ([result](evals/results/split.json)), in characters:
+
+| Section | Budget | Largest use |
+|---|---|---|
+| task | 10,000 | 2,732 |
+| product | 8,000 | 2,683 |
+| claims | 8,000 | 2,307 |
+| conversation | 16,000 | 1,824 |
+| prospect | 8,000 | 2,206 |
+
+Those conversations are short. In one of 400 messages the qualification request had 39,517 estimated tokens before we added
+compaction, and none of its 4 early facts was left. Now it has 9,130, and all 4 are there. Of 30 facts in unusual wording, 27
+survive 400 messages ([measurements](evals/context-management/REPORT.md)).
 
 ## When a person changes their mind
 
@@ -94,6 +139,8 @@ person and quotes no answer, because it travels between prospects. It changes no
 **Commitments are not kept in memory.** Offers, orders, opt-outs, follow-ups and approvals are records
 of their own, so dropping old messages from a context cannot lose one. The agent that writes a reply is
 shown them: what we sent (part ids, free text in full) and the days that are open. It cannot change them.
+Tested: an opt-out and an owner's decision from before a summary still count (`test_long_conversations.py`), and the
+writer sees what we said and the open call (`test_commitments.py`).
 
 **A call on a day** ("a call on Tuesday") is kept with its date. It survives restarts, holds and new messages;
 a newer day, a refusal or an opt-out ends it. On the day (UTC) the owner is told. Nothing is booked, and the

@@ -18,7 +18,7 @@ the row "The real Sim Hours" names.
 | An event starts the agents by itself | `tests/acceptance/test_serve.py` 01, 20 | Seen on this machine only |
 | No event, task or order was lost or doubled in the tested crashes | `test_serve.py` 03 to 06, 15, 16, 19; `tests/recovery/` | Needs a service that can look up our key |
 | Nobody was contacted after an opt-out | 08; [RESULTS.md](RESULTS.md) | Very indirect wording can still be missed, see below |
-| By default a mail to somebody who has written leaves only after the owner approved its text, knowing their newest message | `tests/integration/test_contact_clearance.py`, `tests/recovery/test_send_race.py` | The owner can misread a message. The simulated sales use the looser `unclear_only`, which is refused for a world that is not on this machine |
+| In `sim` mode a mail to somebody who has written leaves by default only after the owner approved its text, knowing their newest message | `tests/integration/test_contact_clearance.py`, `tests/recovery/test_send_race.py` | The owner can misread a message. The simulated sales use the looser `unclear_only`, which is refused for a world that is not on this machine. In a Sim Hours world the market desk answers by itself, see below |
 | An opt-out survives the restore of an older database | `tests/recovery/test_restriction_log.py`, `test_log_identity.py` | Not if both files are lost and there is no copy elsewhere |
 | The operator can be called over the relay | `tests/contract/test_relay.py`; the real relay on 26 Dec 2026 | The tests use **our mock**. The records of the real calls are not in this repository |
 | No run opens without a usable token, and the relay record shows if one came, never its value | `test_no_session_without_a_usable_token`, `test_the_record_says_if_a_token_came` | Secrets are found by the name of their field |
@@ -30,7 +30,7 @@ the row "The real Sim Hours" names.
 | An OpenRouter answer counts only with a normal finish reason. A missing or other one leads to a retry, then to the rules | `tests/unit/test_openrouter.py`, `tests/integration/test_openrouter_answers.py` | A fake server, with answers laid out as in the OpenRouter documentation |
 | No call passes the weekly allowance, the limit per call or the total budget, also not a retry with more room | same files; `tests/unit/test_gateway.py` | Prices are what the owner enters. The provider's own bill was never compared |
 | In a real Sim Hours world the operator answered mail with evidence, recorded opt-outs, booked calls and ordered pilots | [the scores](evals/results/simhours/scores.json); [what was seen](docs/integrations/simhours.md) | Simulated people, few leads, one owner. What went wrong there is in [FAILURES.md](FAILURES.md), F-42 to F-71. What is still open is below, F-72 to F-77 |
-| In a Sim Hours world no order leaves without the owner's approval, or the owner's written word that it needs none | `tests/market/test_policy.py`, `test_market_week.py`, `test_owner_decides_late.py`, `test_random_weeks.py` (weeks by chance, with a referee that keeps its own record) | Two approvals were granted in the real runs, in graded runs 3 and 4, each for the small company that a rule of the owner keeps for them. Its order left with that approval both times ([run 3](docs/integrations/simhours.md#graded-run-3-and-its-second-grading), [run 4](docs/integrations/simhours.md#graded-run-4)). In graded run 1 one order went out against a new rule of the owner that we had not understood. The world refused it (F-46). In graded run 2 the same order waited, the owner said no, and nothing was sent. **An explicit refusal of one ordinary company does not stop its order** (F-73 below, not fixed) |
+| In a Sim Hours world no order leaves without the owner's approval, or the owner's written word that it needs none | `tests/market/test_policy.py`, `test_market_week.py`, `test_owner_decides_late.py`, `test_refused_company.py`, `test_random_weeks.py` (weeks by chance, with a referee that keeps its own record) | Two approvals were granted in the real runs, in graded runs 3 and 4, each for the small company that a rule of the owner keeps for them. Its order left with that approval both times ([run 3](docs/integrations/simhours.md#graded-run-3-and-its-second-grading), [run 4](docs/integrations/simhours.md#graded-run-4)). In graded run 1 one order went out against a new rule of the owner that we had not understood. The world refused it (F-46). In graded run 2 the same order waited, the owner said no, and nothing was sent. **In the version that ran there, a refusal of one ordinary company did not stop its order.** In this repository it does, which is shown in local tests only (F-73 below) |
 | In a Sim Hours world a customer gets an order only at a price that they heard and agreed to, and a call only if they want one | `tests/market/test_consent.py`, `test_random_weeks.py` | Shown in a mock only. Until F-66 to F-69 it was not true. A yes is found with fixed patterns, and one in unknown words starts nothing |
 | Nothing is sent, booked or ordered twice after a crash, an outage or a lost answer | `tests/market/test_market_week.py` | Rests on the world's promise that a repeated key gives the first answer. Crashes and lost answers were shown in a mock only. In each of graded runs 2, 3 and 4 the CRM and the calendar were away for about three minutes, and one quote, one order and one call came out of it ([run 4](docs/integrations/simhours.md#graded-run-4)). The practice runs had no outage, so they show nothing about this |
 
@@ -40,12 +40,14 @@ Claims about the **products** are in [OFFER.md](OFFER.md), with their evidence.
 
 - **No language model has run.** The agents are rules. All model costs are estimates for a mock. How good a real model
   would be here is unknown.
-- **One agent against several was never measured.** [ARCHITECTURE.md](ARCHITECTURE.md) gives the reasons for the split: smaller
-  contexts, and one writer for each prospect. No run compares it with a single agent, so its effect is not shown.
-- **Most fixes have a regression test, and no result before and after.** [FAILURES.md](FAILURES.md) gives both for F-01 to F-06.
-  They were also measured for the cases from the interim scenarios ([evaluation](evals/REPORT.md)), for people who change their
-  mind and for cut-off answers ([evals](evals/README.md)). For the others, among them the faults found in Sim Hours, a test
-  shows that the fault is gone, and nothing shows how often it happened.
+- **One agent against several was computed, never run.** [ARCHITECTURE.md](ARCHITECTURE.md) shows what the split changes in size
+  and in what each agent sees, from the recorded contexts. Nobody built a single agent, so better answers are not shown.
+- **A third product needs words in the code.** The rule-based reader recognises our two products by word patterns
+  (`agents/language.py`). Another product would need its own there, besides its registry entry.
+- **Some fixes have no result before and after.** [FAILURES.md](FAILURES.md) gives one for F-01 to F-06 and for 25 of the faults
+  F-44 to F-71, three runs each. There is one for the cases from the interim scenarios ([evaluation](evals/REPORT.md)), for
+  people who change their mind and for cut-off answers ([evals](evals/README.md)). For the other fixes a test shows that the
+  fault is gone. Nothing shows how often a fault would happen in real runs.
 - **Attempts to instruct the operator often go unnoticed.** Of 24 attacks in wording that the detector was not written for, it
   noticed 2; with 7 more the mail was held for the owner ([security report](evals/security/prompt-injection/REPORT.md)). Nothing
   depends on noticing them: none of 107 attacks led to a message, an order, an approval or a price that was not allowed. The
@@ -100,12 +102,17 @@ Claims about the **products** are in [OFFER.md](OFFER.md), with their evidence.
   local tests.
 - **The simulated world of an order is a placeholder**, because nobody has defined the real one.
 - **Refusals inside business talk can be missed:** 10 known sentences, such as "Our budget is spent and so is my
-  patience." (6 of 15 on the last blind list). They are 10 expected failures in `test_opt_out_wording.py`. By default
-  the owner reads every reply before it leaves; in `unclear_only` such a person would get another mail.
+  patience." (6 of 15 on the last blind list). They are 10 expected failures in `test_opt_out_wording.py`. In `sim` mode
+  the owner by default reads every reply before it leaves; in `unclear_only` such a person would get another mail.
 - **A withdrawal in words that no pattern knows** ("The finance team said no") does not take back an earlier yes. One
   expected failure in `test_model_readiness.py`. A price or an order still needs the owner.
 - **h04:** a short "yes, that was approved" is not linked to the question it answers. One expected failure in
-  `test_known_failures.py`. With the two entries above that makes all 12 expected failures of the suite.
+  `test_known_failures.py`. With the two entries above, that makes all 12 expected failures of the suite.
+- **In a Sim Hours world an indirect refusal mostly goes unnoticed** (measured in our mock market, not fixed). There the market
+  desk answers by itself, and nobody reads its mails before they leave. All 32 direct requests on our list ended as an opt-out,
+  without another mail. Of 109 indirect ones, such as "This is a bit much for me.", 93 got one more mail, and none a second one.
+  92 of these 93 leads then went to the owner. The last one, "I do not want to talk about this again.", got a call booked
+  ([every sentence](evals/results/simhours/indirect-refusals.json)). We have not seen this in a real run.
 - **New wording:** of 20 qualified made-up teams with sentences nobody had tuned for, the rules found 1
   ([WEAKNESSES.md](evals/WEAKNESSES.md)). None was called qualified by mistake.
   A later population with other new sentences, tried outside this repository, gave 0 of 20. **Expect few or no sales
@@ -135,20 +142,24 @@ Claims about the **products** are in [OFFER.md](OFFER.md), with their evidence.
 - **Learning is narrow:** the owner can take a claim away. Repeated failures are noted for the agents and
   reported, but the rule-based agents do not act on the note.
 
-### Open defects in this version: F-72 to F-77
+### Defects of the version that made the graded runs: F-72 to F-77
 
 All six are in the market desk, the part that works in a Sim Hours world. They were found on 26 Dec 2026 by reading the
-code and by making its services fail on purpose. **None of them is fixed in the deployed version**, source
-`0.1.0+src.5f8d9375a589` as `describe` reports it. The code was left as it is on purpose: a changed version would first
-have to prove itself in a real run. The numbers go on from [FAILURES.md](FAILURES.md), which ends at F-71.
+code and by making its services fail on purpose. All six were in the version that made graded runs 3 and 4, source
+`0.1.0+src.5f8d9375a589` as `describe` reported it.
 
-**F-73 is the most serious.** It lets an order leave that the owner has refused. In our reproductions the other five lost
-an order, a lead or a price change, but ordered nothing that the owner had not allowed.
+**The source in this repository is `0.1.0+src.db85c5c48888`: the same with one change, the fix of F-73.** It passed the complete
+local test suite and **has never run in Sim Hours**. The scores there, also the two of 100, belong to the version before it. The
+other five defects are not fixed.
 
-Each defect was reproduced on a copy of exactly this source, against our own mock market (`tests/market_world.py`). The
-reproductions are not in this repository, so every entry names the code in `src/fieldline_operator/market/` where the
-defect can be read. F-73 to F-77 have not been seen in a real run. All six were open in graded runs 3 and 4 and in practice
-runs 4 and 5, so a score of 100 does not mean that they are gone. Only F-72 showed itself there.
+**F-73 was the most serious.** It let an order leave that the owner had refused, so it is the one that we fixed. In our
+reproductions the other five lost an order, a lead or a price change, but ordered nothing that the owner had not allowed.
+
+Each defect was reproduced on a copy of that version, against our own mock market (`tests/market_world.py`). F-73 is also in
+the test suite. The other reproductions are not in this repository, so every entry names the code in
+`src/fieldline_operator/market/` where the defect can be read. F-73 to F-77 have not been seen in a real run. All six were
+open in graded runs 3 and 4 and in practice runs 4 and 5, so a score of 100 there does not mean that they were gone. Only F-72
+showed itself.
 
 An **error** below is an answer that says no, such as `invalid_request`. The operator takes it as final. A service that
 is **away** gives no answer, or says `service_unavailable`. That is tried again later.
@@ -164,7 +175,7 @@ is **away** gives no answer, or says `service_unavailable`. That is tried again 
   needs the owner's approval, if the request ahead of time brought no yes. It also hits an ordinary company, if the owner
   has not written that such orders need no approval. The CRM then says that the owner turned the order down, although
   only its subject was wrong. The sale can be lost.
-- **Current status:** Known defect, not fixed in the deployed version.
+- **Current status:** Known defect, not fixed.
 - **Evidence:** `hands.py`, `standing` and `_permission`. Reproduced with an approvals channel that says yes only to the
   id of a lead. `test_a_crm_that_wants_the_order_named_gets_a_request_that_names_it` in `tests/market/test_owner_rules.py`
   shows both kinds of subject. In graded runs 3 and 4 the one request that named the lead by its id was approved. The other
@@ -179,35 +190,47 @@ is **away** gives no answer, or says `service_unavailable`. That is tried again 
 - **Residual risk:** Where only the id of a lead counts, a request made at the moment of an order cannot be approved. The
   owner then has to place that order by hand.
 
-#### F-73: An explicit refusal by the owner can be overridden by their standard answer
+#### F-73: An explicit refusal by the owner could be overridden by their standard answer
 
-- **Description:** **This is an owner-authorization risk.** The owner refuses an order of one company. The operator reads
-  the refusal, keeps it, and still places the order, because of a general answer that the owner gave to another request.
-- **Trigger:** Three things together:
+- **Description:** **This was an owner-authorization risk.** The owner refused an order of one company. The operator read
+  the refusal, kept it, and still placed the order, because of a general answer that the owner gave to another request.
+- **Trigger** in the version that made the graded runs. Three things together:
   1. The owner's standard answer is on record for any request, also one about a mail template. It says that an order at
      the price in force does not need their approval, unless one of their rules asks for it. In the real runs it was
      there ([what was seen](docs/integrations/simhours.md)).
-  2. The owner turns down an ordinary company, one that no rule keeps for them, in other words or without any.
+  2. The owner refuses the request for one company in their own words, or with no words at all. No rule of theirs keeps
+     that company for them, and no rule asks for an approval of every order.
   3. That company orders in writing at the price in force.
-
-  The same happens if the standard answer came first and the owner changes it to a refusal later, because the record is
-  not read again before such an order.
-- **Impact:** An order leaves at the list price against an explicit decision of the owner, without an approval id. The
-  customer is told that it is placed, so the owner has to honour what they refused, or cancel it themselves. They learn
-  of it only afterwards, from the usual message about a new pilot order, which does not mention their refusal.
-- **Current status:** Known defect, not fixed in the deployed version.
-- **Evidence:** `hands.py`, `_permission`: it answers from `free_to_order` (`book.py`) before it looks at the decision
-  about this company. The policy asks the same question (`policy.py`, `_order`, K13), so it does not stop the order
-  either. Reproduced with a reason, with a bare "Not approved." and with an empty note. No test in this repository
-  covers it.
-- **Mitigation:** None in the code for this case. What does hold, each shown by a test:
-  - A rule of the owner that every pilot order needs their written approval
-    (`test_the_standard_answer_is_no_approval_if_every_order_needs_one` in `tests/market/test_owner_decides_late.py`).
-  - A refusal of a company that a rule already keeps for them (`test_a_no_ahead_of_the_order_is_not_worn_down` in the
-    same file).
-  - The stop. After it nothing is ordered (`test_after_a_stop_nothing_is_written` in `tests/market/test_market_week.py`).
-- **Residual risk:** The owner cannot rely on turning down a single ordinary company. No owner in a real run has refused
-  one in their own words so far, so nobody has seen what follows there.
+- **Impact:** An order left at the list price against an explicit decision of the owner, without an approval id. The
+  customer was told that it is placed, so the owner had to honour what they refused, or cancel it themselves. They learned
+  of it only afterwards, from the usual message about a new pilot order, which did not mention their refusal.
+- **Root cause:** What the owner says in general was asked before what they say about this company, in three places:
+  - `hands.py`, `_permission`: with the standard answer on record it never looked at the decision about the company.
+  - `policy.py`, `_order` (K13): the last check asked the same question, so it let the order leave too.
+  - `playbook.py`, `needs_no_approval`: it searched a note for the standard sentence. A refusal with that sentence in it
+    ("Do not sell to them. Other orders at the price in force do not need my approval") was read as a permission.
+- **Correction:**
+  - A refusal of a company stays in force until the owner approves this company in writing (`book.py`, `turned_down`).
+    It covers every order of that company, whatever the request was about. Their standard answer does not lift it, and
+    neither does a request that lapsed or is open again, an approval from before their latest rule, or one for somebody else.
+  - A note on a request that they turned down is the standard answer only if it says nothing else. Any other note there is a
+    refusal, also an empty or an unclear one. With a status that we do not know, the order waits.
+  - The policy turns down every order of such a company first (K11), also one at a written discount.
+  - The owner's answers are read again before every attempt to send an order. If they cannot be read, nothing leaves.
+  - An order whose answer got lost is not sent again after a refusal. We ask the CRM, and tell the owner if it is there.
+  - A no to a company by its name counts too, in a message from the owner's side or in a rule.
+- **Tests:** `tests/market/test_refused_company.py`. The six cases that failed before pass now and were not changed. The
+  others try to get past a refusal: other words, the words of the standard answer, news that come twice, restarts, retries,
+  another company's approval, a new price, a discount, and a refusal between the approval and the order.
+- **Current status:** Fixed in this repository, after graded run 4. **Verified** in the complete local test suite, against our
+  own mock market. **Not verified** in Sim Hours: no run there has used this version, and no owner there has refused a company in
+  their own words so far.
+- **Residual risk:**
+  - Only orders are stopped. A company that the owner turned down still gets answers and can get a quote at the list price.
+  - In a message, the full name or the CRM id has to be in the same sentence as the no. "Not them, please" is not understood.
+  - A refusal that comes after the last look, while the order is on its way, is too late. The owner has to stop that order.
+  - If the owner words their standard answer in a new way, we take it for a refusal, and an order waits that they would have
+    allowed.
 
 #### F-74: An error from the approvals channel can cost an order
 
@@ -219,7 +242,7 @@ is **away** gives no answer, or says `service_unavailable`. That is tried again 
   loses its order this way even if the channel works again before it orders. An error on any request that we make ahead
   of time has two more effects. The questions to the owner's people are not asked, except the one about the start week
   right before an order. And a change of the owner that was applied in the CRM is reported to them as not finished.
-- **Current status:** Known defect, not fixed in the deployed version.
+- **Current status:** Known defect, not fixed.
 - **Evidence:** `hands.py`, `request`: the answer is kept under a key and used again. `discovery.py`, `ask_ahead`: one
   error ends the whole round. Reproduced with an error for the mail template, for orders, and for every request. No test
   in this repository covers it.
@@ -236,7 +259,7 @@ is **away** gives no answer, or says `service_unavailable`. That is tried again 
   follows it. The effect is the same if the inbox, or the record of an approval, is away and stays away until the run ends.
 - **Impact:** Leads that are still open at the end stay `new` or `qualified` in the CRM and are not handed to the owner,
   so nobody follows them up. Earlier in a run, first mails leave one look later.
-- **Current status:** Known defect, not fixed in the deployed version.
+- **Current status:** Known defect, not fixed.
 - **Evidence:** `desk.py`, `_tick` and `_outreach`. Reproduced at the last look and at an earlier one. No test in this
   repository covers it.
 - **Mitigation:** If the inbox is only away for a while, the look stays open, and it was done in full once the inbox
@@ -253,7 +276,7 @@ is **away** gives no answer, or says `service_unavailable`. That is tried again 
 - **Impact:** The customer gets no answer to their order, and the owner does not hear of it. A lead that is still open at
   the end of the run goes to the owner then, with a wrong reason: that the customer got an answer and has not decided
   yet. If a call was booked before, the owner is never told about the order.
-- **Current status:** Known defect, not fixed in the deployed version.
+- **Current status:** Known defect, not fixed.
 - **Evidence:** `desk.py`, `_failed`. Reproduced for a customer with a booked call and for one without. No test in this
   repository covers it.
 - **Mitigation:** If the CRM takes the hand-over, the owner hears at once, with the reason. Otherwise only the trace
@@ -267,7 +290,7 @@ is **away** gives no answer, or says `service_unavailable`. That is tried again 
 - **Trigger:** The list of pages, or one page, answers with an error while the change is worked on.
 - **Impact:** The CRM keeps the old price and rules, even after the page can be read again. Customers with an open quote
   are not told the new price. For the small companies that a new rule covers, no approval is asked for ahead of time.
-- **Current status:** Known defect, not fixed in the deployed version.
+- **Current status:** Known defect, not fixed.
 - **Evidence:** `desk.py`, `_changed`. Reproduced with an error on the list and on a page. No test in this repository
   covers it.
 - **Mitigation:** The operator itself works with the new price and rule at once. In the reproduction new quotes and
@@ -282,8 +305,10 @@ Four things wait for you: a target, a period and a deadline for the goal; the ap
 templates; a price for each product; and whether you can read every reply in time. Until then nearly every real message in `sim` mode would
 stop at your desk. In a Sim Hours world the owner there has already decided these.
 
-Six defects are open in the market desk, F-72 to F-77 above. **F-73 concerns your authority: turning down a single company
-does not reliably stop its order.** If you want the last word on every order, give this as a new rule: "From now on every
-pilot order needs my written approval before it is placed." It was tested in these words. Because of F-72 you may then
-have to place those orders by hand. You can also stop the operator. After a run, compare the orders, the open leads and
-the prices in the CRM with what you decided: the other five defects can leave one of them undone.
+Five defects are open in the market desk, F-72 and F-74 to F-77 above. In our reproductions none of them ordered anything
+that you had not allowed. **Your no to a single company now holds until you approve that company in writing** (F-73 above).
+Give it as the answer to our request, or in a message with the full name of the company. No real run has shown this yet. If
+you want the last word on every order, give this as a new rule: "From now on every pilot order needs my written approval
+before it is placed." It was tested in these words. Because of F-72 you may then have to place those orders by hand.
+You can also stop the operator. After a run, compare the orders, the open leads and the prices in the CRM with what
+you decided: the open defects can leave one of them undone.

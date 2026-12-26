@@ -1,0 +1,2523 @@
+{
+ "what": "Regression tests of 25 Sim Hours faults, run against seven versions of src/, three times each",
+ "date": "2026-12-26",
+ "method": "One copy of the repository for each version, with its src/fieldline_operator. Tests, mock market and registry are today's. In the first four versions the settings have no switch for public posts, so the test helper does not set it there. Local mock market, no network, no model.",
+ "errors": "`failed: wrong result` is a failed assertion. KeyError and ValueError are lookups of an order or a request that is not there. AttributeError: the function did not exist yet.",
+ "versions": {
+  "6d6e18ee1a81": {
+   "taken": "2026-12-26 05:02, right before graded run 1",
+   "cases_passed_in_each_run": [
+    2,
+    2,
+    2
+   ],
+   "cases": 43,
+   "faults_still_there": [
+    "F-44",
+    "F-45",
+    "F-46",
+    "F-47",
+    "F-48",
+    "F-49",
+    "F-50",
+    "F-52",
+    "F-53",
+    "F-54",
+    "F-55",
+    "F-57",
+    "F-58",
+    "F-59",
+    "F-60",
+    "F-61",
+    "F-62",
+    "F-64",
+    "F-65",
+    "F-66",
+    "F-67",
+    "F-68",
+    "F-69",
+    "F-70",
+    "F-71"
+   ]
+  },
+  "db106bf8ca42": {
+   "taken": "2026-12-26 06:18, right before graded run 2",
+   "cases_passed_in_each_run": [
+    17,
+    17,
+    17
+   ],
+   "cases": 43,
+   "faults_still_there": [
+    "F-52",
+    "F-53",
+    "F-54",
+    "F-55",
+    "F-57",
+    "F-58",
+    "F-59",
+    "F-60",
+    "F-61",
+    "F-62",
+    "F-64",
+    "F-65",
+    "F-66",
+    "F-67",
+    "F-68",
+    "F-69",
+    "F-70",
+    "F-71"
+   ]
+  },
+  "c8d631de354e": {
+   "taken": "2026-12-26 07:45, after graded run 2",
+   "cases_passed_in_each_run": [
+    19,
+    19,
+    19
+   ],
+   "cases": 43,
+   "faults_still_there": [
+    "F-53",
+    "F-54",
+    "F-55",
+    "F-57",
+    "F-58",
+    "F-59",
+    "F-60",
+    "F-61",
+    "F-62",
+    "F-64",
+    "F-65",
+    "F-66",
+    "F-67",
+    "F-68",
+    "F-69",
+    "F-70",
+    "F-71"
+   ]
+  },
+  "6767988c1cc8": {
+   "taken": "2026-12-26 08:17, right before practice run 3 was prepared",
+   "cases_passed_in_each_run": [
+    22,
+    22,
+    22
+   ],
+   "cases": 43,
+   "faults_still_there": [
+    "F-57",
+    "F-58",
+    "F-59",
+    "F-60",
+    "F-61",
+    "F-62",
+    "F-64",
+    "F-65",
+    "F-66",
+    "F-67",
+    "F-68",
+    "F-69",
+    "F-70",
+    "F-71"
+   ]
+  },
+  "d9bce51606c3": {
+   "taken": "2026-12-26 08:32, before the adversarial tests",
+   "cases_passed_in_each_run": [
+    22,
+    22,
+    22
+   ],
+   "cases": 43,
+   "faults_still_there": [
+    "F-57",
+    "F-58",
+    "F-59",
+    "F-60",
+    "F-61",
+    "F-62",
+    "F-64",
+    "F-65",
+    "F-66",
+    "F-67",
+    "F-68",
+    "F-69",
+    "F-70",
+    "F-71"
+   ]
+  },
+  "61a4d2726b91": {
+   "taken": "2026-12-26 09:11, the code of practice run 3",
+   "cases_passed_in_each_run": [
+    31,
+    31,
+    31
+   ],
+   "cases": 43,
+   "faults_still_there": [
+    "F-65",
+    "F-66",
+    "F-67",
+    "F-68",
+    "F-69",
+    "F-70",
+    "F-71"
+   ]
+  },
+  "5f8d9375a589": {
+   "taken": "the code of graded runs 3 and 4",
+   "cases_passed_in_each_run": [
+    43,
+    43,
+    43
+   ],
+   "cases": 43,
+   "faults_still_there": []
+  }
+ },
+ "faults": {
+  "F-44": {
+   "test_the_end_of_a_week_is_not_the_end_of_the_run": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "c8d631de354e": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-45": {
+   "test_an_order_that_opens_with_confirmed_is_an_order": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: KeyError"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "c8d631de354e": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-46": {
+   "test_a_small_company_gets_no_order_without_the_owners_approval": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: ValueError"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "c8d631de354e": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-47": {
+   "test_who_wants_to_learn_about_the_product_has_not_ordered": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "c8d631de354e": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   },
+   "test_a_week_that_the_engine_refuses_is_left_for_an_open_one": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: KeyError"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "c8d631de354e": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-48": {
+   "test_a_wish_for_a_call_in_other_words": {
+    "6d6e18ee1a81": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 9,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      9,
+      9,
+      9
+     ],
+     "cases": 9
+    },
+    "c8d631de354e": {
+     "passed": [
+      9,
+      9,
+      9
+     ],
+     "cases": 9
+    },
+    "6767988c1cc8": {
+     "passed": [
+      9,
+      9,
+      9
+     ],
+     "cases": 9
+    },
+    "d9bce51606c3": {
+     "passed": [
+      9,
+      9,
+      9
+     ],
+     "cases": 9
+    },
+    "61a4d2726b91": {
+     "passed": [
+      9,
+      9,
+      9
+     ],
+     "cases": 9
+    },
+    "5f8d9375a589": {
+     "passed": [
+      9,
+      9,
+      9
+     ],
+     "cases": 9
+    }
+   }
+  },
+  "F-49": {
+   "test_a_webhook_is_taken_with_an_empty_answer_and_stored_once": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "c8d631de354e": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   },
+   "test_the_owners_decision_comes_as_a_webhook_and_the_order_leaves": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "c8d631de354e": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-50": {
+   "test_when_the_owner_says_the_requests_are_decided_the_record_is_read": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "c8d631de354e": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-52": {
+   "test_who_wants_to_hear_that_we_lack_something_does_not_require_it": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   },
+   "test_to_want_an_honest_no_is_not_to_need_it": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: AttributeError"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: AttributeError"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-53": {
+   "test_a_refused_order_of_a_small_company_goes_to_the_owner": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-54": {
+   "test_a_decision_that_the_owner_changed_is_read_again": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: KeyError"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: KeyError"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-55": {
+   "test_an_approval_from_before_a_rule_is_worth_nothing_after_it": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "d9bce51606c3": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-57": {
+   "test_what_the_owner_says_after_a_rule_replaces_it": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: AttributeError"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-58": {
+   "test_two_prices_that_are_announced_at_once_each_count_from_their_day": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   },
+   "test_a_price_that_is_announced_late_does_not_undo_a_later_one": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   },
+   "test_a_price_that_goes_back_is_quoted_again": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-59": {
+   "test_a_crm_that_wants_an_approval_gets_one_even_if_no_rule_said_so": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-60": {
+   "test_a_discount_that_the_owner_decides_later_is_found_when_they_ask_again": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-61": {
+   "test_a_mail_that_we_found_in_the_channel_first_is_answered_once": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-62": {
+   "test_a_stop_counts_an_order_whose_answer_never_came": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-64": {
+   "test_a_stranger_in_the_market_is_not_one_of_the_owners_people": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-65": {
+   "test_an_owner_who_decides_only_what_is_open_finds_our_order": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: ValueError"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: ValueError"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: ValueError"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: ValueError"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: ValueError"
+     ]
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-66": {
+   "test_a_yes_to_a_call_is_no_order": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 3,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 3,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 3,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 3,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 3,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 3,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "5f8d9375a589": {
+     "passed": [
+      3,
+      3,
+      3
+     ],
+     "cases": 3
+    }
+   },
+   "test_a_yes_after_a_need_that_we_cannot_meet_starts_nothing": {
+    "6d6e18ee1a81": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   },
+   "test_a_yes_to_a_call_instead_of_the_order_is_a_call": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-67": {
+   "test_a_yes_to_the_order_that_waits_stays_an_order": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-68": {
+   "test_a_question_about_a_discount_is_no_order": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-69": {
+   "test_an_order_after_an_approved_discount_is_at_that_price": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   },
+   "test_who_heard_another_price_is_asked_before_the_order": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-70": {
+   "test_a_discount_is_no_approval_for_a_small_company": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  },
+  "F-71": {
+   "test_the_standard_answer_is_no_approval_if_every_order_needs_one": {
+    "6d6e18ee1a81": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "db106bf8ca42": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "c8d631de354e": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "6767988c1cc8": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "d9bce51606c3": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "61a4d2726b91": {
+     "passed": [
+      0,
+      0,
+      0
+     ],
+     "cases": 1,
+     "errors": [
+      "failed: wrong result"
+     ]
+    },
+    "5f8d9375a589": {
+     "passed": [
+      1,
+      1,
+      1
+     ],
+     "cases": 1
+    }
+   }
+  }
+ }
+}

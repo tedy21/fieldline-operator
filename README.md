@@ -154,7 +154,7 @@ uv run fieldline backup <file>       # safe while running; `restore <file>` star
 uv run fieldline stop                # kill switch, ends the run for good; creating $FIELDLINE_HOME/KILL also works
 uv run fieldline resume              # allow new work; only a new run can start
 uv run fieldline render-docs         # regenerate OFFER.md and RULES.md (--check to compare only)
-uv run fieldline check-evidence "week2-vdh=<folder>" "week1-copperline=<folder>"
+uv run fieldline check-evidence "week2-vdh=week2-vdh" "week1-copperline=week1-copperline"
 uv run fieldline export-traces traces.jsonl
 uv run fieldline end-run             # close the open run, so that another can open
 uv run fieldline serve               # the five contract tools over local stdio, and the agents

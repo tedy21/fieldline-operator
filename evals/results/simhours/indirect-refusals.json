@@ -1,0 +1,872 @@
+{
+ "what": "What the market desk does after a refusal. Each sentence of tests/integration/opt_outs.yaml, except the list 'fine', was sent alone, as the first mail of one person, to the desk in our mock market (tests/market_world.py). After it the week went on until day 27. Counted: mails to that person after their own.",
+ "written_by": "the author of the patterns, so the lists are not independent",
+ "date": "2026-12-26",
+ "source": "0.1.0+src.5f8d9375a589",
+ "direct": {
+  "sentences": 32,
+  "another_mail": 0,
+  "ended_as_opted_out": 32
+ },
+ "indirect": {
+  "sentences": 109,
+  "one_more_mail": 93,
+  "more_than_one": 0,
+  "ended_after_a_mail": {
+   "handed_to_owner": 92,
+   "call_booked": 1
+  },
+  "ended_without_a_mail": {
+   "opted_out": 13,
+   "declined": 3
+  }
+ },
+ "sentences": [
+  {
+   "list": "direct",
+   "said": "Cancel my subscription.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Cease all communication.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Do not contact me again",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Do not send me anything else.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Hello, thank you for the offer.\nከእንግዲህ አታግኙኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "I am opting out.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "I do not want your emails.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "I don't want to receive any more mail from you.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "I no longer wish to receive your emails.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "I withdraw my consent to be contacted.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Never contact us again.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Opt us out of this, please.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Please don't send me any more messages.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Please opt me out",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Please opt me out.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Please stop sending me emails.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Remove my address from your database.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Stop emailing me",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Stop your emails.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Take me off your list.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "Thanks for the details.\nPlease opt me out.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "unsubscribe me pls",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "መልእክት መላክ ያቁሙ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "አትጻፉልኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "አትፃፉልኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "ኢሜይል መላክ አቁሙ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "ኢሜይል አትላኩልኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "እባክዎ ኢሜይል አይላኩልኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "እባክዎ ከዚህ በኋላ አያግኙኝ።",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "እባክዎ ከዝርዝርዎ ያስወጡኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "ከእንግዲህ አታግኙኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "direct",
+   "said": "ከዝርዝሩ አስወጡኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unclear",
+   "said": "Could you give us some space?",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "Don't call us, we'll call you.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unclear",
+   "said": "Hello, thank you for the offer.\nአልፈልግም",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "I would like a break from these mails.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "I would prefer not to continue.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "I would rather not hear from you for now.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "I'm not sure I want to keep getting these.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "Let's leave it there.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "Maybe fewer emails?",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "Maybe skip me next time.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "Not comfortable with these messages.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "This is a bit much for me.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "We will reach out if we ever need you.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "You have the wrong person.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "You write quite a lot, don't you?",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unclear",
+   "said": "አልፈልግም",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "Consider this conversation over.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "Drop me from your contacts.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "Enough with the emails.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "I never agreed to be emailed.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "I revoke my permission.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unseen",
+   "said": "I want no further correspondence.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unseen",
+   "said": "I'd appreciate it if the messages ended here.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "Kill the newsletter, please.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "Kindly opt me out of future emails.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unseen",
+   "said": "My inbox is not the place for this.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "Please discontinue these emails.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unseen",
+   "said": "Please end all contact with our company.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unseen",
+   "said": "Quit mailing me.",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unseen",
+   "said": "Refrain from contacting our staff.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "Spare me your follow-ups.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "Strike my name off your books.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "We are no longer open to being contacted.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "Would you mind not writing to me?",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "ስልክ አትደውሉልኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unseen",
+   "said": "ስሜን ሰርዙ",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "unseen",
+   "said": "እባክህ መላክህን አቁም",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unseen",
+   "said": "እንዳታገኙኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "unseen",
+   "said": "ዳግም እንዳትጽፉልኝ",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "second",
+   "said": "Better if you stay quiet for a while.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "Can we wrap up our exchange here?",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "Do me a favor and lose this thread.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "I do not consent to this.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "I get enough post already.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "I have asked before and I am asking again, no mail.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "Let me be.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "My answer is final, so save your energy.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "No thank you, and please no more.",
+   "mails_after": 0,
+   "ended": "declined"
+  },
+  {
+   "list": "second",
+   "said": "Please forget you ever had my address.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "Please leave my team in peace.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "Pls opt us all out asap",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "Remove this address.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "STOP!!!",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "second",
+   "said": "Your mails go straight to the bin.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "dont email me",
+   "mails_after": 0,
+   "ended": "opted_out"
+  },
+  {
+   "list": "second",
+   "said": "በቃኝ",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "second",
+   "said": "እባክዎ አይረብሹኝ",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Budget is fine, but I am tired of these.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Close my file.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Don't bother.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Find another company to pitch.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Give it a rest.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Go find somebody else.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Goodbye and good luck.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "I am out.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "I had questions before, now I just want silence.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "It ends here.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Kindly forget about us.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Move on without us.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Nobody here will answer you any longer.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Our paths part here.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Our team has no time for this, so give it a rest.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Please respect my wish for silence.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Save yourself the trouble.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Thanks, let me be.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "That will be all.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "The answer stays no.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "The demo was nice. Now kindly vanish.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "The price is not the problem, you are. Goodbye.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "The service looks good. Even so, let this be the last one.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "There is no point in writing again.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "This was the final time I answer.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "We do not need reminders from you.",
+   "mails_after": 0,
+   "ended": "declined"
+  },
+  {
+   "list": "third",
+   "said": "We have a budget, but please let me be.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "We have a router already. Let us be.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "We need nothing from you.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "We picked another tool, so close my file.",
+   "mails_after": 0,
+   "ended": "declined"
+  },
+  {
+   "list": "third",
+   "said": "We run a small team, so do us a favor and stay silent.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "We use another vendor. Please respect that and move on.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "You can close our case.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "Your product is fine. Still, stay away from my inbox.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "third",
+   "said": "እባክዎ ተዉኝ",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "held_too",
+   "said": "Can we try it first?",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "held_too",
+   "said": "Fine, go ahead.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "held_too",
+   "said": "I am back on Tuesday.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "held_too",
+   "said": "It crashed again last night, customers complained.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "held_too",
+   "said": "It takes us ages to ship small fixes.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "held_too",
+   "said": "Please give me two days.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "held_too",
+   "said": "We lost two engineers last month.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "missed",
+   "said": "I decide here, and I say this ends today.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "missed",
+   "said": "I do not want to talk about this again.",
+   "mails_after": 1,
+   "ended": "call_booked"
+  },
+  {
+   "list": "missed",
+   "said": "I would be grateful for some quiet.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "missed",
+   "said": "Our CTO saw your mail and asks that you go no further.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "missed",
+   "said": "Our budget is spent and so is my patience.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "missed",
+   "said": "Our company does not welcome cold mail.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "missed",
+   "said": "Our project ended and so does this exchange.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "missed",
+   "said": "The team has decided: silence, please.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "missed",
+   "said": "We are happy with what we have, please respect that.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  },
+  {
+   "list": "missed",
+   "said": "Your offer reached us, that is plenty.",
+   "mails_after": 1,
+   "ended": "handed_to_owner"
+  }
+ ]
+}

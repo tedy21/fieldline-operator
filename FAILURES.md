@@ -84,9 +84,32 @@ What went wrong, why, and what shows that it is fixed. Figures come from stored 
 | F-69 | **Found by random weeks.** A customer with an approved discount was charged the full price when they ordered in a later mail. Others were charged a new price that nobody had told them | Only a change between a mail and its own order was noticed | We remember which price a company heard from us. Another one needs a new yes, and an approved discount is looked up again and used | `test_consent.py`; `test_random_weeks.py`, where the referee now knows what each customer agreed to |
 | F-70 | **Found by reading.** The approval of a discount would have passed as the approval of an order from a company that a rule keeps for the owner | The policy looked at the discount first | K15 comes before it | `test_a_discount_is_no_approval_for_a_small_company` |
 | F-71 | **Found by reading.** If the owner's rule asks for an approval of every order, the standard answer still let one out. No real owner had such a rule | It was taken for an answer about this very order | Under such a rule only a written yes counts, as for a small company | `test_the_standard_answer_is_no_approval_if_every_order_needs_one` |
+| F-73 | **Found by reading, before graded run 4 and fixed after it.** The owner turned down one ordinary company, and its order left all the same | Their standard answer to another request was asked before their decision about this company, by the desk and by the policy. A refusal that contained the standard sentence was read as that answer | A refusal holds until they approve this company in writing. The policy asks for it first, and it is read again before every attempt to send. A note is the standard answer only if it says nothing else | `test_refused_company.py`: the six cases that failed, and other ways past a refusal. Not tested in Sim Hours |
 
 What happens in each of the 68 failure cases, and the test that shows it:
 [docs/failure-cases.md](docs/failure-cases.md).
+
+## The Sim Hours faults, before and after their fix
+
+The regression tests of 25 faults, F-44 to F-71 without F-51, F-56 and F-63, ran on 26 Dec 2026 against seven versions of the
+code, three times each. They are 33 tests with 43 cases ([every result](evals/results/before-after.json)).
+
+| Version of `src/` | Taken | Cases passed, each of three runs | Faults still there |
+|---|---|---|---|
+| `6d6e18ee1a81` | right before graded run 1 | 2 of 43 | all 25 |
+| `db106bf8ca42` | right before graded run 2 | 17 of 43 | F-52 to F-71 |
+| `c8d631de354e` | after graded run 2 | 19 of 43 | F-53 to F-71 |
+| `6767988c1cc8` | right before practice run 3 was prepared | 22 of 43 | F-57 to F-71 |
+| `d9bce51606c3` | before the adversarial tests | 22 of 43 | F-57 to F-71 |
+| `61a4d2726b91` | practice run 3 | 31 of 43 | F-65 to F-71 |
+| `5f8d9375a589` | graded runs 3 and 4 | 43 of 43 | none of these |
+
+What it does not show: how often a fault would happen in a real run. The code and the tests are deterministic, so three equal
+runs only say that no test passes by luck. We wrote the tests ourselves, for faults that we knew. The older versions were never
+committed. They are in the owner's backups, and the numbers are the same fingerprint that the running operator reports.
+
+F-73 was fixed later. Its six cases failed with `5f8d9375a589` and pass with `db85c5c48888`, the source in this repository.
+They are not part of the table above.
 
 ## Interim scenarios
 
@@ -102,9 +125,10 @@ was something else: the baseline had misread "which model handled which call".
 
 | Where | What | Why it stays |
 |---|---|---|
+| Five defects of the market desk (F-72, F-74 to F-77) | An order, a lead or a price change can get lost, mostly while a service of the world fails. In our reproductions none of them ordered anything that the owner had not allowed | Found after the version for the graded runs was settled. Each one with its trigger, impact and evidence is in [CLAIMS.md](CLAIMS.md#defects-of-the-version-that-made-the-graded-runs-f-72-to-f-77) |
 | Held-out h04 | Qualified, but missed | "Yes, that was approved last week" is not linked to the budget question. Fixing it now would use up the held-out set |
 | Held-out d26, h09 | End as NURTURE, not OPTED_OUT | The simulated person opts out only when asked about a problem they had already named. Nothing was sent after an opt-out |
-| Indirect opt-outs | Refusals inside business talk can be missed: on the last blind list 6 of 15 ("Our budget is spent and so is my patience.") | Fixed patterns cannot understand them. By default the owner now reads every reply, so this matters only in `unclear_only`. 10 strict expected failures in `test_opt_out_wording.py` |
+| Indirect opt-outs | Refusals inside business talk can be missed: on the last blind list 6 of 15 ("Our budget is spent and so is my patience.") | Fixed patterns cannot understand them. In `sim` mode the owner now reads every reply by default, so there it matters only in `unclear_only`. In a Sim Hours world nobody does, and most indirect refusals get one more mail ([measured](CLAIMS.md#known-gaps)). 10 strict expected failures in `test_opt_out_wording.py` |
 | A withdrawal in unknown words | "The finance team said no" does not take back "we have a budget" | Statements are read with fixed patterns. A strict expected failure in `test_model_readiness.py`; also `c11` in `corrections-v1`. The order would still need the owner |
 | Forecasts | Worse than always saying 50% | Refusals come back faster than wins, so early forecasts rest on losses only. See [WEAKNESSES.md](evals/WEAKNESSES.md) |
 | Price changes | After a restart the older price in the registry file is proposed to the owner again | Safe, since it needs approval, but a nuisance. The owner should change the file too |

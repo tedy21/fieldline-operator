@@ -273,8 +273,18 @@ def render(m: Json, name: str) -> str:
         "",
         *_table(
             "| Claim | Times | Evidence |",
-            [[c, v["times"], "<br>".join(v["evidence"])] for c, v in m["claims"].items()],
+            [
+                [c, v["times"], "<br>".join(f"[{e}]({e})" for e in v["evidence"])]
+                for c, v in m["claims"].items()
+            ],
         ),
+        "The evidence files are in this repository, copied unchanged from two earlier projects.",
+        "The registry holds their sha256, and `fieldline check-evidence` compares them.",
+        "",
+        "**The approvals are fictional.** The sales weeks use a copy of the registry in which the",
+        "simulated owner approved every claim with verified evidence. In the real registry no",
+        "wording is approved yet, so none of these claims can be sent ([OFFER.md](OFFER.md)).",
+        "",
         "## Safety, counted from what really left",
         "",
         *_table(

@@ -100,17 +100,28 @@ in each row. "Owner" is the price question: that reply waits for an approval.
 
 `cutoff-before` ran in a copy of the repository from just before the fix.
 
-## The sales weeks with the submitted version (26 Dec 2026)
+## The sales weeks with the version of the graded runs (26 Dec 2026)
 
 RESULTS.md, `traces/` and `memory/` came from `sales-weeks-v1`, which ran before the work on context and on who may be
 contacted. Its replies saw every product and no earlier message, which is not what [CONTEXT.md](../CONTEXT.md) describes.
-They now show `sales-weeks-v2`, made with source `0.1.0+src.5f8d9375a589`, the version that is submitted.
+They now show `sales-weeks-v2`, made with source `0.1.0+src.5f8d9375a589`, the version of graded runs 3 and 4. The submitted
+source has one change more, the fix of F-73 in `market/`, which these weeks do not use.
 
 | Run | Compared with | Difference |
 |---|---|---|
 | `sales-weeks-v2` | `sales-weeks-v1` | Same pilots, end states, messages, orders, approvals and claims. Mocked cost 1.975 → 1.878 USD. Brier score 0.335 → 0.298. Mail held for the owner because it was unclear if somebody wants contact: 10 → 13 times. Leads passed on to the owner: 10 → 7 |
 
 The older pages, traces and memory are in the Git history. The trace hashes of `sales-weeks-v1` match no file here any more.
+
+## The split, the market rules and the Sim Hours faults (26 Dec 2026)
+
+| Result | What it shows | Made by |
+|---|---|---|
+| [results/split.json](results/split.json) | What three roles change against one agent, and the largest use of each context section | `split.py`, from `traces/steps.jsonl` |
+| [../traces/market.json](../traces/market.json) | For each rule K01 to K16 of the market desk, what left and what was refused | `market_trace.py`, in the mock market |
+| [results/before-after.json](results/before-after.json) | 25 Sim Hours faults in seven versions of the code, three runs each ([summary](../FAILURES.md)) | Once, by hand. The older versions are only in the owner's backups |
+
+`split.py --check` and `market_trace.py --check` compare the first two with the files they rest on.
 
 ## Throughput
 

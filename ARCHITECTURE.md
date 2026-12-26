@@ -43,9 +43,27 @@ The agents are not three systems talking to each other. Each is a graph node, a 
 through the gateway if the owner switches one on (`adapters/openrouter.py`, off by default). None has run yet, and
 only an answer with a normal finish reason counts. What each agent sees: [CONTEXT.md](CONTEXT.md).
 
-**Why several roles in one graph.** Each role gets a smaller context: the agent that judges evidence
-never reads a prospect's instructions, and the one that writes never sees another person's words. One
-lead keeps one writer per prospect. We have not measured one agent against several.
+**Why several roles in one graph.** The agent that judges evidence never gets a prospect's messages, so a message cannot
+talk it into a claim. The one that writes never sees another person's words. One lead keeps one writer per prospect.
+
+What the split changes, from the contexts of the simulated weeks ([script](evals/split.py), [result](evals/results/split.json)):
+
+| | Three roles, as they ran | One agent with the same items at once |
+|---|---|---|
+| Contexts in which evidence is judged next to the prospect's messages | 0 of 32 | 28 of 28 |
+| Largest context, characters | 7,794 | 12,009 |
+| All contexts together, characters | 796,155 | 512,075 |
+
+So the split keeps the messages away from the evidence and makes the largest context 35% smaller, and it costs 55% more text.
+We accept that cost: a wrong promise cannot be taken back. Two limits. The right column is computed from the recorded contexts;
+nobody built that agent, and no answers were compared. And the qualification record can quote single sentences of a prospect to
+the product agent, marked as not trusted.
+
+**Why not more agents.** Policy, approvals and sending are code, not agents: they need the same answer every time.
+
+**A second product, from its registry entry.** Of the 15 simulated pilots, 11 were the delivery harness and 4 the router setup,
+through the same three agents ([results](RESULTS.md)). One file of the code still names both products: the word patterns
+with which the rule-based reader recognises them (`agents/language.py`). A third product would need its words there.
 
 ## The market desk
 
