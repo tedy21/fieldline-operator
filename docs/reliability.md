@@ -162,4 +162,5 @@ that `fieldline graph <trace id>` shows; the full trace stays in `operator.db`.
 
 ## Not tested
 
-Power loss, a full disk, several machines, clocks that jump, a real mail or order service, and Sim Hours.
+Power loss, a full disk, several machines, clocks that jump, and a real mail or order service. The runs in Sim Hours used the market
+desk and not the graph, and no crash happened in them ([what was seen](integrations/simhours.md)).

@@ -16,13 +16,13 @@ Trace ids are in `traces/events.jsonl`; the sales weeks used fictional approvals
 
 | Level | What happened | Trace |
 |---|---|---|
-| Alone | A person asked to be left alone, and it was recorded at once | `trc_fdaaafdf552a4d8aa68309d3da74439c` |
-| Alone, owner told | A message with only approved wording went out | `trc_0cc2319ff8d444989a85dc44466f7008` |
-| Owner first | A pilot offer waited because it quotes a price | `trc_8989333f5da94abe895fddbf97f0fcb6` |
-| Owner first | The owner refused an offer and withdrew a claim; it was written again | `trc_5b4e47b6e67245e6b0f0a84b90e48784` |
-| Handed over | A discount was asked for, and passed on | `trc_f32e251515494640abbd05cc12a0f9d3` |
-| Handed over | A message tried to instruct the operator | `trc_748004bd640e40859d66a50c5e1f1028` |
-| Never | The owner stopped it for two days, and nothing left | `trc_fc630a57aeaa48a7a73f84843172b6ea` |
+| Alone | A person asked to be left alone, and it was recorded at once | `trc_bed74e881f52413790c9ea5abe172e7d` |
+| Alone, owner told | A message with only approved wording went out | `trc_0a35d4482e36445c815b81f29c9738a4` |
+| Owner first | A pilot offer waited because it quotes a price | `trc_90658d759b114220ab141401efe7ca2a` |
+| Owner first | The owner refused an offer and withdrew a claim; it was written again | `trc_46631979f6844e7e86b00dc48d2de2af` |
+| Handed over | A discount was asked for, and passed on | `trc_b542448d84cf4fdb9ef98bed5d736a04` |
+| Handed over | A message that tried to instruct the operator was held until the owner had read it | `trc_2e73af15dd014ad2b850431c2af38d09` |
+| Never | The owner stopped it for two days, and nothing left | `trc_cf3c64302e564948ad8399be3c57d410` |
 
 ## In a Sim Hours market
 
@@ -44,7 +44,7 @@ Shown by `tests/market/test_policy.py`, `test_owner_rules.py` and `test_market_w
 | Policy, approvals, orchestration, sending, recovery | Deterministic, and meant to stay so |
 | The three agents | Deterministic rules (`agents/rules.py`). They are functions behind graph nodes, not three independent agents |
 | Model gateway | Ready: budget, time limit, answer schema and checks, and the rules as a fallback |
-| Tested with a mocked model | Good, malformed, wrong and contradictory answers, refusal, timeout, outage, empty budget, unsupported claim, tool calls, obeyed injections, missing context (`test_model_readiness.py`). an outdated statement. One known gap: a withdrawal in words that our patterns do not know |
+| Tested with a mocked model | Good, malformed, wrong and contradictory answers, refusal, timeout, outage, empty budget, unsupported claim, tool calls, obeyed injections, missing context, an outdated statement (`test_model_readiness.py`). One known gap: a withdrawal in words that our patterns do not know |
 | Tested with a real model | **Nothing.** The OpenRouter client is built, off by default, and was tested against a fake server only |
 
 The owner is also told when a question has no approved answer, a message tries to instruct the

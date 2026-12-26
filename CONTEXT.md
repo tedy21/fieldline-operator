@@ -1,6 +1,10 @@
 # Context
 
-What each agent sees, and how it is put together. Code: `src/fieldline_operator/context/`.
+What each agent sees, and how it is put together. Code: `src/fieldline_operator/context/`. The contexts of the simulated sales
+weeks are in `traces/steps.jsonl`.
+
+This page is about `sim` mode. In a Sim Hours world the market desk uses no context assembler: its specialists are plain functions,
+and it works on one case at a time ([the market desk](ARCHITECTURE.md#the-market-desk), [known gaps](CLAIMS.md#known-gaps)).
 
 ```text
 a specialist node of the graph runs, and the orchestrator claims its task

@@ -21,12 +21,10 @@ What went wrong, why, and what shows that it is fixed. Figures come from stored 
 |---|---|---|---|---|
 | F-07 | A prospect who asked for a call before qualifying got a reply, but the owner was never told | The reply cleared the only record of the wish | The wish is read from the stored answers | `test_a_call_asked_for_before_qualifying_still_reaches_the_owner` |
 | F-08 | An unexpected error while building context stopped the whole loop | Only expected errors were caught | It costs one attempt of one task | `test_an_assembler_error_costs_a_task_not_the_operator` |
-
 | F-09 | `fieldline serve` stored events and never acted on them, and an approved order had no channel | Only the simulator and the tests called the work loop | A runner beside the endpoint, a heartbeat, and delivery channels | `tests/acceptance/test_serve.py` |
 | F-10 | A prospect who accepted 100 would get an order for 140 after a price change | An order names its price by id, not by amount | The offer keeps a hash of its terms; a different one goes to the owner | `test_yesterdays_price_is_never_replaced_behind_the_customers_back` |
 | F-11 | 11 of 14 indirect wishes for less contact were not noticed ("give us some space") | The list of phrases knew only direct ones | More phrases put the contact on hold; ordinary wording is tested not to | `test_contact_wish.py` |
 | F-12 | A lookup that kept failing would have told the owner at every heartbeat | Each try counted as news | Only a change is recorded | acceptance test 16 |
-
 | F-13 | A message whose lookup always said "not there" would have been sent again without end | Only sends that failed for certain counted attempts | Three attempts, then it fails and the owner is told | `test_a_message_that_never_arrives_is_not_sent_for_ever` |
 | F-14 | A stop could be followed by a resume that revived the stopped run, found in review | Stopping and closing the run were two transactions | One transaction, and a trigger keeps a closed run closed | acceptance test 21 |
 | F-15 | An approved order went out after its product or delivery channel had changed | The approval was bound to the text of the order, which shows only a price | The whole product entry is bound | `test_the_product_of_an_order_changed` |
@@ -39,7 +37,6 @@ What went wrong, why, and what shows that it is fixed. Figures come from stored 
 | F-22 | A second stop reported 0 open actions although one had no known outcome | It counted only the run that it closed | Unknown outcomes are always counted | `test_a_later_stop_still_counts_what_is_unresolved` |
 | F-23 | The same stop, sent several times at once, was recorded several times with different answers | The first answer was looked up only before the transaction | Looked up again inside it | `test_the_same_stop_many_times_at_once` |
 | F-24 | A model call whose provider reports a cost of "NaN" stayed `reserved` for ever | The cost was not checked | It counts as unknown, at its full reservation | `test_a_cost_that_is_no_number_counts_in_full` |
-
 | F-25 | An order was placed for someone who had written that the budget was cancelled | Nothing compared a new message with the stored qualification | A withdrawal ends the offer in the transaction that stores it | `test_the_withdrawal_counts_from_the_moment_it_is_stored` |
 | F-26 | A budget found later was never believed, and "the budget was cancelled" counted as a budget | "No" always won, and one word was enough | The newest statement counts; doubt is asked about | `test_the_later_statement_counts`, `test_evidence.py` |
 | F-27 | A message that arrived late was treated as the newest | The order was the order of arrival | The time of the event | `test_an_older_statement_that_arrives_late_does_not_win` |

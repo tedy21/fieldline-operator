@@ -32,8 +32,7 @@ The agents' rules did not change, so the scores should not. They did not:
 | `contract-v1-sales` | `sales-weeks-v1` | Same counts. Mocked cost 1.975 → 1.992 USD |
 
 Prompts cost a little more because two agents now get the run's brief. `contract-v1-sales` ran in a copy
-of the repository: RESULTS.md, `traces/` and `memory/` still show `sales-weeks-v1`, so the trace hashes in
-its `summary.json` match no file here.
+of the repository, so the trace hashes in its `summary.json` match no file here.
 
 ## After LangGraph (24 Dec 2026)
 
@@ -100,6 +99,18 @@ in each row. "Owner" is the price question: that reply waits for an approval.
 | Broken JSON, every attempt | 4, 1, 0 | 4, 1, 0 |
 
 `cutoff-before` ran in a copy of the repository from just before the fix.
+
+## The sales weeks with the submitted version (26 Dec 2026)
+
+RESULTS.md, `traces/` and `memory/` came from `sales-weeks-v1`, which ran before the work on context and on who may be
+contacted. Its replies saw every product and no earlier message, which is not what [CONTEXT.md](../CONTEXT.md) describes.
+They now show `sales-weeks-v2`, made with source `0.1.0+src.5f8d9375a589`, the version that is submitted.
+
+| Run | Compared with | Difference |
+|---|---|---|
+| `sales-weeks-v2` | `sales-weeks-v1` | Same pilots, end states, messages, orders, approvals and claims. Mocked cost 1.975 → 1.878 USD. Brier score 0.335 → 0.298. Mail held for the owner because it was unclear if somebody wants contact: 10 → 13 times. Leads passed on to the owner: 10 → 7 |
+
+The older pages, traces and memory are in the Git history. The trace hashes of `sales-weeks-v1` match no file here any more.
 
 ## Throughput
 

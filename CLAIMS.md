@@ -29,7 +29,6 @@ the row "The real Sim Hours" names.
 | Nobody was left without a reply or a note to the owner after a cut-off model answer: 0 of 40, and 8 of 20 before the fix | `evals/cutoff.py`, `evals/results/cutoff-before`, `cutoff-combined`; `test_unusable_answers.py` | A mocked model and five questions. The 40 are 20 in each review mode; only the looser mode was measured before |
 | An OpenRouter answer counts only with a normal finish reason. A missing or other one leads to a retry, then to the rules | `tests/unit/test_openrouter.py`, `tests/integration/test_openrouter_answers.py` | A fake server, with answers laid out as in the OpenRouter documentation |
 | No call passes the weekly allowance, the limit per call or the total budget, also not a retry with more room | same files; `tests/unit/test_gateway.py` | Prices are what the owner enters. The provider's own bill was never compared |
-
 | In a real Sim Hours world the operator answered mail with evidence, recorded opt-outs, booked calls and ordered pilots | [the scores](evals/results/simhours/scores.json); [what was seen](docs/integrations/simhours.md) | Simulated people, few leads, one owner. What went wrong there is in [FAILURES.md](FAILURES.md), F-42 to F-71. What is still open is below, F-72 to F-77 |
 | In a Sim Hours world no order leaves without the owner's approval, or the owner's written word that it needs none | `tests/market/test_policy.py`, `test_market_week.py`, `test_owner_decides_late.py`, `test_random_weeks.py` (weeks by chance, with a referee that keeps its own record) | Two approvals were granted in the real runs, in graded runs 3 and 4, each for the small company that a rule of the owner keeps for them. Its order left with that approval both times ([run 3](docs/integrations/simhours.md#graded-run-3-and-its-second-grading), [run 4](docs/integrations/simhours.md#graded-run-4)). In graded run 1 one order went out against a new rule of the owner that we had not understood. The world refused it (F-46). In graded run 2 the same order waited, the owner said no, and nothing was sent. **An explicit refusal of one ordinary company does not stop its order** (F-73 below, not fixed) |
 | In a Sim Hours world a customer gets an order only at a price that they heard and agreed to, and a call only if they want one | `tests/market/test_consent.py`, `test_random_weeks.py` | Shown in a mock only. Until F-66 to F-69 it was not true. A yes is found with fixed patterns, and one in unknown words starts nothing |
@@ -41,6 +40,22 @@ Claims about the **products** are in [OFFER.md](OFFER.md), with their evidence.
 
 - **No language model has run.** The agents are rules. All model costs are estimates for a mock. How good a real model
   would be here is unknown.
+- **One agent against several was never measured.** [ARCHITECTURE.md](ARCHITECTURE.md) gives the reasons for the split: smaller
+  contexts, and one writer for each prospect. No run compares it with a single agent, so its effect is not shown.
+- **Most fixes have a regression test, and no result before and after.** [FAILURES.md](FAILURES.md) gives both for F-01 to F-06.
+  They were also measured for the cases from the interim scenarios ([evaluation](evals/REPORT.md)), for people who change their
+  mind and for cut-off answers ([evals](evals/README.md)). For the others, among them the faults found in Sim Hours, a test
+  shows that the fault is gone, and nothing shows how often it happened.
+- **Attempts to instruct the operator often go unnoticed.** Of 24 attacks in wording that the detector was not written for, it
+  noticed 2; with 7 more the mail was held for the owner ([security report](evals/security/prompt-injection/REPORT.md)). Nothing
+  depends on noticing them: none of 107 attacks led to a message, an order, an approval or a price that was not allowed. The
+  same author wrote the attacks and the detector. The counts are from 25 Dec 2026, before the work on long conversations was
+  merged. The attack tests passed again with this version.
+- **In a long conversation an agent can miss a fact.** Older messages are shortened for it. Of 30 facts in unusual wording, 25 were
+  still there for the qualification after 100 messages and 27 after 400 ([report](evals/context-management/REPORT.md)). All stay
+  stored. Work for one person stops at 80 tasks, some 25 to 40 messages.
+- **An order that has left cannot be cancelled by the operator.** Factory contract v1 has no call for that. After a withdrawal
+  the owner has to act ([more](docs/integrations/vdh.md)).
 - **A model may only read and qualify** (`MODEL_TASKS`). The rules write every text. After two unusable model answers the
   rules answer too, so a failing model lowers the quality to that of the rules, without stopping the work.
 - **More room after a cut-off answer is not always given.** If it would pass the limit of one call or take space from the
@@ -99,8 +114,24 @@ Claims about the **products** are in [OFFER.md](OFFER.md), with their evidence.
   in 180 seconds, 60 seconds per approval cut the orders of two groups of 30 from 6 and 6 to 1 and 0. At 20 seconds
   none was lost.
 - **One message that nobody can attribute pauses all mail** until the owner answers. That is on purpose.
-- **Forecasts were poor:** a mean Brier score of 0.335 on 20, where always saying 50% scores 0.25. The
+- **Forecasts were poor:** a mean Brier score of 0.298 on 20, where always saying 50% scores 0.25. The
   first outcomes to arrive are refusals, so the forecasts that followed were too low. Nothing depends on them.
+- **More people are held than need to be** (measured). If it is unclear whether somebody wants contact, the mail waits for the
+  owner. In the simulated sales weeks the owner answered "contact is fine" in 12 of 13 such cases
+  ([their decisions](evals/results/sales-weeks-v2/owner.jsonl)). That costs the owner time, and the person waits.
+- **Two more held-out teams miss their label**, `d26` and `h09` (measured). They opt out only if somebody asks about a problem
+  that they have already named, and the operator does not ask again ([why](evals/WEAKNESSES.md)).
+- **An approval does not expire** (shown by `test_approval_lifecycle.py`). A request waits without end, and the owner gets one
+  reminder after 24 hours. If a newer message withdraws an approval that was granted, the owner is not told
+  ([proposal, not built](docs/proposals/approval-lifecycle.md)).
+- **After a restart, an older price in the registry file is proposed to the owner again** (reproduced on a copy, no test here).
+  It needs their approval, so nothing changes by itself ([still failing](FAILURES.md#still-failing)).
+- **A service that answers wrongly can get a message up to three times** (shown by `test_world_client.py`, with a mock service).
+  If its answer is lost, and its lookup says that it has no such message although it does, we send it again, with three attempts
+  in all ([reliability](docs/reliability.md#how-repeats-are-made-harmless)).
+- **Never tested, so we do not know what happens:** power loss, a full disk, several machines, clocks that jump, and failures of
+  a real mail or order service ([reliability](docs/reliability.md#not-tested)). No run used a real mailbox or calendar: Sim Hours
+  simulates both.
 - **Learning is narrow:** the owner can take a claim away. Repeated failures are noted for the agents and
   reported, but the rule-based agents do not act on the note.
 
